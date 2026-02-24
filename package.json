@@ -1,0 +1,10 @@
+{
+  "scripts": {
+    "dev:mpb_frontend": "yarn --cwd mpb_frontend dev",
+    "dev:mpb_backend": "yarn --cwd mpb_backend dev",
+    "dev": "concurrently \"yarn dev:mpb_frontend\" \"yarn dev:mpb_backend\""
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  }
+}
