@@ -7,40 +7,40 @@ describe('FieldOps API Integration (Swagger Match)', () => {
 
         it('should return a list of field operations with id and operation type', async () => {
 
-            // Swagger says this is arr of obj
-            const mockResponse = [ { id: "F-001", operation: "Survey" } ];
+            const res = await request(app).get('/api/field-ops');
 
-            // TDD Check: Ensure the response structure matches the Swagger schema
-            expect(Array.isArray(mockResponse)).toBe(true);
-            expect(mockResponse[0]).toHaveProperty('id');
-            expect(mockResponse[0]).toHaveProperty('operation');
+            //ASSERT
+            expect(res.status).toBe(200);
+            expect(Array.isArray(res.body)).toBe(true);
+            
+            if (res.body.length>0) {
+
+                expect(res.body[0]).toHaveProperty('id');
+                expect(res.body[0]).toHaveProperty('operation');
+            }//END_if
         });
     });
 
     describe('POST /api/field-ops', () => {
 
         it('should successfully create a field operation when a valid operation type is provided', async () => {
+
             const validOp = { operation: "Inspection" };
 
-            // TDD: This matches the 'required: ["operation"]' rule in Swagger
+            const res = await request(app).post('/api/field-ops').send(validOp);
 
-            // const res = await request(app).post('/api/field-ops').send(validOp);
-            // expect(res.status).toBe(201);
-
-            expect(validOp).toHaveProperty('operation');
-            expect(typeof validOp.operation).toBe('string');
+            //ASSERT
+            expect(res.status).toBe(201);
         });
 
         it('should fail to create an operation if the operation field is missing', async () => {
 
             const invalidOp = {};
 
-            // TDD: Backend must return 400 Bad Request if the required field is absent
+            const res = await request(app).post('/api/field-ops').send(invalidOp);
 
-            // const res = await request(app).post('/api/field-ops').send(invalidOp);
-            // expect(res.status).toBe(400);
-
-            expect(invalidOp).not.toHaveProperty('operation');
+            //ASSERT
+            expect(res.status).toBe(400);
         });
     });
 });

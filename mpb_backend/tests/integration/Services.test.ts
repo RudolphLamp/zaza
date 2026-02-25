@@ -7,12 +7,18 @@ describe('Services API Integration (Swagger Match)', () => {
 
         it('should return a list of services with id and name', async () => {
 
-            const mockResponse = [ { id: "S-001", name: "Delivery Service" } ];
+            const res = await request(app).get('/api/services');
 
-            // TDD Check: Verify the array structure and required properties
-            expect(Array.isArray(mockResponse)).toBe(true);
-            expect(mockResponse[0]).toHaveProperty('id');
-            expect(mockResponse[0]).toHaveProperty('name');
+            // ASSERT
+            expect(res.status).toBe(200);
+            expect(Array.isArray(res.body)).toBe(true);
+            
+            if (res.body.length>0) {
+
+                expect(res.body[0]).toHaveProperty('id');
+                expect(res.body[0]).toHaveProperty('name');
+                expect(res.body[0].id).toBe("S1"); // Matches your router code
+            }//END_if
         });
     });
 
@@ -22,25 +28,20 @@ describe('Services API Integration (Swagger Match)', () => {
 
             const validService = { name: "Express Delivery" };
 
-            // TDD: Must include 'name' as per the 'required' field in Swagger
+            const res = await request(app).post('/api/services').send(validService);
 
-            // const res = await request(app).post('/api/services').send(validService);
-            // expect(res.status).toBe(201);
-
-            expect(validService).toHaveProperty('name');
-            expect(typeof validService.name).toBe('string');
+            //ASSERT
+            expect(res.status).toBe(201);
         });
 
         it('should fail to create a service if the name field is missing', async () => {
 
             const invalidService = {};
 
-            // TDD: Expecting a 400 Bad Request if the 'name' is omitted
+            const res = await request(app).post('/api/services').send(invalidService);
 
-            // const res = await request(app).post('/api/services').send(invalidService);
-            // expect(res.status).toBe(400);
-
-            expect(invalidService).not.toHaveProperty('name');
+            //ASSERT
+            expect(res.status).toBe(400);
         });
     });
 });

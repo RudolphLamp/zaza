@@ -7,15 +7,18 @@ describe('Users API Integration (Swagger Match)', () => {
 
         it('should return a list of users with id and valid email format', async () => {
 
-            const mockResponse = [ { id: "U-001", email: "user@example.com" } ];
+            const res = await request(app).get('/api/users');
 
-            // TDD Check: Verify structure and email string presence
-            expect(Array.isArray(mockResponse)).toBe(true);
-            expect(mockResponse[0]).toHaveProperty('id');
-            expect(mockResponse[0]).toHaveProperty('email');
+            //ASSERT
+            expect(res.status).toBe(200);
+            expect(Array.isArray(res.body)).toBe(true);
             
-            // Simple regex check to honor the "format: email" in Swagger
-            expect(mockResponse[0].email).toMatch(/\S+@\S+\.\S+/);
+            if (res.body.length>0){
+
+                expect(res.body[0]).toHaveProperty('id');
+                expect(res.body[0]).toHaveProperty('email');
+                expect(res.body[0].email).toMatch(/\S+@\S+\.\S+/);
+            }//END_if
         });
     });
 
@@ -25,25 +28,21 @@ describe('Users API Integration (Swagger Match)', () => {
 
             const validUser = { email: "new.user@example.com" };
 
-            // TDD: This follows the 'required: ["email"]' rule
+            const res = await request(app).post('/api/users').send(validUser);
 
-            // const res = await request(app).post('/api/users').send(validUser);
-            // expect(res.status).toBe(201);
-
-            expect(validUser).toHaveProperty('email');
-            expect(validUser.email).toMatch(/\S+@\S+\.\S+/);
+            //ASSERT
+            expect(res.status).toBe(201);
+            expect(res.body.user.email).toBe(validUser.email);
         });
 
         it('should fail to create a user if the email field is missing', async () => {
 
             const invalidUser = {};
 
-            // TDD: Backend should return a 400 error for missing required fields
+            const res = await request(app).post('/api/users').send(invalidUser);
 
-            // const res = await request(app).post('/api/users').send(invalidUser);
-            // expect(res.status).toBe(400);
-
-            expect(invalidUser).not.toHaveProperty('email');
+            //ASSERT
+            expect(res.status).toBe(400);
         });
     });
 });
