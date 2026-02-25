@@ -1,5 +1,5 @@
 import request from 'supertest';
-
+// For endpoints defined in swagger 
 describe('Dispatch API Integration (based of Swagger)', () => {
     
     describe('POST /api/dispatch', () => {
@@ -27,4 +27,6 @@ describe('Dispatch API Integration (based of Swagger)', () => {
             expect(invalidData).not.toHaveProperty('priority');
         });
     });
+
+
 });

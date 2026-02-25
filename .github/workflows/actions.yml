@@ -4,7 +4,7 @@ name: MISP C/I pipeline
 #No actions defined for user-dev & fieldOps-dev
 on:
   push:
-    branches: [ Developer, dispatch-dev, testing/integrationSetup ]
+    branches: [ Developer, dispatch-dev ]
   pull_request:
     branches: [ Developer, dispatch-dev ]
 
