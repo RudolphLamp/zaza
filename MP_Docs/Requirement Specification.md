@@ -1,5 +1,5 @@
 ## Functional Requirements
-# Technical requirements
+### Technical requirements
 
 1) Account Management
 	1) Linking and managing Municipal accounts
@@ -58,7 +58,7 @@
 		- Users will be sent notifications to confirm submission and alert them of changes to the dispute status
 		- Notifications can be email, sms, popups, or push notifs
 
-# Non-techincal requirements
+### Non-techincal requirements
 
 1) Account Management
 	1) Account overview
@@ -114,7 +114,7 @@
 			- Submission date
 			- Dispute Status (Submitted, Under Review, Resolved)
 
-# Use Cases
+### Use Cases
 
 1) Online Payment Processing
 	1) Payment initiation
