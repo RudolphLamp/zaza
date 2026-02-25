@@ -1,5 +1,5 @@
 import request from 'supertest';
-// import { app } from '../../src/index'; 
+import { app } from '../../src/index'; 
 
 describe('Accounts API Integration (Swagger Match)', () => {
 
@@ -7,40 +7,44 @@ describe('Accounts API Integration (Swagger Match)', () => {
 
         it('should return a list of accounts with id and name', async () => {
 
-            // Swagger hAS this as arr of obj
-            const mockResponse = [ { id: "A-001", name: "Main Account" } ];
+            const res = await request(app).get('/api/accounts');
 
-            // TDD Check: Ensure the structure matches the Swagger schema
-            expect(Array.isArray(mockResponse)).toBe(true);
-            expect(mockResponse[0]).toHaveProperty('id');
-            expect(mockResponse[0]).toHaveProperty('name');
+            //Assert
+            expect(res.status).toBe(200);
+            expect(Array.isArray(res.body)).toBe(true);
+
+            //If db has data
+            if (res.body.length>0){
+
+                expect(res.body[0]).toHaveProperty('id');
+                expect(res.body[0]).toHaveProperty('name');
+            }//END_if
         });
     });
 
     describe('POST /api/accounts', () => {
 
+        //Test valid account creation
         it('should successfully create an account when a valid name is provided', async () => {
 
-            const validAccount = { name: "New Account" };
+            const validAccount = { name: "Integration Test Account" };
 
-            // TDD: This follows the 'required: ["name"]' rule in Swagger
+            const res = await request(app).post('/api/accounts').send(validAccount);
 
-            // const res = await request(app).post('/api/accounts').send(validAccount);
-            // expect(res.status).toBe(201);
-
-            expect(validAccount).toHaveProperty('name');
-            expect(typeof validAccount.name).toBe('string');
+            //ASSERT
+            expect(res.status).toBe(201);
+            expect(res.body).toHaveProperty('id');
+            expect(res.body.name).toBe(validAccount.name);
         });
 
+        //Test invalid account creation
         it('should fail to create an account if the name field is missing', async () => {
             const invalidAccount = {};
 
-            // TDD: Backend should return a 400 error for missing required fields
+            const res = await request(app).post('/api/accounts').send(invalidAccount);
 
-            // const res = await request(app).post('/api/accounts').send(invalidAccount);
-            // expect(res.status).toBe(400);
-
-            expect(invalidAccount).not.toHaveProperty('name');
+            //ASSERT
+            expect(res.status).toBe(400);
         });
     });
 });
