@@ -18,14 +18,13 @@ describe('Dispatch API Integration (based of Swagger)', () => {
 
     describe('POST /api/dispatch/test_1', () => {
 
-        it('should fail if "priority" is missing'), async () => {
+        it('should fail if "priority" is missing', async () => {
 
             const invalidData = { jobName: "Night shift"};
 
 
 
             expect(invalidData).not.toHaveProperty('priority');
-        }
-
-    })
+        });
+    });
 });
