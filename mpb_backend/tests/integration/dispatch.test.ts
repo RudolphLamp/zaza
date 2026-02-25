@@ -1,6 +1,5 @@
 import request from 'supertest';
-// For endpoints defined in swagger 
-// import app from '../../src/app'; //backend team has app instance?
+import { app } from '../../src/index'; 
 
 describe('Dispatch API Integration (based of Swagger)', () => {
     
@@ -10,42 +9,42 @@ describe('Dispatch API Integration (based of Swagger)', () => {
 
             const validData = { details: "Urgent delivery to site A" };
 
-            // const res = await request(app).post('/api/dispatch').send(validData);
-            // expect(res.status).toBe(201);
+            const res = await request(app).post('/api/dispatch').send(validData);
 
-            expect(validData).toHaveProperty('details');
+            //ASSERT
+            expect(res.status).toBe(201);
+            expect(res.body.dispatch.details).toBe(validData.details);
         });
 
-        it('should return 400 if details are missing', async () => {
+        it('should return 400 if details are missing', async () => {//Empty request
 
             const emptyData = {};
-            // const res = await request(app).post('/api/dispatch').send(emptyData);
-            // expect(res.status).toBe(400); 
-            
-            expect(emptyData).not.toHaveProperty('details');
+            const res = await request(app).post('/api/dispatch').send(emptyData);
+
+            //ASSERT
+            expect(res.status).toBe(400);
         });
     });
 
     describe('POST /api/dispatch/test_1', () => {
 
-        it('should return 201 when both jobName and priority are provided', async () => {
+        it('should return 201 when both jobName and priority are provided', async () => {//Correctly with priority
 
             const fullData = { jobName: "Night Shift", priority: "high" };
+            const res = await request(app).post('/api/dispatch/test_1').send(fullData);
 
-            // const res = await request(app).post('/api/dispatch/test_1').send(fullData);
-            // expect(res.status).toBe(201);
-
-            expect(fullData).toHaveProperty('priority');
+            //ASSERT
+            expect(res.status).toBe(201);
+            expect(res.body.data.priority).toBe("high");
         });
 
-        it('should fail if priority is missing (Validation Check)', async () => {
+        it('should fail if priority is missing (Validation Check)', async () => {//Without priority
 
             const incompleteData = { jobName: "Night Shift" };
+            const res = await request(app).post('/api/dispatch/test_1').send(incompleteData);
 
-            // const res = await request(app).post('/api/dispatch/test_1').send(incompleteData);
-            // expect(res.status).toBe(400);
-
-            expect(incompleteData).not.toHaveProperty('priority');
+            //ASSERT
+            expect(res.status).toBe(400);
         });
     });
 });

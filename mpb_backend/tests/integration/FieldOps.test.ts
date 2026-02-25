@@ -1,5 +1,5 @@
 import request from 'supertest';
-// import { app } from '../../src/index'; 
+import { app } from '../../src/index'; 
 
 describe('FieldOps API Integration (Swagger Match)', () => {
 
@@ -36,7 +36,7 @@ describe('FieldOps API Integration (Swagger Match)', () => {
             const invalidOp = {};
 
             // TDD: Backend must return 400 Bad Request if the required field is absent
-            
+
             // const res = await request(app).post('/api/field-ops').send(invalidOp);
             // expect(res.status).toBe(400);
 
