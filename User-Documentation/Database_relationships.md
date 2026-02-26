@@ -20,16 +20,7 @@
 
 ---
 
-## 3. User ↔ Session
-**Relationship: One-to-Many**
-
-**Logic:** One User can be logged in on multiple devices at the same time (e.g., their mobile phone and their work laptop).
-
-**Constraint:** Each session is unique to a device, but they all point back to one single User ID.
-
----
-
-## 4. User ↔ AccountLinks
+## 3. User ↔ AccountLinks
 **Relationship: One-to-Many**
 
 **Logic:** A single person (User) might own a house, a business, and a rental property. This relationship allows one Profile to "hold" multiple Property Account IDs.
@@ -38,7 +29,7 @@
 
 ---
 
-## 5. AccountLinks ↔ Municipal Accounts
+## 4. AccountLinks ↔ Municipal Accounts
 **Relationship: Many-to-One**
 
 **Logic:** Multiple people might be linked to the same property (e.g., a husband and wife both tracking the bill for one house).
@@ -47,7 +38,7 @@
 
 ---
 
-## 6. User ↔ Audit_Logs
+## 5. User ↔ Audit_Logs
 **Relationship: One-to-Many**
 
 **Logic:** For every 1 User, there can be thousands of log entries over time.
@@ -56,7 +47,7 @@
 
 ---
 
-## 7. User ↔ AuthOTPs
+## 6. User ↔ AuthOTPs
 **Relationship: One-to-Many**
 
 **Logic:** A user will request a new OTP every time they log in from a new device or reset their password.
