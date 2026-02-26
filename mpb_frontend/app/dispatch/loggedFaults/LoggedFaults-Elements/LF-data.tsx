@@ -22,7 +22,16 @@ export default function LFData({
             <DispatchTD>{dateTime || "cell"}</DispatchTD>
             <DispatchTD>{category || "cell"}</DispatchTD>
             <DispatchTD>{location || "cell"}</DispatchTD>
-            <DispatchTD>{priority || "cell"}</DispatchTD>
+
+
+                <DispatchTD>
+                    {priority === "Critical" ? (
+                        <div className="badge badge-error">{priority}</div>
+                    ) : (
+                        <div className="badge badge-info">{priority || "cell"}</div>
+                    )}
+                </DispatchTD>
+
             <DispatchTD>{status || "cell"}</DispatchTD>
 
             {/* Fixed: Changed align-middle to items-center and added h-full logic */}
@@ -37,7 +46,7 @@ export default function LFData({
                     View
                 </button>
             </DispatchTD>
-        </tr>
+        </tr >
     );
 }
 interface TDProp {
