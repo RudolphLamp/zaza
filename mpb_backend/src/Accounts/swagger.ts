@@ -45,6 +45,68 @@ const accountsSwagger = {
           201: { description: "Account created" }
         }
       }
+    },
+    "/api/accounts/{id}": {
+      get: {
+        tags: ["Accounts"],
+        summary: "Get account by ID",
+        parameters: [
+          {
+            name: "id",
+            in: "path",
+            required: true,
+            schema: { type: "string" },
+            example: "A-001"
+          }
+        ],
+        responses: {
+          200: {
+            description: "Account details",
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: {
+                    id: { type: "string", example: "A-001" },
+                    name: { type: "string", example: "Main Account" },
+                    balance: { type: "number", example: 1000.50 }
+                  }
+                }
+              }
+            }
+          },
+          404: { description: "Account not found" }
+        }
+      },
+      put: {
+        tags: ["Accounts"], 
+        summary: "Update account",
+        parameters: [
+          {
+            name: "id",
+            in: "path", 
+            required: true,
+            schema: { type: "string" }
+          }
+        ],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                properties: {
+                  name: { type: "string", example: "Updated Account" }
+                }
+              }
+            }
+          }
+        },
+        responses: {
+          200: { description: "Account updated" },
+          404: { description: "Account not found" }
+        }
+      }
     }
   },
   tags: [{ name: "Accounts", description: "Operations related to accounts" }]

@@ -9,9 +9,11 @@
   },
   "dependencies": {
     "@prisma/client": "5",
+    "@types/pg": "^8.16.0",
     "cors": "latest",
     "dotenv": "^17.3.1",
     "express": "latest",
+    "pg": "^8.19.0",
     "prisma": "5",
     "swagger-ui-express": "latest"
   },
