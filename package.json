@@ -5,6 +5,10 @@
     "dev": "concurrently \"yarn dev:mpb_frontend\" \"yarn dev:mpb_backend\""
   },
   "devDependencies": {
+    "@types/pdfkit": "^0.17.5",
     "concurrently": "^9.2.1"
+  },
+  "dependencies": {
+    "pdfkit": "^0.17.2"
   }
 }
