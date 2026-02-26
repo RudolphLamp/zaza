@@ -1,5 +1,4 @@
-import { ReactNode } from "react";
-
+"use client"
 interface TRprop {
     rowNumber: number;
     faultId?: string;
@@ -30,7 +29,13 @@ export default function LFData({
 
             {/* Custom TD with additional flex classes for the button */}
             <DispatchTD className="flex justify-center">
-                <button className="btn bg-black btn-sm">
+                <button
+                    className="btn btn-black btn-sm"
+                    onClick={() => {
+                        const modal = document.getElementById('work_order_modal') as HTMLDialogElement;
+                        modal?.showModal();
+                    }}
+                >
                     View
                 </button>
             </DispatchTD>

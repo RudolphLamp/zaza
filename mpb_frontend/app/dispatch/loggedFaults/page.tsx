@@ -1,9 +1,5 @@
 // This will be the dashboard of the dispatch team 
-
 import LoggedFaultsTable from "./LoggedFaults-Elements/dispatch-LF-table";
-
-
-
 
 // Top level cards [ Total Open Faults, Unassigned Faults, Criticla Tasks , Active Teams (TBC) ] , 
 // Mid level [Outstanding Work orders]
@@ -11,9 +7,12 @@ import LoggedFaultsTable from "./LoggedFaults-Elements/dispatch-LF-table";
 export default function LoggedFaults() {
 
     return (
-        <div className="h-screen   bg-gray-200 justify-center content-center w-full">
-            <LoggedFaultsTable />
-            
+        <div className="h-screen   bg-gray-200 justify-center content-center w-full ">
+
+            <div className="h-3/4 p-10">
+                <LoggedFaultsTable />
+            </div>
+
         </div>
     )
 }
