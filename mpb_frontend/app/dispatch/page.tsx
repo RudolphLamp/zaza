@@ -11,7 +11,7 @@ import DispatchDashboardCard, { Size } from "./Dashboard-Elements/DashboardCard"
 export default function DispatchDashboard() {
 
     return (
-        <div className="h-screen   bg-gray-200 text-center  w-full">
+        <div className="h-screen   bg-gray-200 text-center overflow-y-hidden p-10  w-full">
             <h1 className="text-5xl text-black">Dispatch Dashboard</h1>
             <CardContainer size={sizeContainer.small}>
                 <DispatchDashboardCard placeHolderText="Total Open Faults" size={Size.small} >
