@@ -1,6 +1,7 @@
 import LFcard from "./LF-Modal";
 import LFData, { TRprop } from "./LF-data";
 import LFTableHeader, { HeadingTD } from "./LF-TH";
+import LFfilterContainer, { LFsearchBar, LFsortBy } from "./filteringElements";
 
 
 export default function LoggedFaultsTable() {
@@ -17,9 +18,14 @@ export default function LoggedFaultsTable() {
     } as TRprop;
 
     return (
-        <>
-            <div className=" w-3/4 m-auto overflow-x-auto h-full">
-                <table className="table  h-full text-black font-bold table-lg table-pin-cols table-pin-rows">
+        <div className="justify-center items-center content-center w-full h-full">
+            <LFfilterContainer>
+                <LFsearchBar />
+                <LFsortBy />
+            </LFfilterContainer>
+            <div className=" w-3/4 m-auto h-[90%] overflow-x-auto overflow-y-scroll py-0 p-10">
+
+                <table className="table   text-black font-bold table-lg table-pin-cols table-pin-rows">
                     <thead>
                         <tr>
                             <LFTableHeader />
@@ -52,6 +58,6 @@ export default function LoggedFaultsTable() {
 
             <LFcard modalId="work_order_modal" details={mockData} />
 
-        </>
+        </div>
     );
 }

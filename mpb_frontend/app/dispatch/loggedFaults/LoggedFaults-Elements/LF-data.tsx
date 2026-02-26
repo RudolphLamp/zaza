@@ -24,13 +24,13 @@ export default function LFData({
             <DispatchTD>{location || "cell"}</DispatchTD>
 
 
-                <DispatchTD>
-                    {priority === "Critical" ? (
-                        <div className="badge badge-error">{priority}</div>
-                    ) : (
-                        <div className="badge badge-info">{priority || "cell"}</div>
-                    )}
-                </DispatchTD>
+            <DispatchTD>
+                {priority === "Critical" ? (
+                    <div className="badge badge-error">{priority}</div>
+                ) : (
+                    <div className="badge badge-info">{priority || "cell"}</div>
+                )}
+            </DispatchTD>
 
             <DispatchTD>{status || "cell"}</DispatchTD>
 
