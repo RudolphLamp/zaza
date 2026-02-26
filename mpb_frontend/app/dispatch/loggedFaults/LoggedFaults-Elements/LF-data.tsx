@@ -1,19 +1,51 @@
-export default function LFData() {
+import { ReactNode } from "react";
+
+interface TRprop {
+    rowNumber: number;
+    faultId?: string;
+    dateTime?: string;
+    category?: string;
+    location?: string;
+    priority?: string;
+    status?: string;
+}
+
+export default function LFData({
+    rowNumber, faultId, dateTime, category, location, priority, status
+}: TRprop) {
     return (
-        /* The row handles the zebra striping and hover for the standard cells */
-        <tr className="even:bg-black/5 hover:bg-primary/10 transition-colors group">
-            
-            <th className="bg-gray-300">
-                1
+        <tr className="even:bg-black/5 hover:bg-gray-500/50 group">
+            {/* Pinned ID Column - Keep as <th> for accessibility/pinning */}
+            <th className="bg-gray-300 group-hover:bg-gray-500 ">
+                {rowNumber}
             </th>
 
-            <td>col</td>
-            <td>col</td>
-            <td>col</td>
-            <td>col</td>
-            <td>col</td>
-            <td>col</td>
+            {/* Using your custom centered TD component */}
+            <DispatchTD>{faultId || "cell"}</DispatchTD>
+            <DispatchTD>{dateTime || "cell"}</DispatchTD>
+            <DispatchTD>{category || "cell"}</DispatchTD>
+            <DispatchTD>{location || "cell"}</DispatchTD>
+            <DispatchTD>{priority || "cell"}</DispatchTD>
+            <DispatchTD>{status || "cell"}</DispatchTD>
 
+            {/* Custom TD with additional flex classes for the button */}
+            <DispatchTD className="flex justify-center">
+                <button className="btn bg-black btn-sm">
+                    View
+                </button>
+            </DispatchTD>
         </tr>
-    )
+    );
+}
+interface TDProp {
+    children: React.ReactNode,
+    className?: string
+}
+
+export function DispatchTD({ children, className = "" }: TDProp) {
+    return (
+        <td className={`text-center ${className}`}>
+            {children}
+        </td>
+    );
 }

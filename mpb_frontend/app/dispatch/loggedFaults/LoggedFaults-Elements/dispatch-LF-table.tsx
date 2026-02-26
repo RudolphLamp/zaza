@@ -1,33 +1,32 @@
 import LFData from "./LF-data";
+import LFTableHeader, { HeadingTD } from "./LF-TH";
 
-// logged faults table 
 export default function LoggedFaultsTable() {
+    // Creates an array of 50 empty items to map over
+    const rowCount = Array.from({ length: 50 });
+
     return (
-        <div className=" h-full m-auto overflow-x-auto py-10">
-
-            <table className="table  text-black font-bold table-lg table-pin-cols table-pin-rows">
-                <thead className="">
+        <div className=" w-3/4 m-auto overflow-x-auto h-1/2">
+            <table className="table  h-full text-black font-bold table-lg table-pin-cols table-pin-rows">
+                <thead>
                     <tr>
-                        <th></th>
-                        <td>Fault ID</td>
-                        <td>Date & Time</td>
-                        <td>Category</td>
-                        <td>location</td>
-                        <td>Priority</td>
-                        <td>Status</td>
-
+                        <LFTableHeader />
+                        <HeadingTD>Fault ID</HeadingTD>
+                        <HeadingTD>Date & Time</HeadingTD>
+                        <HeadingTD>Category</HeadingTD>
+                        <HeadingTD>Location</HeadingTD>
+                        <HeadingTD>Priority</HeadingTD>
+                        <HeadingTD>Status</HeadingTD>
+                        <HeadingTD>Create Work Order</HeadingTD>
                     </tr>
                 </thead>
                 <tbody>
-
-                    <LFData />
-                    <LFData />
-                    <LFData />
-                    <LFData />
-
+                    {rowCount.map((_, index) => (
+                        <LFData key={index} rowNumber={index + 1}
+                        />
+                    ))}
                 </tbody>
             </table>
-
         </div>
-    )
+    );
 }
