@@ -1,7 +1,7 @@
 // This will be the dashboard of the dispatch team 
 
-import CardContainer, { sizeContainer } from "./DashboardElements/CardContainer";
-import DispatchDashboardCard, { Size } from "./DashboardElements/DashboardCard";
+import CardContainer, { sizeContainer } from "./Dashboard-Elements/CardContainer";
+import DispatchDashboardCard, { Size } from "./Dashboard-Elements/DashboardCard";
 
 
 
