@@ -23,7 +23,7 @@ export default function LoggedFaultsTable() {
                 <LFsearchBar />
                 <LFsortBy />
             </LFfilterContainer>
-            <div className=" w-3/4 m-auto h-[90%] overflow-x-auto overflow-y-scroll py-0 p-10">
+            <div className=" w-3/4 m-auto h-[90%] overflow-x-auto overflow-y-scroll ">
 
                 <table className="table   text-black font-bold table-lg table-pin-cols table-pin-rows">
                     <thead>
