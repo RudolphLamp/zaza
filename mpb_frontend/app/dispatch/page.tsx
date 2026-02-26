@@ -11,21 +11,32 @@ import DispatchDashboardCard, { Size } from "./DashboardElements/DashboardCard";
 export default function DispatchDashboard() {
 
     return (
-        <div className="h-screen  bg-gray-200  w-full">
+        <div className="h-screen   bg-gray-200  w-full">
 
             <CardContainer size={sizeContainer.small}>
-                <DispatchDashboardCard placeHolderText="Total Open Faults" size={Size.small} ></DispatchDashboardCard>
-                <DispatchDashboardCard placeHolderText="Unassigned Faults" size={Size.small}></DispatchDashboardCard>
-                <DispatchDashboardCard placeHolderText="Active Teams" size={Size.small}></DispatchDashboardCard>
+                <DispatchDashboardCard placeHolderText="Total Open Faults" size={Size.small} >
+                </DispatchDashboardCard>
+
+                <DispatchDashboardCard placeHolderText="Unassigned Faults" size={Size.small}>
+                </DispatchDashboardCard>
+
+                <DispatchDashboardCard placeHolderText="Active Teams" size={Size.small}>
+                </DispatchDashboardCard>
             </CardContainer>
 
             <CardContainer size={sizeContainer.large}>
-                <DispatchDashboardCard placeHolderText="Teams dispatched" size={Size.large}></DispatchDashboardCard>
+                <DispatchDashboardCard placeHolderText="Teams dispatched" size={Size.large}>
+                </DispatchDashboardCard>
             </CardContainer>
 
             <CardContainer size={sizeContainer.medium}>
-                <DispatchDashboardCard placeHolderText="Dispatched units by department" size={Size.medium}  ></DispatchDashboardCard>
-                <DispatchDashboardCard placeHolderText="Dispatched units by location" size={Size.medium}  ></DispatchDashboardCard>
+
+                <DispatchDashboardCard placeHolderText="Dispatched units by department" size={Size.medium}>
+                </DispatchDashboardCard>
+
+                <DispatchDashboardCard placeHolderText="Dispatched units by location" size={Size.medium}>
+                </DispatchDashboardCard>
+
             </CardContainer>
         </div>
     )
