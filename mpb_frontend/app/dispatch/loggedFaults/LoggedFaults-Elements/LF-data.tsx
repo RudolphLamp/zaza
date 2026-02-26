@@ -1,5 +1,5 @@
 "use client"
-interface TRprop {
+export interface TRprop {
     rowNumber: number;
     faultId?: string;
     dateTime?: string;
@@ -14,12 +14,10 @@ export default function LFData({
 }: TRprop) {
     return (
         <tr className="even:bg-black/5 hover:bg-gray-500/50 group">
-            {/* Pinned ID Column - Keep as <th> for accessibility/pinning */}
-            <th className="bg-gray-300 group-hover:bg-gray-500 ">
+            <th className="bg-gray-300 group-hover:bg-gray-500">
                 {rowNumber}
             </th>
 
-            {/* Using your custom centered TD component */}
             <DispatchTD>{faultId || "cell"}</DispatchTD>
             <DispatchTD>{dateTime || "cell"}</DispatchTD>
             <DispatchTD>{category || "cell"}</DispatchTD>
@@ -27,8 +25,8 @@ export default function LFData({
             <DispatchTD>{priority || "cell"}</DispatchTD>
             <DispatchTD>{status || "cell"}</DispatchTD>
 
-            {/* Custom TD with additional flex classes for the button */}
-            <DispatchTD className="flex justify-center">
+            {/* Fixed: Changed align-middle to items-center and added h-full logic */}
+            <DispatchTD className="flex justify-center items-center h-full ">
                 <button
                     className="btn btn-black btn-sm"
                     onClick={() => {

@@ -1,24 +1,18 @@
+import { data } from "autoprefixer";
+import { TRprop } from "./LF-data";
+import LFmodalData from "./LF-ModalData";
+
 interface LFmodalProps {
     modalId: string;
-
+    details: TRprop
 }
 
-export default function LFModal({ modalId }: LFmodalProps) {
+export default function LFModal({ modalId, details }: LFmodalProps) {
     return (
         <dialog id={modalId} className="modal">
-            <div className="modal-box bg-gray-300 p-8 shadow-2xl relative">
+            <div className="modal-box h-fit bg-gray-200 p-2 shadow-2xl relative">
 
-
-                <form method="dialog">
-                    <button className="btn btn-primary btn-sm absolute right-2 top-2 text-black">
-                        x {/** replace with lucide react*/}
-                    </button>
-                </form>
-
-
-                <div className="text-black">
-
-                </div>
+                <LFmodalData prop={details} />
 
             </div>
 

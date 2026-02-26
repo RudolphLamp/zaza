@@ -9,7 +9,7 @@ export default function LoggedFaults() {
     return (
         <div className="h-screen   bg-gray-200 justify-center content-center w-full ">
 
-            <div className="h-3/4 p-10">
+            <div className="h-full p-10">
                 <LoggedFaultsTable />
             </div>
 
