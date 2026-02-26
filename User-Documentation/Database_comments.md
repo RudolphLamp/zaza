@@ -43,21 +43,7 @@
 
 ---
 
-## 4. Session
-
-**Purpose:** Keeps track of who is currently logged in and on what device.
-
-**Key Attributes:**
-
-| Attribute | Description |
-|---|---|
-| `Refresh_token` | A long-lasting code used by our JWT system. It lets users stay logged in without typing their password every 15 minutes. |
-| `Expires_at` | The "Self-Destruct" timer for the login session. |
-| `IP_address` | Tracks where the login came from to detect hackers. |
-
----
-
-## 5. AccountLinks
+## 4. AccountLinks
 
 **Purpose:** This is the "Keychain." It links one User Profile to one or more physical property accounts (houses).
 
@@ -70,7 +56,7 @@
 
 ---
 
-## 6. AuthOTPs
+## 5. AuthOTPs
 
 **Purpose:** Manages "One-Time Passwords" for Two-Factor Authentication (2FA).
 
@@ -84,7 +70,7 @@
 
 ---
 
-## 7. Audit_Logs
+## 6. Audit_Logs
 
 **Purpose:** A permanent, unchangeable diary of everything that happens to user data. This is crucial for POPIA compliance and grading.
 
@@ -98,7 +84,7 @@
 
 ---
 
-## 8. Placeholder Municipal Accounts
+## 7. Placeholder Municipal Accounts
 
 **Purpose:** Represents the data owned by the "Accounts Team." We don't store their data, but we need this ID to make our links work.
 
