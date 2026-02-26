@@ -10,85 +10,126 @@ const accountsSwagger = {
             content: {
               "application/json": {
                 schema: {
-                  type: "array",
-                  items: {
-                    type: "object",
-                    properties: {
-                      id: { type: "string", example: "A-001" },
-                      name: { type: "string", example: "Main Account" }
+                  type: "object",
+                  properties: {
+                    success: { type: "boolean", example: true },
+                    count: { type: "number", example: 2 },
+                    data: {
+                      type: "array",
+                      items: {
+                        type: "object",
+                        properties: {
+                          account_id: { type: "number", example: 1 },
+                          user_id: { type: "number", example: 101 },
+                          property_address: { type: "string", example: "123 Main St" },
+                          account_number: { type: "string", example: "ACC-001" },
+                          balance: { type: "number", example: 1250.50 },
+                          due_date: { type: "string", format: "date", example: "2026-03-15" },
+                          last_payment_date: { type: "string", format: "date", example: "2026-02-15" },
+                          created_at: { type: "string", format: "date-time", example: "2026-01-01T00:00:00Z" }
+                        }
+                      }
                     }
                   }
                 }
               }
             }
-          }
-        }
-      },
-      post: {
-        tags: ["Accounts"],
-        summary: "Create a new account",
-        requestBody: {
-          required: true,
-          content: {
-            "application/json": {
-              schema: {
-                type: "object",
-                properties: {
-                  name: { type: "string", example: "New Account" }
-                },
-                required: ["name"]
-              }
-            }
-          }
-        },
-        responses: {
-          201: { description: "Account created" }
-        }
-      }
-    },
-    "/api/accounts/{id}": {
-      get: {
-        tags: ["Accounts"],
-        summary: "Get account by ID",
-        parameters: [
-          {
-            name: "id",
-            in: "path",
-            required: true,
-            schema: { type: "string" },
-            example: "A-001"
-          }
-        ],
-        responses: {
-          200: {
-            description: "Account details",
+          },
+          500: {
+            description: "Server error",
             content: {
               "application/json": {
                 schema: {
                   type: "object",
                   properties: {
-                    id: { type: "string", example: "A-001" },
-                    name: { type: "string", example: "Main Account" },
-                    balance: { type: "number", example: 1000.50 }
+                    success: { type: "boolean", example: false },
+                    error: { type: "string", example: "Database connection failed" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/accounts/{accID}/disputes": {
+      get: {
+        tags: ["Accounts"],
+        summary: "Get disputes for a specific account",
+        parameters: [
+          {
+            name: "accID",
+            in: "path",
+            required: true,
+            schema: { type: "integer" },
+            example: 1
+          }
+        ],
+        responses: {
+          200: {
+            description: "List of disputes for the account",
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: {
+                    success: { type: "boolean", example: true },
+                    count: { type: "number", example: 1 },
+                    data: {
+                      type: "array",
+                      items: {
+                        type: "object",
+                        properties: {
+                          dispute_id: { type: "number", example: 1 },
+                          account_id: { type: "number", example: 1 },
+                          month: { type: "string", format: "date-time", example: "2026-02-01T00:00:00Z" },
+                          reason: { type: "string", example: "Billing error" },
+                          description: { type: "string", example: "Overcharged for water usage" },
+                          status: { type: "string", example: "PENDING" },
+                          created_at: { type: "string", format: "date-time", example: "2026-02-26T00:00:00Z" }
+                        }
+                      }
+                    }
                   }
                 }
               }
             }
           },
-          404: { description: "Account not found" }
-        }
-      },
-      put: {
-        tags: ["Accounts"], 
-        summary: "Update account",
-        parameters: [
-          {
-            name: "id",
-            in: "path", 
-            required: true,
-            schema: { type: "string" }
+          400: {
+            description: "Invalid account ID",
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: {
+                    success: { type: "boolean", example: false },
+                    error: { type: "string", example: "Invalid accID parameter" }
+                  }
+                }
+              }
+            }
+          },
+          500: {
+            description: "Server error",
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: {
+                    success: { type: "boolean", example: false },
+                    error: { type: "string", example: "Database connection failed" }
+                  }
+                }
+              }
+            }
           }
-        ],
+        }
+      }
+    },
+    "/api/accounts/newDispute": {
+      post: {
+        tags: ["Accounts"],
+        summary: "Create a new billing dispute",
         requestBody: {
           required: true,
           content: {
@@ -96,15 +137,56 @@ const accountsSwagger = {
               schema: {
                 type: "object",
                 properties: {
-                  name: { type: "string", example: "Updated Account" }
-                }
+                  accID: { type: "number", example: 1, description: "Account ID" },
+                  month: { type: "string", format: "date", example: "2026-02-01", description: "Month of the disputed bill" },
+                  reason: { type: "string", example: "Billing error", description: "Reason for the dispute" },
+                  description: { type: "string", example: "Overcharged for water usage", description: "Detailed description of the dispute" }
+                },
+                required: ["accID", "month", "reason", "description"]
               }
             }
           }
         },
         responses: {
-          200: { description: "Account updated" },
-          404: { description: "Account not found" }
+          201: {
+            description: "Dispute created successfully",
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: {
+                    success: { type: "boolean", example: true },
+                    data: {
+                      type: "object",
+                      properties: {
+                        dispute_id: { type: "number", example: 1 },
+                        account_id: { type: "number", example: 1 },
+                        month: { type: "string", format: "date-time", example: "2026-02-01T00:00:00Z" },
+                        reason: { type: "string", example: "Billing error" },
+                        description: { type: "string", example: "Overcharged for water usage" },
+                        status: { type: "string", example: "PENDING" },
+                        created_at: { type: "string", format: "date-time", example: "2026-02-26T00:00:00Z" }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          500: {
+            description: "Server error",
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: {
+                    success: { type: "boolean", example: false },
+                    error: { type: "string", example: "Database connection failed" }
+                  }
+                }
+              }
+            }
+          }
         }
       }
     }
