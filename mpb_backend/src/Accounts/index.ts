@@ -56,4 +56,64 @@ router.post("/newDispute", async (req: Request, res: Response) => {
   }
 });
 
+//Create a new account
+router.post("/newAccount", async (req: Request, res: Response) => {
+	try
+	{
+		const{user_id,property_address,account_number,balance,due_date} = req.body;
+		
+		if (!user_id || !property_address || !account_number)
+		{
+			return res.status(400).json({
+				success: false,
+				error: "Missing fields: user_id, property_address and/or account_number"
+			});
+		}
+
+		const existingAccount = await prisma.account.findFirst({
+			where: {account_number: account_number}
+		});
+
+		if (existingAccount)
+		{
+			return res.status(400).json({
+				success: false,
+				error: "Account number already exists"
+			});
+		}
+
+		const accountData: any = {
+			user_id: user_id,
+			property_address,
+			account_number
+		};
+
+		if (balance !== undefined)
+		{
+			accountData.balance = balance;
+		}
+
+		if (due_date) 
+		{
+			accountData.due_date = new Date(due_date);
+		}
+
+		const newAccount = await prisma.account.create({
+			data: accountData
+		});
+
+		res.status (201).json({
+			success: true,
+			data: newAccount
+		});
+	}
+	catch (error)
+	{
+		res.status(500).json({
+			success: false,
+			error: (error as Error).message
+		});
+	}
+});
+
 export default router;

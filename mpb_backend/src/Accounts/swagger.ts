@@ -189,6 +189,121 @@ const accountsSwagger = {
           }
         }
       }
+    },
+    "/api/accounts/newAccount": {
+      post: {
+        tags: ["Accounts"],
+        summary: "Create a new account (must be an existing user)",
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                properties: {
+                  user_id: { 
+                    type: "number", 
+                    example: 99,
+                    description: "ID of the user who owns this account"
+                  },
+                  property_address: { 
+                    type: "string", 
+                    example: "123 Main St, Springfield",
+                    description: "Property address for the account"
+                  },
+                  account_number: { 
+                    type: "string", 
+                    example: "ACC-001",
+                    description: "Unique account number"
+                  },
+                  balance: { 
+                    type: "number", 
+                    example: 0.00,
+                    description: "Initial account balance (optional)"
+                  },
+                  due_date: { 
+                    type: "string", 
+                    format: "date", 
+                    example: "2026-03-15",
+                    description: "Due date for the account (optional)"
+                  }
+                },
+                required: ["user_id", "property_address", "account_number"]
+              }
+            }
+          }
+        },
+        responses: {
+          201: {
+            description: "Account created successfully",
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: {
+                    success: { type: "boolean", example: true },
+                    data: {
+                      type: "object",
+                      properties: {
+                        account_id: { type: "number", example: 1 },
+                        user_id: { type: "number", example: 101 },
+                        property_address: { type: "string", example: "123 Main St, Springfield" },
+                        account_number: { type: "string", example: "ACC-001" },
+                        balance: { type: "number", example: 0.00 },
+                        due_date: { type: "string", format: "date", example: "2026-03-15" },
+                        last_payment_date: { type: "string", format: "date", example: null },
+                        created_at: { type: "string", format: "date-time", example: "2026-02-26T17:00:00Z" }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          400: {
+            description: "Bad request - validation error",
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: {
+                    success: { type: "boolean", example: false },
+                    error: { type: "string", example: "Missing fields: user_id, property_address and/or account_number" }
+                  }
+                }
+              }
+            }
+          },
+          409: {
+            description: "Conflict - duplicate account number",
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: {
+                    success: { type: "boolean", example: false },
+                    error: { type: "string", example: "Account number already exists" }
+                  }
+                }
+              }
+            }
+          },
+          500: {
+            description: "Server error",
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: {
+                    success: { type: "boolean", example: false },
+                    error: { type: "string", example: "Database connection failed" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   tags: [{ name: "Accounts", description: "Operations related to accounts" }]
