@@ -1,0 +1,45 @@
+# github Actions setup + testing
+name: MISP C/I pipeline
+
+#No actions defined for user-dev & fieldOps-dev
+on:
+  push:
+    branches: [ Developer, dispatch-dev ]
+  pull_request:
+    branches: [ Developer, dispatch-dev ]
+
+# VC running ubuntu-latest
+jobs:
+  continuous-integration:
+    runs-on: ubuntu-latest
+
+    steps:  
+      #1 Download src code
+      - name: Download src
+        uses: actions/checkout@v4
+    
+      #2 Install Node.js
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          #cache: 'yarn' Removed due to dependanceies
+
+      #3 Backend test
+      - name: Backend - Install+test
+        working-directory: ./mpb_backend
+        run: |
+          yarn install
+          yarn test
+
+      #4 Frontend test
+      - name: frontend - Install+Build
+        working-directory: ./mpb_frontend
+        run: |
+          yarn install
+          yarn build
+
+      # #5 Integration - Documentation mention yarn generate::api expects backend runnning
+      # - name: Verify API Schema
+      #   working-directory: ./mpb_frontend
+      #   run: |
