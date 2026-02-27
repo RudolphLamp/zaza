@@ -1,43 +1,54 @@
 import { Router } from "express";
-
+import * as dataTypes from "./interfaces.js";
 // In-memory store for our mock data
 
 // --- Mock Data ---
-// Using 'job' instead of 'work_order' as requested.
-const jobs = [
+
+const workers: dataTypes.worker[] = [
+    { id: 1, firstName: "John", lastName: "Doe", phone: "082-123-4567", available: "FREE", location: { address: "42 Main St, Pretoria", gps: { lat: -25.7479, lng: 28.2293 } }, skillType: "Plumbing"},
+    { id: 2, firstName: "Jane", lastName: "Smith", phone: "083-765-4321", available: "BUSY", location: { address: "100 Oak Ave, Johannesburg", gps: { lat: -26.2041, lng: 28.0473 } }, skillType: "Road Maintenance"},
+];
+
+const workOrder: dataTypes.workOrder[] = [
   {
-    job_id: 101,
-    assigned_worker_ids: [1, 2],
+    id: 101,
+    assignedWorkers: [
+      workers.find(w => w.id === 1)!, // Assuming worker with id 1 exists
+      workers.find(w => w.id === 2)!, // Assuming worker with id 2 exists
+    ],
     status: "PENDING",
     priority: "HIGH",
-    location: { address: "42 Main St, Pretoria", gps: { lat: -25.7479, lng: 28.2293 } },
-    fault_details: { category: "Water", description: "Burst pipe causing flooding" },
-    completion_evidence: { notes: null, image_base64: null },
+    fault: {
+      location: { address: "42 Main St, Pretoria", gps: { lat: -25.7479, lng: 28.2293 } },
+      description: "Burst pipe causing flooding",
+      faultType: "Water",
+      reportedAt: new Date("2024-06-01T10:00:00Z"),
+    },
+    dateCreated: new Date("2024-06-01T10:00:00Z"),
   },
   {
-    job_id: 102,
-    assigned_worker_ids: [1],
+    id: 102,
+    assignedWorkers: [workers.find(w => w.id === 1)!], // Assuming worker with id 1 exists
     status: "IN_PROGRESS",
     priority: "MEDIUM",
-    location: { address: "100 Oak Ave, Johannesburg", gps: { lat: -26.2041, lng: 28.0473 } },
-    fault_details: { category: "Roads", description: "Large pothole reported" },
-    completion_evidence: { notes: null, image_base64: null },
+    fault: {
+      location: { address: "100 Oak Ave, Johannesburg", gps: { lat: -26.2041, lng: 28.0473 } },
+      description: "Large pothole reported",
+      faultType: "Roads",
+      reportedAt: new Date("2024-06-01T11:30:00Z"),
+    },
+    dateCreated: new Date("2024-06-01T11:30:00Z"),
   },
 ];
 
-const workers = [
-    { worker_id: 1, name: "John Doe", phone: "082-123-4567", status: "FREE" },
-    { worker_id: 2, name: "Jane Smith", phone: "083-765-4321", status: "BUSY" },
+const equipment: dataTypes.equipment[] = [
+    { id: 501, name: "Excavator", status: "AVAILABLE", assignedWorkOrderId: null, department: "Roads", category: "Heavy Machinery" },
+    { id: 502, name: "Generator", status: "IN_USE", assignedWorkOrderId: 102, department: "Electrical", category: "Power Equipment" },
 ];
 
-const equipment = [
-    { equipment_id: 501, type: "Excavator", status: "AVAILABLE", assigned_to_job_id: null },
-    { equipment_id: 502, type: "Generator", status: "IN_USE", assigned_to_job_id: 102 },
-];
-
-const notifications = [
-    { notification_id: 1001, worker_id: 1, message: "New job #102 assigned.", read: false },
-    { notification_id: 1002, worker_id: 2, message: "Job #101 is now HIGH priority.", read: true },
+const notifications: dataTypes.notification[] = [
+    { notificationId: 1001, workerId: 1, message: "New job #102 assigned.", read: false },
+    { notificationId: 1002, workerId: 2, message: "Job #101 is now HIGH priority.", read: true },
 ];
 
 
@@ -51,31 +62,31 @@ router.get("/workers", (req, res) => {
   if (!ids || ids.length === 0) {
     return res.status(400).json({ error: "worker_ids query parameter is required" });
   }
-  const workerDetails = workers.filter(w => ids.includes(w.worker_id));
+  const workerDetails = workers.filter(w => ids.includes(w.id));
   res.json(workerDetails);
 });
 
 // Get assigned jobs for a worker
 router.get("/jobs/assigned/:workerId", (req, res) => {
   const workerId = parseInt(req.params.workerId, 10);
-  const assignedJobs = jobs.filter(j => j.assigned_worker_ids.includes(workerId));
+  const assignedJobs = workOrder.filter(j => j.assignedWorkers.find(w => w.id === workerId));
   res.json(assignedJobs);
 });
 
 // Get team for a job
 router.get("/jobs/:jobId/team", (req, res) => {
     const jobId = parseInt(req.params.jobId, 10);
-    const job = jobs.find(j => j.job_id === jobId);
+    const job = workOrder.find(j => j.id === jobId);
     if (!job) {
         return res.status(404).json({ error: "Job not found" });
     }
-    res.json(job.assigned_worker_ids);
+    res.json(job.assignedWorkers.map(w => w.id));
 });
 
 // Start a job
 router.post("/jobs/:jobId/start", (req, res) => {
     const jobId = parseInt(req.params.jobId, 10);
-    const job = jobs.find(j => j.job_id === jobId);
+    const job = workOrder.find(j => j.id === jobId);
     if (!job) {
         return res.status(404).json({ error: "Job not found" });
     }
@@ -94,14 +105,14 @@ router.post("/jobs/:jobId/start", (req, res) => {
 router.post("/jobs/:jobId/complete", (req, res) => {
     const jobId = parseInt(req.params.jobId, 10);
     const { notes, image_base64 } = req.body;
-    const job = jobs.find(j => j.job_id === jobId);
+    const job = workOrder.find(j => j.id === jobId);
 
     if (!job) {
         return res.status(404).json({ error: "Job not found" });
     }
 
     job.status = "PENDING_QC";
-    job.completion_evidence = { notes, image_base64 };
+    job.evidence = { id: (job.evidence?.id || 0) + 1, notes, imageBase64: image_base64, uploadedAt: new Date() };
     
     // In a real app, this would notify the Dispatch service
     console.log(`Job ${jobId} submitted for Quality Check with notes and image.`);
@@ -111,24 +122,24 @@ router.post("/jobs/:jobId/complete", (req, res) => {
 // Update worker availability
 router.put("/workers/:workerId/status", (req, res) => {
     const workerId = parseInt(req.params.workerId, 10);
-    const { status } = req.body; // e.g., "FREE", "BUSY", "ON_BREAK"
-    const worker = workers.find(w => w.worker_id === workerId);
+    const { available } = req.body; // e.g., "FREE", "BUSY", "ON_BREAK"
+    const worker = workers.find(w => w.id === workerId);
 
     if (!worker) {
         return res.status(404).json({ error: "Worker not found" });
     }
-    if (!["FREE", "BUSY", "ON_BREAK"].includes(status)) {
-        return res.status(400).json({ error: "Invalid status provided." });
+    if (!["FREE", "BUSY", "ON_BREAK"].includes(available)) {
+        return res.status(400).json({ error: "Invalid available value provided." });
     }
 
-    worker.status = status;
+    worker.available = available;
     res.json({ success: true });
 });
 
 // Get Worker Notifications
 router.get("/workers/:workerId/notifications", (req, res) => {
     const workerId = parseInt(req.params.workerId, 10);
-    const workerNotifications = notifications.filter(n => n.worker_id === workerId);
+    const workerNotifications = notifications.filter(n => n.workerId === workerId);
     res.json(workerNotifications);
 });
 
@@ -154,7 +165,7 @@ router.post("/sync", (req, res) => {
 
   for (const update of updates) {
     const { job_id, action, payload, local_id } = update;
-    const jobIndex = jobs.findIndex((j) => j.job_id === job_id);
+    const jobIndex = workOrder.findIndex((j) => j.id === job_id);
 
     // --- Validation ---
     if (jobIndex === -1) {
@@ -173,7 +184,7 @@ router.post("/sync", (req, res) => {
 
     // If validation passes, apply the update
     if (action === "UPDATE_STATUS" || action === "COMPLETE_JOB") {
-      jobs[jobIndex].status = payload.status;
+      workOrder[jobIndex].status = payload.status;
       console.log(`Updated ${job_id} status to ${payload.status}`);
     }
     
