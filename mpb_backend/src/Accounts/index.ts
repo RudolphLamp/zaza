@@ -116,4 +116,46 @@ router.post("/newAccount", async (req: Request, res: Response) => {
 	}
 });
 
+//Fetch an account by ID
+router.get("/account/:id", async (req: Request, res: Response) => {
+	try
+	{
+		const raw = req.params.id;
+		const accountIdStr = Array.isArray(raw) ? raw[0] : raw ?? "";
+		const accountId = parseInt(accountIdStr, 10);
+
+		if (!accountIdStr || isNaN(accountId) || accountId <= 0)
+		{
+			return res.status(400).json({
+				success: false,
+				error: "Invalid account ID parameter."
+			});
+		}
+
+		const account = await prisma.account.findUnique({
+			where: {account_id: accountId}
+		});
+
+		if (!account)
+		{
+			return res.status(404).json({
+				success: false,
+				error: "Account not found"
+			});
+		}
+
+		res.json({
+			success: true,
+			data: account
+		});
+	}
+	catch (error)
+	{
+		res.status(500).json({
+			success: false,
+			error: (error as Error).message
+		});
+	}
+});
+
 export default router;

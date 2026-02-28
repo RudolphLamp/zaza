@@ -304,6 +304,92 @@ const accountsSwagger = {
           }
         }
       }
+    },
+    "/api/accounts/account/{id}": {
+      get: {
+        tags: ["Accounts"],
+        summary: "Get specific account by account ID",
+        parameters: [
+          {
+            name: "id",
+            in: "path",
+            required: true,
+            schema: { type: "integer" },
+            example: 1,
+            description: "The account ID"
+          }
+        ],
+        responses: {
+          200: {
+            description: "Account details",
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: {
+                    success: { type: "boolean", example: true },
+                    data: {
+                      type: "object",
+                      properties: {
+                        account_id: { type: "number", example: 1 },
+                        user_id: { type: "number", example: 101 },
+                        property_address: { type: "string", example: "123 Main St, Springfield" },
+                        account_number: { type: "string", example: "ACC-001" },
+                        balance: { type: "number", example: 1250.50 },
+                        due_date: { type: "string", format: "date", example: "2026-03-15" },
+                        last_payment_date: { type: "string", format: "date", example: "2026-02-15" },
+                        created_at: { type: "string", format: "date-time", example: "2026-01-01T00:00:00Z" }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          400: {
+            description: "Invalid account ID",
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: {
+                    success: { type: "boolean", example: false },
+                    error: { type: "string", example: "Invalid account ID parameter" }
+                  }
+                }
+              }
+            }
+          },
+          404: {
+            description: "Account not found",
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: {
+                    success: { type: "boolean", example: false },
+                    error: { type: "string", example: "Account not found" }
+                  }
+                }
+              }
+            }
+          },
+          500: {
+            description: "Server error",
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: {
+                    success: { type: "boolean", example: false },
+                    error: { type: "string", example: "Database connection failed" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   tags: [{ name: "Accounts", description: "Operations related to accounts" }]
