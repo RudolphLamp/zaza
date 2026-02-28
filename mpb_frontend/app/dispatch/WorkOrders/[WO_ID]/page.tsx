@@ -1,6 +1,7 @@
 import KanbanContainer from "../kanbanContainer"
 import KanbanElement from "../kanbanElement"
 import DescriptionBox from "./descriptionBox"
+import FileInput from "./filebox"
 
 interface WO_Prop {
   params: Promise<{ WO_ID: string }>
@@ -17,7 +18,7 @@ export default async function WorkOrderManagement({ params }: WO_Prop) {
 
         <KanbanElement title="Pending">
           <DescriptionBox />
-
+          <FileInput />
         </KanbanElement>
         <KanbanElement title="In progress">
 

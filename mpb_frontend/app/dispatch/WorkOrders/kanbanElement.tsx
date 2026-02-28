@@ -26,12 +26,12 @@ export default function KanbanElement({ children, title }: kanbanElementProps) {
 
         <>
             <div
-                className={`rounded-2xl border-4 border-dashed border-black bg-gray-100 text-black text-center w-full min-w-xs hidden md:block h-9/10 overflow-y-auto z-10 py-5 `}
+                className={`rounded-2xl border-4 border-solid border-black bg-gray-100 text-black text-center w-full min-w-xs hidden md:block h-9/10 overflow-y-auto z-10 py-5 `}
                 onDragOver={handleDragOver}
                 onDrop={handleDrop}
             >
                 <h1 className="text-3xl font-bold text-left px-4">{title}</h1>
-                <div className="divider divider-neutral w-full my-4 "></div>
+                <div className="divider h-3 text-2xl divider-neutral w-full my-4 "></div>
 
             
                 {children}
