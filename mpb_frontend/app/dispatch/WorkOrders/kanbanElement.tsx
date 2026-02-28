@@ -24,22 +24,25 @@ export default function KanbanElement({ children, title }: kanbanElementProps) {
     const sharedStyles = "rounded-2xl border-4 border-dashed border-black bg-gray-100 text-black text-center w-full min-w-xs";
 
     return (
-        <>
-            {/* DESKTOP VIEW */}
-            <div
-                className={`${sharedStyles} hidden md:block h-9/10 overflow-y-auto py-5 px-5`}
-                onDragOver={handleDragOver}
-                onDrop={handleDrop}
-            >
-                <h1 className="text-3xl font-bold">{title}</h1>
-                <div className="divider divider-neutral w-full my-4"></div>
-                <div>
-                    {children}
-                </div>
-            </div>
 
 
-            <div className={`collapse collapse-arrow md:hidden ${sharedStyles} my-20 max-h-1/2 overflow-y-auto`}>
+        <div
+            className={`${sharedStyles} hidden md:block h-9/10 overflow-y-auto py-5  px-5`}
+            onDragOver={handleDragOver}
+            onDrop={handleDrop}
+        >
+            <h1 className="text-3xl font-bold">{title}</h1>
+            <div className="divider divider-neutral w-full my-4 p"></div>
+
+            {children}
+
+        </div>
+
+
+    );
+}
+/*
+           <div className={`collapse collapse-arrow md:hidden ${sharedStyles} my-20 max-h-1/2 overflow-y-auto`}>
                 <input type="checkbox" className="peer" />
 
                 <div className="collapse-title p-5 pb-0">
@@ -54,6 +57,4 @@ export default function KanbanElement({ children, title }: kanbanElementProps) {
                     </div>
                 </div>
             </div>
-        </>
-    );
-}
+*/

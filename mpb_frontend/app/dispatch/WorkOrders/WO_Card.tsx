@@ -31,7 +31,7 @@ export default function WoCard({ faultID, category, location, priorty, imgSrc, i
             className="card card-side h-25/100 my-4 hover:scale-[1.02] hover:cursor-pointer transition-all ease-in-out duration-300 bg-white shadow-lg">
 
             <div className="card-body items-center">
-                <h1>Fault ID: {faultID || "0000000"}</h1>
+                <h1>Fault ID: {id || "0000000"}</h1>
                 <h1>Category: {category || "Power"}</h1>
                 <h1>Location: {location || "Pretoria"}</h1>
                 <h1>Priority: {priorty || "High"}</h1>
