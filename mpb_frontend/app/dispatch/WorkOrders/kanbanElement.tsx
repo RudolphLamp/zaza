@@ -21,13 +21,12 @@ export default function KanbanElement({ children, title }: kanbanElementProps) {
     };
 
 
-    const sharedStyles = "rounded-2xl border-4 border-dashed border-black bg-gray-100 text-black text-center w-full min-w-xs";
 
     return (
 
         <>
             <div
-                className={`${sharedStyles} hidden md:block h-9/10 overflow-y-auto z-10 py-5 `}
+                className={`rounded-2xl border-4 border-dashed border-black bg-gray-100 text-black text-center w-full min-w-xs hidden md:block h-9/10 overflow-y-auto z-10 py-5 `}
                 onDragOver={handleDragOver}
                 onDrop={handleDrop}
             >
