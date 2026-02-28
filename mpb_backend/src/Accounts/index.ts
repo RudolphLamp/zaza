@@ -158,4 +158,49 @@ router.get("/account/:id", async (req: Request, res: Response) => {
 	}
 });
 
+router.delete("/account/:id", async (req: Request, res: Response) => {
+	try
+	{
+		const raw = req.params.id;
+		const accountIdStr = Array.isArray(raw) ? raw[0] : raw ?? "";
+		const accountId = parseInt(accountIdStr, 10);
+	
+		if (!accountIdStr || isNaN(accountId) || accountId <= 0)
+		{
+			return res.status(400).json({
+				success: false,
+				error: "Invalid account ID parameter."
+			});
+		}
+
+			const existingAccount = await prisma.account.findUnique({
+			where: {account_id: accountId}
+		});
+	
+		if (!existingAccount)
+		{
+			return res.status(404).json({
+				success: false,
+				error: "Account not found"
+			});
+		}
+
+		await prisma.account.delete({
+			where: {account_id: accountId}
+		});
+
+		res.json({
+			success: true,
+			message: "Account deleted successfully"
+		});
+	}
+	catch (error)
+	{
+		res.status(500).json({
+			success: false,
+			error: (error as Error).message
+		});
+	}
+});
+
 export default router;

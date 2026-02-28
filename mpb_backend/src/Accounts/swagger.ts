@@ -315,8 +315,8 @@ const accountsSwagger = {
             in: "path",
             required: true,
             schema: { type: "integer" },
-            example: 1,
-            description: "The account ID"
+            example: 7,
+            description: "The account ID (default 7 to inspect newAccount endpoint)"
           }
         ],
         responses: {
@@ -355,6 +355,78 @@ const accountsSwagger = {
                   properties: {
                     success: { type: "boolean", example: false },
                     error: { type: "string", example: "Invalid account ID parameter" }
+                  }
+                }
+              }
+            }
+          },
+          404: {
+            description: "Account not found",
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: {
+                    success: { type: "boolean", example: false },
+                    error: { type: "string", example: "Account not found" }
+                  }
+                }
+              }
+            }
+          },
+          500: {
+            description: "Server error",
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: {
+                    success: { type: "boolean", example: false },
+                    error: { type: "string", example: "Database connection failed" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      delete: {
+        tags: ["Accounts"],
+        summary: "Delete specific account by account ID",
+        parameters: [
+          {
+            name: "id",
+            in: "path",
+            required: true,
+            schema: { type: "integer" },
+            example: 7,
+            description: "The account ID to delete"
+          }
+        ],
+        responses: {
+          200: {
+            description: "Account deleted successfully",
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: {
+                    success: { type: "boolean", example: true },
+                    message: { type: "string", example: "Account deleted successfully" }
+                  }
+                }
+              }
+            }
+          },
+          400: {
+            description: "Invalid account ID",
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: {
+                    success: { type: "boolean", example: false },
+                    error: { type: "string", example: "Invalid account ID parameter." }
                   }
                 }
               }
