@@ -8,6 +8,7 @@ app.use(express.json())
 
 app.use("/faults", faultsRoutes); //becomes /faults/generate
 
+
 AppDataSource.initialize()
     .then(() => {
         console.log("Database connected")
