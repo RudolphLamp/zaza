@@ -6,10 +6,10 @@ export default async function WorkOrderManagement() {
 
 
     return (
-        <div className="min-h-screen h-screen w-full overflow-x-auto bg-gray-300">
-            <h1 className="text-black text-5xl w-full h/1/10 text-left p-5">Work Order management</h1>
+        <div className="min-h-screen h-screen w-full overflow-x-auto bg-white">
+            <h1 className="text-black text-3xl text-center  md:text-5xl  w-full h/1/10 md:text-left p-5">Work Order management</h1>
             <KanbanContainer>
-                <KanbanElement >
+                <KanbanElement title="Pending">
                     <WoCard id="1" />
                     <WoCard id="2" />
                     <WoCard id="3" />
@@ -17,9 +17,9 @@ export default async function WorkOrderManagement() {
                     <WoCard id="5" />
                     <WoCard id="6" />
                 </KanbanElement>
-                <KanbanElement > </KanbanElement>
-                <KanbanElement > </KanbanElement>
-                <KanbanElement >  </KanbanElement>
+                <KanbanElement title="In progress"> </KanbanElement>
+                <KanbanElement title="Quality Check"> </KanbanElement>
+                <KanbanElement title="Resolved">  </KanbanElement>
             </KanbanContainer>
         </div>
     )

@@ -1,6 +1,5 @@
 import KanbanContainer from "../kanbanContainer"
 import KanbanElement from "../kanbanElement"
-import WoCard from "../WO_Card"
 
 interface WO_Prop {
   params: Promise<{ WO_ID: string }>
@@ -11,14 +10,14 @@ export default async function WorkOrderManagement({ params }: WO_Prop) {
 
 
   return (
-    <div className="min-h-screen h-screen w-full overflow-x-auto bg-gray-300">
-      <h1 className="text-black text-5xl w-full h/1/10 text-left p-5">Work Order management for ID:{WO_ID}</h1>
+    <div className="min-h-screen h-screen w-full overflow-x-auto bg-white">
+      <h1 className="text-black text-3xl text-center  md:text-5xl  w-full h/1/10 md:text-left p-5">Work Order management for ID:{WO_ID}</h1>
       <KanbanContainer>
-        <KanbanElement >
+        <KanbanElement title="Pending">
         </KanbanElement>
-        <KanbanElement > </KanbanElement>
-        <KanbanElement > </KanbanElement>
-        <KanbanElement >  </KanbanElement>
+        <KanbanElement title="In progress"> </KanbanElement>
+        <KanbanElement title="Quality Check"> </KanbanElement>
+        <KanbanElement title="Resolved">  </KanbanElement>
       </KanbanContainer>
     </div>
   )

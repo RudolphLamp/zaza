@@ -6,7 +6,7 @@ interface kanbanContainerProps {
 
 export default function KanbanContainer({ children }: kanbanContainerProps) {
     return (
-        <div className="h-9/10 w-fit md:w-full    flex p-5 gap-x-5 ">
+        <div className="h-9/10  md:w-full  md:flex  md:gap-y-0 p-5 gap-x-5 ">
             {children}
         </div>
     )
