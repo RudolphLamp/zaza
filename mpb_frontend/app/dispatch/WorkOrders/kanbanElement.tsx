@@ -25,24 +25,26 @@ export default function KanbanElement({ children, title }: kanbanElementProps) {
 
     return (
 
+        <>
+            <div
+                className={`${sharedStyles} hidden md:block h-9/10 overflow-y-auto z-10 py-5 `}
+                onDragOver={handleDragOver}
+                onDrop={handleDrop}
+            >
+                <h1 className="text-3xl font-bold text-left px-4">{title}</h1>
+                <div className="divider divider-neutral w-full my-4 "></div>
 
-        <div
-            className={`${sharedStyles} hidden md:block h-9/10 overflow-y-auto py-5  px-5`}
-            onDragOver={handleDragOver}
-            onDrop={handleDrop}
-        >
-            <h1 className="text-3xl font-bold">{title}</h1>
-            <div className="divider divider-neutral w-full my-4 p"></div>
+            
+                {children}
 
-            {children}
-
-        </div>
-
+            </div>
+            
+        </>
 
     );
 }
-/*
-           <div className={`collapse collapse-arrow md:hidden ${sharedStyles} my-20 max-h-1/2 overflow-y-auto`}>
+/* Mobile version currently broken
+           <div className={`collapse collapse-arrow md:hidden ${sharedStyles} z-0 my-20 max-h-1/2 overflow-y-auto`}>
                 <input type="checkbox" className="peer" />
 
                 <div className="collapse-title p-5 pb-0">

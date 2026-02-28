@@ -13,8 +13,7 @@ export default async function WorkOrderManagement({ params }: WO_Prop) {
     <div className="min-h-screen h-screen w-full overflow-x-auto bg-white">
       <h1 className="text-black text-3xl text-center  md:text-5xl  w-full h/1/10 md:text-left p-5">Work Order management for ID:{WO_ID}</h1>
       <KanbanContainer>
-        <KanbanElement title="Pending">
-        </KanbanElement>
+        <KanbanElement title="Pending">        </KanbanElement>
         <KanbanElement title="In progress"> </KanbanElement>
         <KanbanElement title="Quality Check"> </KanbanElement>
         <KanbanElement title="Resolved">  </KanbanElement>
