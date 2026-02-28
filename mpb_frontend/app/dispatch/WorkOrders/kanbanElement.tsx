@@ -1,6 +1,6 @@
 'use client'
 import { ReactNode } from "react";
-
+// will add an endpoint that prohibits movement of cards checks the card id and where it wishes to proceed only allows movement if this fails 
 interface kanbanElementProps {
   children?: ReactNode;
 }
