@@ -370,3 +370,141 @@ export const get_user_fault_count = async (req: Request, res: Response) => {
         });
     }
 };
+
+//PATCH (UPDATE) OPERATIONS
+export const update_fault_title = async (req: Request, res: Response) => {
+    try {
+
+        const ref_num = req.params.ref_num as string;
+        const { title } = req.body;
+
+        const faultRepo = AppDataSource.getRepository(Fault);
+
+        const fault = await faultRepo.findOne({
+            where: { refNum: (ref_num) }
+        });
+
+        if (!fault) {
+            return res.status(404).json({
+                response: "Fault not found"
+            });
+        }
+
+        fault.title = title;
+
+        await faultRepo.save(fault);
+
+        res.status(200).json({
+            response: "Title updated"
+        });
+
+    } catch (error) {
+        res.status(500).json({
+            response: "Failed to update title",
+            error
+        });
+    }
+};
+
+export const update_fault_location = async (req: Request, res: Response) => {
+    try {
+
+        const ref_num = req.params.ref_num as string;
+        const { gpsId, addressText } = req.body;
+
+        const faultRepo = AppDataSource.getRepository(Fault);
+
+        const fault = await faultRepo.findOne({
+            where: { refNum: (ref_num) }
+        });
+
+        if (!fault) {
+            return res.status(404).json({
+                response: "Fault not found"
+            });
+        }
+
+        fault.gpsId = gpsId;
+        fault.addressText = addressText;
+
+        await faultRepo.save(fault);
+
+        res.status(200).json({
+            response: "Location updated"
+        });
+
+    } catch (error) {
+        res.status(500).json({
+            response: "Failed to update location",
+            error
+        });
+    }
+};
+
+export const update_fault_description = async (req: Request, res: Response) => {
+    try {
+
+        const ref_num = req.params.ref_num as string;
+        const { description } = req.body;
+
+        const faultRepo = AppDataSource.getRepository(Fault);
+
+        const fault = await faultRepo.findOne({
+            where: { refNum: (ref_num) }
+        });
+
+        if (!fault) {
+            return res.status(404).json({
+                response: "Fault not found"
+            });
+        }
+
+        fault.description = description;
+
+        await faultRepo.save(fault);
+
+        res.status(200).json({
+            response: "Description updated",
+            fault
+        });
+
+    } catch (error) {
+        res.status(500).json({
+            response: "Failed to update description",
+            error
+        });
+    }
+};
+
+export const cancel_fault = async (req: Request, res: Response) => {
+    try {
+
+        const ref_num = req.params.ref_num as string;
+
+        const faultRepo = AppDataSource.getRepository(Fault);
+
+        const fault = await faultRepo.findOne({
+            where: { refNum: (ref_num) }
+        });
+
+        if (!fault) {
+            return res.status(404).json({
+                response: "Fault not found"
+            });
+        }
+
+        fault.status = FaultStatus.CLOSED;
+
+        await faultRepo.save(fault);
+
+        res.status(200).json({
+            response: "Fault cancelled"
+        });
+
+    } catch (error) {
+        res.status(500).json({
+            response: "Failed to cancel fault",
+            error
+        });
+    }
+};

@@ -14,7 +14,14 @@ import {
 
     get_fault_details,
     get_fault_by_ref_num,
-    get_fault_status
+    get_fault_status,
+
+    update_fault_description,
+    update_fault_location,
+    update_fault_title,
+    cancel_fault, 
+    
+
 
 } from "../controllers/fault.controller";
 
@@ -63,4 +70,16 @@ router.get("/user/:user_id/count", get_user_fault_count);
 // Faults in a GPS area
 router.get("/gps/:gps_id", get_location_faults);
 
+//UPDATE/PATCH
+//update the description of a fault
+router.patch("/ref-num/:ref_num/description", update_fault_description);
+
+//update the description of a fault
+router.patch("/ref-num/:ref_num/location", update_fault_location);
+
+//update the description of a fault
+router.patch("/ref-num/:ref_num/title", update_fault_title);
+
+//updates fault status to closed
+router.patch("/ref-num/:ref_num/cancel", cancel_fault);
 export default router;
