@@ -371,7 +371,7 @@ export const get_user_fault_count = async (req: Request, res: Response) => {
     }
 };
 
-//PATCH (UPDATE) OPERATIONS
+//PUT (UPDATE) OPERATIONS
 export const update_fault_title = async (req: Request, res: Response) => {
     try {
 
