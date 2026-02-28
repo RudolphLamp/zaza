@@ -1,191 +1,414 @@
 import { Router } from "express";
 
-// In-memory store for our mock data
+/**
+ * Field Ops Router (Mock/In-memory)
+ * Aligned to ERD:
+ * - work_order(work_order_id, fault_id, worker_id, status, priority, category_id, created_at)
+ * - work_group(group_id, work_order_id, evidence_docs)
+ * - group_member(group_id, worker_id, role, skill_type, availability)
+ * - assigned_equipment(group_id, equip_id) -> equipment(equip_id, equip_name, categories)
+ * - assigned_vehicles(group_id, vehicle_reg) -> vehicles(vehicle_reg, make, model, colour)
+ */
 
-// --- Mock Data ---
-// Using 'job' instead of 'work_order' as requested.
-const jobs = [
+// -------------------- Mock “Tables” --------------------
+
+type WorkOrderStatus = "PENDING" | "IN_PROGRESS" | "PENDING_QC" | "RESOLVED" | "CANCELLED";
+type Availability = "FREE" | "BUSY" | "ON_BREAK";
+
+type WorkOrder = {
+  work_order_id: number;
+  fault_id: number;
+  worker_id: number; // primary assigned worker/team lead
+  status: WorkOrderStatus;
+  priority: "LOW" | "MEDIUM" | "HIGH";
+  category_id: number;
+  created_at: string; // ISO date string
+};
+
+type EvidenceDocs = { notes: string | null; image_base64: string | null };
+
+type WorkGroup = {
+  group_id: number;
+  work_order_id: number;
+  evidence_docs: EvidenceDocs;
+};
+
+type GroupMember = {
+  group_id: number;
+  worker_id: number;
+  role: string;
+  skill_type: string;
+  availability: Availability;
+};
+
+type Worker = {
+  worker_id: number;
+  name: string;
+  phone: string;
+  availability: Availability;
+};
+
+type Equipment = {
+  equip_id: number;
+  equip_name: string;
+  categories: string[];
+  status: "AVAILABLE" | "IN_USE" | "MAINTENANCE";
+};
+
+type AssignedEquipment = { group_id: number; equip_id: number };
+
+type Vehicle = {
+  vehicle_reg: string;
+  make: string;
+  model: string;
+  colour: string;
+};
+
+type AssignedVehicle = { group_id: number; vehicle_reg: string };
+
+type Notification = {
+  notification_id: number;
+  worker_id: number;
+  message: string;
+  read: boolean;
+};
+
+const work_orders: WorkOrder[] = [
   {
-    job_id: 101,
-    assigned_worker_ids: [1, 2],
+    work_order_id: 101,
+    fault_id: 201,
+    worker_id: 1,
     status: "PENDING",
     priority: "HIGH",
-    location: { address: "42 Main St, Pretoria", gps: { lat: -25.7479, lng: 28.2293 } },
-    fault_details: { category: "Water", description: "Burst pipe causing flooding" },
-    completion_evidence: { notes: null, image_base64: null },
+    category_id: 1,
+    created_at: "2026-02-26T10:00:00Z",
   },
   {
-    job_id: 102,
-    assigned_worker_ids: [1],
+    work_order_id: 102,
+    fault_id: 202,
+    worker_id: 1,
     status: "IN_PROGRESS",
     priority: "MEDIUM",
-    location: { address: "100 Oak Ave, Johannesburg", gps: { lat: -26.2041, lng: 28.0473 } },
-    fault_details: { category: "Roads", description: "Large pothole reported" },
-    completion_evidence: { notes: null, image_base64: null },
+    category_id: 2,
+    created_at: "2026-02-27T11:00:00Z",
   },
 ];
 
-const workers = [
-    { worker_id: 1, name: "John Doe", phone: "082-123-4567", status: "FREE" },
-    { worker_id: 2, name: "Jane Smith", phone: "083-765-4321", status: "BUSY" },
+const work_groups: WorkGroup[] = [
+  { group_id: 1, work_order_id: 101, evidence_docs: { notes: null, image_base64: null } },
+  { group_id: 2, work_order_id: 102, evidence_docs: { notes: null, image_base64: null } },
 ];
 
-const equipment = [
-    { equipment_id: 501, type: "Excavator", status: "AVAILABLE", assigned_to_job_id: null },
-    { equipment_id: 502, type: "Generator", status: "IN_USE", assigned_to_job_id: 102 },
+const group_members: GroupMember[] = [
+  { group_id: 1, worker_id: 1, role: "Team Lead", skill_type: "Plumber", availability: "FREE" },
+  { group_id: 1, worker_id: 2, role: "Assistant", skill_type: "General", availability: "BUSY" },
+  { group_id: 2, worker_id: 1, role: "Team Lead", skill_type: "Electrician", availability: "FREE" },
 ];
 
-const notifications = [
-    { notification_id: 1001, worker_id: 1, message: "New job #102 assigned.", read: false },
-    { notification_id: 1002, worker_id: 2, message: "Job #101 is now HIGH priority.", read: true },
+const workers: Worker[] = [
+  { worker_id: 1, name: "John Doe", phone: "082-123-4567", availability: "FREE" },
+  { worker_id: 2, name: "Jane Smith", phone: "083-765-4321", availability: "BUSY" },
 ];
 
+const equipment: Equipment[] = [
+  { equip_id: 501, equip_name: "Excavator", categories: ["Water", "Roads"], status: "AVAILABLE" },
+  { equip_id: 502, equip_name: "Generator", categories: ["Electricity"], status: "IN_USE" },
+];
+
+const assigned_equipment: AssignedEquipment[] = [{ group_id: 2, equip_id: 502 }];
+
+const vehicles: Vehicle[] = [
+  { vehicle_reg: "CA123-456", make: "Toyota", model: "Hilux", colour: "White" },
+  { vehicle_reg: "GP987-654", make: "Ford", model: "Ranger", colour: "Blue" },
+];
+
+const assigned_vehicles: AssignedVehicle[] = [{ group_id: 1, vehicle_reg: "CA123-456" }];
+
+const notifications: Notification[] = [
+  { notification_id: 1001, worker_id: 1, message: "New work order #102 assigned.", read: false },
+];
+
+// -------------------- Helpers --------------------
 
 const router = Router();
 
-// --- API Endpoints ---
+function toInt(value: unknown): number | null {
+  const n = typeof value === "string" ? Number.parseInt(value, 10) : typeof value === "number" ? value : NaN;
+  return Number.isFinite(n) ? n : null;
+}
 
-// Get worker data
-router.get("/workers", (req, res) => {
-  const ids = (req.query.ids as string)?.split(',').map(Number);
-  if (!ids || ids.length === 0) {
-    return res.status(400).json({ error: "worker_ids query parameter is required" });
-  }
-  const workerDetails = workers.filter(w => ids.includes(w.worker_id));
-  res.json(workerDetails);
-});
+function findGroupByWorkOrderId(workOrderId: number): WorkGroup | undefined {
+  return work_groups.find((wg) => wg.work_order_id === workOrderId);
+}
 
-// Get assigned jobs for a worker
-router.get("/jobs/assigned/:workerId", (req, res) => {
-  const workerId = parseInt(req.params.workerId, 10);
-  const assignedJobs = jobs.filter(j => j.assigned_worker_ids.includes(workerId));
-  res.json(assignedJobs);
-});
+function isValidStatus(s: unknown): s is WorkOrderStatus {
+  return s === "PENDING" || s === "IN_PROGRESS" || s === "PENDING_QC" || s === "RESOLVED" || s === "CANCELLED";
+}
 
-// Get team for a job
-router.get("/jobs/:jobId/team", (req, res) => {
-    const jobId = parseInt(req.params.jobId, 10);
-    const job = jobs.find(j => j.job_id === jobId);
-    if (!job) {
-        return res.status(404).json({ error: "Job not found" });
-    }
-    res.json(job.assigned_worker_ids);
-});
+function isValidAvailability(a: unknown): a is Availability {
+  return a === "FREE" || a === "BUSY" || a === "ON_BREAK";
+}
 
-// Start a job
-router.post("/jobs/:jobId/start", (req, res) => {
-    const jobId = parseInt(req.params.jobId, 10);
-    const job = jobs.find(j => j.job_id === jobId);
-    if (!job) {
-        return res.status(404).json({ error: "Job not found" });
-    }
-
-    //Validation
-    if (job.status !== "PENDING") {
-        return res.status(400).json({ error: `Job is already ${job.status} and cannot be started.` });
-    }
-
-    job.status = "IN_PROGRESS";
-    // In a real app, this would notify the Dispatch service
-    res.json(job);
-});
-
-// Submit completion evidence
-router.post("/jobs/:jobId/complete", (req, res) => {
-    const jobId = parseInt(req.params.jobId, 10);
-    const { notes, image_base64 } = req.body;
-    const job = jobs.find(j => j.job_id === jobId);
-
-    if (!job) {
-        return res.status(404).json({ error: "Job not found" });
-    }
-
-    job.status = "PENDING_QC";
-    job.completion_evidence = { notes, image_base64 };
-    
-    // In a real app, this would notify the Dispatch service
-    console.log(`Job ${jobId} submitted for Quality Check with notes and image.`);
-    res.json({ success: true });
-});
-
-// Update worker availability
-router.put("/workers/:workerId/status", (req, res) => {
-    const workerId = parseInt(req.params.workerId, 10);
-    const { status } = req.body; // e.g., "FREE", "BUSY", "ON_BREAK"
-    const worker = workers.find(w => w.worker_id === workerId);
-
-    if (!worker) {
-        return res.status(404).json({ error: "Worker not found" });
-    }
-    if (!["FREE", "BUSY", "ON_BREAK"].includes(status)) {
-        return res.status(400).json({ error: "Invalid status provided." });
-    }
-
-    worker.status = status;
-    res.json({ success: true });
-});
-
-// Get Worker Notifications
-router.get("/workers/:workerId/notifications", (req, res) => {
-    const workerId = parseInt(req.params.workerId, 10);
-    const workerNotifications = notifications.filter(n => n.worker_id === workerId);
-    res.json(workerNotifications);
-});
-
-
+// -------------------- Endpoints --------------------
 
 /**
- * POST /field-ops/sync
- * Receives a batch of updates from a field worker's device.
+ * GET /workers?ids=1,2,3
+ * Fetch worker details for a list of worker IDs.
+ */
+router.get("/workers", (req, res) => {
+  const raw = req.query.ids;
+  const ids = typeof raw === "string" ? raw.split(",").map((x) => Number(x.trim())).filter(Number.isFinite) : [];
+
+  if (!ids.length) {
+    return res.status(400).json({ error: "ids query parameter is required (e.g. ?ids=1,2)" });
+  }
+
+  const workerDetails = workers.filter((w) => ids.includes(w.worker_id));
+  return res.json(workerDetails);
+});
+
+/**
+ * GET /work-orders/assigned/:workerId
+ * Work orders for which this worker is a member of the work_group.
+ */
+router.get("/work-orders/assigned/:workerId", (req, res) => {
+  const workerId = toInt(req.params.workerId);
+  if (workerId === null) return res.status(400).json({ error: "workerId must be a number" });
+
+  // 1) groups this worker belongs to
+  const groupIds = group_members.filter((gm) => gm.worker_id === workerId).map((gm) => gm.group_id);
+
+  // 2) work orders linked to those groups
+  const workOrderIds = work_groups.filter((wg) => groupIds.includes(wg.group_id)).map((wg) => wg.work_order_id);
+
+  // 3) full work order records
+  const assigned = work_orders.filter((wo) => workOrderIds.includes(wo.work_order_id));
+
+  return res.json(assigned);
+});
+
+/**
+ * GET /work-orders/:workOrderId/team
+ * Returns group members (role, skill_type, availability) for this work order.
+ */
+router.get("/work-orders/:workOrderId/team", (req, res) => {
+  const workOrderId = toInt(req.params.workOrderId);
+  if (workOrderId === null) return res.status(400).json({ error: "workOrderId must be a number" });
+
+  const wg = findGroupByWorkOrderId(workOrderId);
+  if (!wg) return res.status(404).json({ error: "Work order not assigned to a group" });
+
+  const team = group_members
+    .filter((gm) => gm.group_id === wg.group_id)
+    .map((gm) => {
+      const w = workers.find((x) => x.worker_id === gm.worker_id);
+      return {
+        group_id: gm.group_id,
+        worker_id: gm.worker_id,
+        name: w?.name ?? null,
+        phone: w?.phone ?? null,
+        role: gm.role,
+        skill_type: gm.skill_type,
+        availability: gm.availability,
+      };
+    });
+
+  return res.json(team);
+});
+
+/**
+ * POST /work-orders/:workOrderId/start
+ * Transitions work_order.status PENDING -> IN_PROGRESS.
+ */
+router.post("/work-orders/:workOrderId/start", (req, res) => {
+  const workOrderId = toInt(req.params.workOrderId);
+  if (workOrderId === null) return res.status(400).json({ error: "workOrderId must be a number" });
+
+  const wo = work_orders.find((x) => x.work_order_id === workOrderId);
+  if (!wo) return res.status(404).json({ error: "Work order not found" });
+
+  if (wo.status !== "PENDING") {
+    return res.status(400).json({ error: `Work order is ${wo.status} and cannot be started.` });
+  }
+
+  wo.status = "IN_PROGRESS";
+  return res.json(wo);
+});
+
+/**
+ * POST /work-orders/:workOrderId/complete
+ * Stores evidence_docs on work_group and moves work_order to PENDING_QC.
+ *
+ * Body:
+ *  { "notes": string|null, "image_base64": string|null }
+ */
+router.post("/work-orders/:workOrderId/complete", (req, res) => {
+  const workOrderId = toInt(req.params.workOrderId);
+  if (workOrderId === null) return res.status(400).json({ error: "workOrderId must be a number" });
+
+  const wg = findGroupByWorkOrderId(workOrderId);
+  if (!wg) return res.status(404).json({ error: "Work order not assigned to a group" });
+
+  const notes = req.body?.notes ?? null;
+  const image_base64 = req.body?.image_base64 ?? null;
+
+  wg.evidence_docs = { notes, image_base64 };
+
+  const wo = work_orders.find((x) => x.work_order_id === workOrderId);
+  if (wo) wo.status = "PENDING_QC";
+
+  console.log(`Work order ${workOrderId} submitted for QC.`);
+  return res.json({ success: true });
+});
+
+/**
+ * PUT /workers/:workerId/status
+ * Body: { "availability": "FREE" | "BUSY" | "ON_BREAK" }
+ */
+router.put("/workers/:workerId/status", (req, res) => {
+  const workerId = toInt(req.params.workerId);
+  if (workerId === null) return res.status(400).json({ error: "workerId must be a number" });
+
+  const availability = req.body?.availability;
+  if (!isValidAvailability(availability)) {
+    return res.status(400).json({ error: "Invalid availability. Use FREE, BUSY, or ON_BREAK." });
+  }
+
+  const w = workers.find((x) => x.worker_id === workerId);
+  if (!w) return res.status(404).json({ error: "Worker not found" });
+
+  w.availability = availability;
+
+  // (Optional) keep group_members availability in sync too:
+  for (const gm of group_members) {
+    if (gm.worker_id === workerId) gm.availability = availability;
+  }
+
+  return res.json({ success: true });
+});
+
+/**
+ * GET /workers/:workerId/notifications
+ */
+router.get("/workers/:workerId/notifications", (req, res) => {
+  const workerId = toInt(req.params.workerId);
+  if (workerId === null) return res.status(400).json({ error: "workerId must be a number" });
+
+  const workerNotifications = notifications.filter((n) => n.worker_id === workerId);
+  return res.json(workerNotifications);
+});
+
+/**
+ * GET /work-orders/:workOrderId/equipment
+ * (Optional) equipment assigned to this work order's group.
+ */
+router.get("/work-orders/:workOrderId/equipment", (req, res) => {
+  const workOrderId = toInt(req.params.workOrderId);
+  if (workOrderId === null) return res.status(400).json({ error: "workOrderId must be a number" });
+
+  const wg = findGroupByWorkOrderId(workOrderId);
+  if (!wg) return res.status(404).json({ error: "Work order not assigned to a group" });
+
+  const equipIds = assigned_equipment.filter((ae) => ae.group_id === wg.group_id).map((ae) => ae.equip_id);
+  const equip = equipment.filter((e) => equipIds.includes(e.equip_id));
+
+  return res.json(equip);
+});
+
+/**
+ * GET /work-orders/:workOrderId/vehicles
+ * (Optional) vehicles assigned to this work order's group.
+ */
+router.get("/work-orders/:workOrderId/vehicles", (req, res) => {
+  const workOrderId = toInt(req.params.workOrderId);
+  if (workOrderId === null) return res.status(400).json({ error: "workOrderId must be a number" });
+
+  const wg = findGroupByWorkOrderId(workOrderId);
+  if (!wg) return res.status(404).json({ error: "Work order not assigned to a group" });
+
+  const regs = assigned_vehicles.filter((av) => av.group_id === wg.group_id).map((av) => av.vehicle_reg);
+  const veh = vehicles.filter((v) => regs.includes(v.vehicle_reg));
+
+  return res.json(veh);
+});
+
+/**
+ * POST /sync   (Offline sync)
+ * Body:
+ * {
+ *   "worker_id": number,
+ *   "updates": [
+ *     { "local_id"?: string, "work_order_id": number, "action": "UPDATE_STATUS", "payload": { "status": WorkOrderStatus } }
+ *     { "local_id"?: string, "work_order_id": number, "action": "SUBMIT_EVIDENCE", "payload": { "notes"?: string|null, "image_base64"?: string|null } }
+ *   ]
+ * }
  */
 router.post("/sync", (req, res) => {
-  const { worker_id, updates } = req.body;
+  const workerId = req.body?.worker_id;
+  const updates = req.body?.updates;
 
-  if (!worker_id || !Array.isArray(updates)) {
-    return res.status(400).json({ error: "Invalid sync payload" });
+  if (workerId === undefined || workerId === null || !Array.isArray(updates)) {
+    return res.status(400).json({ error: "Invalid sync payload. Expected { worker_id, updates: [] }" });
   }
 
-  console.log(`Received sync from worker ${worker_id}`, updates);
+  const processed_ids: Array<string | number> = [];
+  const failed_ids: Array<string | number> = [];
 
-  const processed_ids = [];
-  const failed_ids = [];
-  const validActions = ["UPDATE_STATUS", "COMPLETE_JOB"];
-  const validStatuses = ["PENDING", "IN_PROGRESS", "PENDING_QC", "RESOLVED", "CANCELLED"];
+  const validActions = ["UPDATE_STATUS", "SUBMIT_EVIDENCE"] as const;
 
   for (const update of updates) {
-    const { job_id, action, payload, local_id } = update;
-    const jobIndex = jobs.findIndex((j) => j.job_id === job_id);
+    const local_id = update?.local_id;
+    const work_order_id = update?.work_order_id;
+    const action = update?.action;
+    const payload = update?.payload;
 
-    // --- Validation ---
-    if (jobIndex === -1) {
-      failed_ids.push(local_id || job_id);
+    const idForTracking = local_id ?? work_order_id;
+
+    // Basic validation
+    if (typeof work_order_id !== "number" || !validActions.includes(action)) {
+      failed_ids.push(idForTracking);
       continue;
     }
-    if (!validActions.includes(action)) {
-      failed_ids.push(local_id || job_id);
+
+    const wo = work_orders.find((x) => x.work_order_id === work_order_id);
+    const wg = findGroupByWorkOrderId(work_order_id);
+
+    if (!wo || !wg) {
+      failed_ids.push(idForTracking);
       continue;
     }
-    if (!payload || !validStatuses.includes(payload.status)) {
-        failed_ids.push(local_id || job_id);
+
+    if (action === "UPDATE_STATUS") {
+      const nextStatus = payload?.status;
+      if (!isValidStatus(nextStatus)) {
+        failed_ids.push(idForTracking);
         continue;
+      }
+      wo.status = nextStatus;
+      processed_ids.push(idForTracking);
+      continue;
     }
-    // --- End Validation ---
 
-    // If validation passes, apply the update
-    if (action === "UPDATE_STATUS" || action === "COMPLETE_JOB") {
-      jobs[jobIndex].status = payload.status;
-      console.log(`Updated ${job_id} status to ${payload.status}`);
+    if (action === "SUBMIT_EVIDENCE") {
+      const notes = payload?.notes ?? null;
+      const image_base64 = payload?.image_base64 ?? null;
+
+      wg.evidence_docs = { notes, image_base64 };
+      wo.status = "PENDING_QC";
+
+      processed_ids.push(idForTracking);
+      continue;
     }
-    
-    processed_ids.push(local_id || job_id);
+
+    // Should never hit, but safe:
+    failed_ids.push(idForTracking);
   }
 
-  res.status(200).json({
+  return res.status(200).json({
     success: true,
     processed_ids,
     failed_ids,
   });
 });
-
 
 export default router;
