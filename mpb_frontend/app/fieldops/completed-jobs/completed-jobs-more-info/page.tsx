@@ -63,4 +63,11 @@ const jobDetails = {
         ],
     notes: "Routine maintenance completed."
   };
-  
+
+  export default function JonDetailPage()
+  {
+    const params = useParams();
+    const jobId = params.is as string;
+
+    const job = jobDetailsData[jo] //finish off from here - laptop is flat 
+  }
