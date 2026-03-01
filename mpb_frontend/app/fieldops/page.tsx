@@ -29,9 +29,9 @@ export default function FieldOpsDashboardPage() {
       <header className="px-4 py-4">
         <div className="mx-auto w-full max-w-md sm:max-w-2xl flex items-center justify-between">
           <h1 className="text-lg font-semibold">Welcome</h1>
-          <button className="btn btn-ghost btn-circle" aria-label="Notifications">
+          <Link href="/fieldops/notifications" className="btn btn-ghost btn-circle" aria-label="Notifications">
             <Bell className="h-6 w-6" />
-          </button>
+          </Link>
         </div>
       </header>
 
