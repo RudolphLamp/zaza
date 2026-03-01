@@ -181,7 +181,7 @@ const teamLeader =
        {/* TEAM LEADER SECTION - this will awalys appear at the top */}
       <div className="space-y-2">
         <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wider px-1">
-          Leadership
+          Leader
         </h2>
         <TeamLeaderCard {...teamLeader} />
       </div>
