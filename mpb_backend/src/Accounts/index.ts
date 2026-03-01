@@ -158,6 +158,7 @@ router.get("/account/:id", async (req: Request, res: Response) => {
 	}
 });
 
+//Delete an account by ID
 router.delete("/account/:id", async (req: Request, res: Response) => {
 	try
 	{
@@ -173,8 +174,8 @@ router.delete("/account/:id", async (req: Request, res: Response) => {
 			});
 		}
 
-			const existingAccount = await prisma.account.findUnique({
-			where: {account_id: accountId}
+		const existingAccount = await prisma.account.findUnique({
+		where: {account_id: accountId}
 		});
 	
 		if (!existingAccount)
@@ -193,6 +194,54 @@ router.delete("/account/:id", async (req: Request, res: Response) => {
 			success: true,
 			message: "Account deleted successfully"
 		});
+	}
+	catch (error)
+	{
+		res.status(500).json({
+			success: false,
+			error: (error as Error).message
+		});
+	}
+});
+
+//Get payment history for a specific acconut
+router.get("/accounts/:id/payments", async (req: Request, res: Response) => {
+	try
+	{
+		const raw = req.params.id;
+		const accountIdStr = Array.isArray(raw) ? raw[0] : raw ?? "";
+		const accountId = parseInt(accountIdStr, 10);
+	
+		if (!accountIdStr || isNaN(accountId) || accountId <= 0)
+		{
+			return res.status(400).json({
+				success: false,
+				error: "Invalid account ID parameter."
+			});
+		}
+
+		const existingAccount = await prisma.account.findUnique({
+		where: {account_id: accountId}
+		});
+	
+		if (!existingAccount)
+		{
+			return res.status(404).json({
+				success: false,
+				error: "Account not found"
+			});
+		}
+
+		const payments = await prisma.payment.findMany({
+			where: { account_id: accountId },
+			orderBy: { payment_date: "desc" }
+		});
+
+		res.json({
+			success: true,
+			count: payments.length,
+			data: payments
+		})
 	}
 	catch (error)
 	{
