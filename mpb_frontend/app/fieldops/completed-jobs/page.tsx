@@ -1,5 +1,5 @@
 import Link from "next/link";
-import {ArrowLeft, Home} from "lucide-react";
+import {ArrowLeft, ChevronRight, Home} from "lucide-react";
 
 function CompletedJobCard(
   {
@@ -17,12 +17,23 @@ function CompletedJobCard(
   })
   {
     return (
-       <div className="rounded-2xl bg-base-100 p-5 shadow-sm">
-      <div className="font-semibold">{id}</div>
-      <div>{title}</div>
-      <div className="text-sm opacity-70">Location: {location}</div>
-      <div className="text-sm mt-1">Status: {status}</div>
+      <Link href = { `/fieldops/completed-jobs/${id}`} >
+         <div className="rounded-2xl bg-base-100 p-5 shadow-sm hover:shadow-md transition-shadow cursor-pointer">
+       <div className="flex justify-between items-center">
+          <div>
+              <div className="font-semibold">{id}</div>
+              <div>{title}</div>
+              <div className="text-sm opacity-70">Location: {location}</div>
+              <div className="text-sm mt-1">Status: {status}</div>
+          </div>
+    {/* the click here link which gives you more information about the job that you have completed*/}
+    <div className="flex items-center text-blue-600">
+      <span className = "text-sm mr-1">More info</span>
+      <ChevronRight size={20} />
+      </div>
     </div>
+    </div>
+        </Link>
     );
   }
 
