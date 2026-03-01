@@ -12,3 +12,46 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+model work_order{
+  work_order_id Int @id @default(autoincrement())
+  priority String
+  created_at DateTime @default(now())
+  status String @default("Pending")
+  fault_id Int
+  category_id Int
+  worker_id Int
+  
+  //these are work_order's relations
+  audit_trail audit_trail[]
+  quality_approval quality_approval?
+
+  //category category @relation(fields:[category_id],references:[category_id])
+  //fault fault @relation(fields:[fault_id],references:[fault_id])
+  ///make sure to get back to this after mondays(2/02) meeting about the ers!!!
+  //worker worker_id @relation(fields:[worker_id],references:[worker_id])
+
+}
+
+model audit_trail{
+  log_id Int @id @default(autoincrement())
+  work_order_id Int
+  action String
+  timestamp DateTime @default(now())
+  performed_by String
+
+  work_order work_order @relation(fields:[work_order_id],references:[work_order_id])
+}
+
+
+model quality_approval{
+  //uuids??
+  approval_id Int @id @default(autoincrement())
+  decision String
+  work_order_id Int
+  reviewed_by String
+  reviewed_at DateTime @default(now())
+  reason String?
+
+  work_order work_order @relation(fields:[work_order_id],references:[work_order_id])
+}
