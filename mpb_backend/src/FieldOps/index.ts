@@ -22,7 +22,8 @@ const router = Router();
 
 /**
  * GET /workers?ids=1,2,3
- * Fetch worker details for a list of worker IDs.
+ * Retrieves basic details for one or more workers by their SA ID numbers.
+ * Returns empty array if no IDs match.
  */
 router.get("/workers", (req, res) => {
   const raw = req.query.ids;
@@ -38,7 +39,8 @@ router.get("/workers", (req, res) => {
 
 /**
  * GET /work-orders/assigned/:workerId
- * Work orders for which this worker is a member of the work_group.
+ * Returns all work orders currently assigned to any work group that includes this worker.
+ * A worker belongs to only one group at a time in practice.
  */
 router.get("/work-orders/assigned/:workerId", (req, res) => {
   const workerId = req.params.workerId;
@@ -58,7 +60,8 @@ router.get("/work-orders/assigned/:workerId", (req, res) => {
 
 /**
  * GET /work-orders/:workOrderId/team
- * Returns group members (role, skill_type, availability) for this work order.
+ * Lists all group members assigned to the work group responsible for this work order,
+ * including their role, skill type and current availability status.
  */
 router.get("/work-orders/:workOrderId/team", (req, res) => {
   const workOrderId = toInt(req.params.workOrderId);
@@ -86,9 +89,10 @@ router.get("/work-orders/:workOrderId/team", (req, res) => {
 });
 
 /**
- * NEEDS TO BE UPDATED TO UPDATED TO SET GROUP AS ACTIVE
- * POST /work-orders/:workOrderId/start
- * Transitions work_order.status PENDING -> IN_PROGRESS.
+* POST /work-orders/:workOrderId/start
+ * Moves a PENDING work order to IN_PROGRESS status.
+ * Fails if the work order is not in PENDING state or doesn't exist.
+ * (TODO: should also mark the corresponding work group as active)
  */
 router.post("/work-orders/:workOrderId/start", (req, res) => {
   const workOrderId = toInt(req.params.workOrderId);
@@ -107,10 +111,9 @@ router.post("/work-orders/:workOrderId/start", (req, res) => {
 
 /**
  * POST /work-orders/:workOrderId/complete
- * Stores evidence_docs on work_group and moves work_order to PENDING_QC.
- *
- * Body:
- *  { "notes": string|null, "image_base64": string|null }
+ * Submits completion evidence (notes + optional photo) for a work order.
+ * Updates the work group with evidence docs and moves work order to PENDING_QC.
+ * Accepts { notes?: string | null, image_base64?: string | null }
  */
 router.post("/work-orders/:workOrderId/complete", (req, res) => {
   const workOrderId = toInt(req.params.workOrderId);
@@ -133,7 +136,8 @@ router.post("/work-orders/:workOrderId/complete", (req, res) => {
 
 /**
  * PUT /workers/:workerId/status
- * Body: { "availability": "FREE" | "BUSY" | "ON_BREAK" }
+ * Updates a worker's availability status (FREE, BUSY, ON_BREAK).
+ * Also synchronizes the status across all their group_membership records.
  */
 router.put("/workers/:workerId/status", (req, res) => {
   const workerId = req.params.workerId;
@@ -159,6 +163,7 @@ router.put("/workers/:workerId/status", (req, res) => {
 
 /**
  * GET /workers/:workerId/notifications
+ * Returns all notifications targeted to this worker (by sa_id_number).
  */
 router.get("/workers/:workerId/notifications", (req, res) => {
   const workerId = toInt(req.params.workerId);
@@ -172,6 +177,8 @@ router.get("/workers/:workerId/notifications", (req, res) => {
 
 /**
  * GET /work-orders/:workOrderId/equipment
+ * Lists all equipment pieces currently assigned to the work group
+ * responsible for this work order.
  * (Optional) equipment assigned to this work order's group.
  */
 router.get("/work-orders/:workOrderId/equipment", (req, res) => {
@@ -189,6 +196,7 @@ router.get("/work-orders/:workOrderId/equipment", (req, res) => {
 
 /**
  * GET /work-orders/:workOrderId/vehicles
+ * Returns vehicles currently assigned to the work group handling this work order.
  * (Optional) vehicles assigned to this work order's group.
  */
 router.get("/work-orders/:workOrderId/vehicles", (req, res) => {
@@ -206,6 +214,9 @@ router.get("/work-orders/:workOrderId/vehicles", (req, res) => {
 
 /**
  * POST /sync   (Offline sync)
+ * Offline sync endpoint for mobile clients.
+ * Processes batched actions: UPDATE_STATUS or SUBMIT_EVIDENCE.
+ * Returns which updates succeeded and which failed (by local_id or work_order_id).
  * Body:
  * {
  *   "worker_id": number,
