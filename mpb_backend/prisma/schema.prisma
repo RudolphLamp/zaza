@@ -13,45 +13,37 @@ datasource db {
   provider = "postgresql"
 }
 
-model work_order{
-  work_order_id Int @id @default(autoincrement())
-  priority String
-  created_at DateTime @default(now())
-  status String @default("Pending")
-  fault_id Int
-  category_id Int
-  worker_id Int
-  
-  //these are work_order's relations
-  audit_trail audit_trail[]
-  quality_approval quality_approval?
+model work_order {
+  work_order_id    Int               @id @default(autoincrement())
+  priority         String
+  created_at       DateTime          @default(now())
+  status           String            @default("Pending")
+  fault_id         Int
+  category_id      Int
+  worker_id        Int
 
-  //category category @relation(fields:[category_id],references:[category_id])
-  //fault fault @relation(fields:[fault_id],references:[fault_id])
-  ///make sure to get back to this after mondays(2/02) meeting about the ers!!!
-  //worker worker_id @relation(fields:[worker_id],references:[worker_id])
-
+  audit_trails     audit_trail[]     @relation("work_order_audit_trails")
+  quality_approval quality_approval? @relation("work_order_quality_approval")
 }
 
-model audit_trail{
-  log_id Int @id @default(autoincrement())
+model audit_trail {
+  log_id        Int        @id @default(autoincrement())
+  action        String
+  timestamp     DateTime   @default(now())
+  performed_by  String
+  evidence_docs String?
   work_order_id Int
-  action String
-  timestamp DateTime @default(now())
-  performed_by String
 
-  work_order work_order @relation(fields:[work_order_id],references:[work_order_id])
+  work_order    work_order @relation("work_order_audit_trails",fields: [work_order_id],references: [work_order_id])
 }
 
+model quality_approval {
+  approval_id   Int        @id @default(autoincrement())
+  decision      String
+  reason        String?
+  reviewed_by   String
+  reviewed_at   DateTime   @default(now())
+  work_order_id Int        @unique
 
-model quality_approval{
-  //uuids??
-  approval_id Int @id @default(autoincrement())
-  decision String
-  work_order_id Int
-  reviewed_by String
-  reviewed_at DateTime @default(now())
-  reason String?
-
-  work_order work_order @relation(fields:[work_order_id],references:[work_order_id])
+  work_order    work_order @relation("work_order_quality_approval",fields: [work_order_id],references: [work_order_id])
 }
