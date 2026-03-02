@@ -50,20 +50,6 @@ const jobDetails = {
     ],
     notes: "Cleared major blockage in main sewage line. Used high-pressure water jetting."
   },
-  "WO-4": 
-  {
-        id: "WO-4",
-        title: "Some problem fixed",
-        location: "Location D",
-        dateAssigned: "13 Jan 2026",
-        dateCompleted: "15 Jan 2026",
-        priority: "Low",
-        equipmentUsed: ["Basic Tool Kit"],
-        evidence: [
-        { name: "Some problemm was fixed ", url: "#", type: "image" }
-        ],
-    notes: "Routine maintenance completed."
-  }
 };
 
   export default function JobDetailPage()
