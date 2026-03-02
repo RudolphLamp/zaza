@@ -1,4 +1,4 @@
-import { Router } from "express";
+import { Router, Request, Response } from "express";
 import * as dataTypes from "./interfaces.js";
 
 
@@ -110,6 +110,9 @@ function isValidAvailability(a: unknown): a is dataTypes.WorkerAvailability {
 // -------------------- Endpoints --------------------
 
 /**
+ * TODO: Transform to be a post request to get worker details by a list of sa_id_numbers.
+ * SEE: BELOW under api outline -> router.post("/get-group-members", (req: Request, res: Response)
+ * 
  * GET /workers?ids=1,2,3
  * Fetch worker details for a list of worker IDs.
  */
@@ -126,6 +129,8 @@ router.get("/workers", (req, res) => {
 });
 
 /**
+ * TODO: Transform to be a helper function to get the work order for a work_group.
+ * 
  * GET /work-orders/assigned/:workerId
  * Work orders for which this worker is a member of the work_group.
  */
@@ -146,6 +151,8 @@ router.get("/work-orders/assigned/:workerId", (req, res) => {
 });
 
 /**
+ * TODO: Transform to be a helper function to get work_order of a work_group by group_id.
+ * 
  * GET /work-orders/:workOrderId/team
  * Returns group members (role, skill_type, availability) for this work order.
  */
@@ -175,7 +182,7 @@ router.get("/work-orders/:workOrderId/team", (req, res) => {
 });
 
 /**
- * NEEDS TO BE UPDATED TO UPDATED TO SET GROUP AS ACTIVE
+ * TODO: NEEDS TO BE UPDATED TO UPDATED TO SET GROUP AS ACTIVE
  * POST /work-orders/:workOrderId/start
  * Transitions work_order.status PENDING -> IN_PROGRESS.
  */
@@ -195,6 +202,8 @@ router.post("/work-orders/:workOrderId/start", (req, res) => {
 });
 
 /**
+ * TODO: check with dispatch team if this functionality is handled by them.
+ * 
  * POST /work-orders/:workOrderId/complete
  * Stores evidence_docs on work_group and moves work_order to PENDING_QC.
  *
@@ -211,7 +220,7 @@ router.post("/work-orders/:workOrderId/complete", (req, res) => {
   const notes = req.body?.notes ?? null;
   const image_base64 = req.body?.image_base64 ?? null;
 
-  wg.evidence_docs = { id: 1, notes, image_base64, uploaded_at: new Date() }; //Generate random ID or use a proper method in real implementation
+  wg.evidence_docs = { group_id: wg.group_id, notes, image_base64, uploaded_at: new Date() }; //Generate random ID or use a proper method in real implementation
 
   const wo = work_orders.find((x) => x.work_order_id === workOrderId);
   if (wo) wo.status = "PENDING_QC";
@@ -221,6 +230,9 @@ router.post("/work-orders/:workOrderId/complete", (req, res) => {
 });
 
 /**
+ * TODO: Transform to be a post request to update group member availability by sa_id_number.
+ * SEE: BELOW under api outline -> router.post("/update-worker-availability", (req: Request, res: Response)
+ * 
  * PUT /workers/:workerId/status
  * Body: { "availability": "FREE" | "BUSY" | "ON_BREAK" }
  */
@@ -247,6 +259,7 @@ router.put("/workers/:workerId/status", (req, res) => {
 });
 
 /**
+ * TODO: Transform to be a post request to get group member notifications by sa_id_number.
  * GET /workers/:workerId/notifications
  */
 router.get("/workers/:workerId/notifications", (req, res) => {
@@ -260,6 +273,7 @@ router.get("/workers/:workerId/notifications", (req, res) => {
 
 
 /**
+ * TODO: Transform to be a helper function to get equipment by group_id.
  * GET /work-orders/:workOrderId/equipment
  * (Optional) equipment assigned to this work order's group.
  */
@@ -277,6 +291,7 @@ router.get("/work-orders/:workOrderId/equipment", (req, res) => {
 });
 
 /**
+ * TODO: Transform to be a helper function to get vehicles by group_id.
  * GET /work-orders/:workOrderId/vehicles
  * (Optional) vehicles assigned to this work order's group.
  */
@@ -291,6 +306,119 @@ router.get("/work-orders/:workOrderId/vehicles", (req, res) => {
   const veh = vehicles.filter((v) => v.group_id === wg.group_id);
 
   return res.json(veh);
+});
+
+/*
+* API Endpoint outline
+* Details for below endpoints need to be filled in, but this is the general idea of what we need to support for the MVP.
+*/
+router.post("/get-group-members", (req: Request, res: Response) => {
+  /*
+    Expected body:
+    { 
+      "sa_id_numbers": string[] //List of worker IDs to fetch group member details. Will query group member and user tables.
+      "group_id"?: number //Optional group ID to filter by. If provided, only returns group member details for members of this group. 
+    }
+    Expected response:
+    {
+      status: "success" | "error",
+      data: group_member[] | null,
+      error?: string
+    }
+  */
+});
+
+router.post("/get-work-group", (req: Request, res: Response) => {
+  /*
+    Expected body:
+    {
+      group_id: number //ID of the work group to fetch details for
+    }
+    Will implicitly fetch work order, group members, assigned equipment and vehicles, and any evidence docs for this group.
+    Expected response:
+    {
+      status: "success" | "error",
+      data: work_group | null,
+      error?: string
+    }
+  */
+});
+
+router.post("/update-worker-availability", (req: Request, res: Response) => {
+  /*
+    Expected body:
+    {
+      sa_id_number: string, //ID of the worker to update availability for
+      availability: string //New availability status for the worker, e.g. "FREE", "BUSY", "ON_BREAK"
+    }
+    Expected response:
+    {
+      status: "success" | "error",
+      error?: string
+    }
+  */
+});
+
+router.post("/assign-unassign-equipment", (req: Request, res: Response) => {
+  /*
+    Expected body:
+    {
+      group_id: number, //ID of the work group to assign equipment to
+      equip_id: number //ID of the equipment to assign to the group
+      sa_id_number: string //ID of the worker making the assignment, used for authorization (only team leader can assign equipment)
+    }
+    NB: Only team leader should be able to assign equipment.
+    If an equipment is already assigned to another group, it should not be able to be assigned until it is unassigned from the previous group.
+    If the equipment is alread assigned to the same group it should be unassigned (toggle behavior).
+    Expected response:
+    {
+      status: "success" | "error",
+      message?: string, //Optional message to provide more details about the result of the operation (e.g. "Equipment assigned successfully", "Equipment unassigned successfully", "Equipment is currently assigned to another group and cannot be assigned", etc.)
+      error?: string
+    }
+  */
+});
+
+router.post("/assign-unassign-vehicle", (req: Request, res: Response) => {
+  /*
+    Expected body:
+    {
+      group_id: number, //ID of the work group to assign vehicle to
+      vehicle_reg: string //Registration number of the vehicle to assign to the group
+      sa_id_number: string //ID of the worker making the assignment, used for authorization (only team leader can assign vehicles)
+    }
+    NB: Only team leader should be able to assign vehicles.
+    If a vehicle is already assigned to another group, it should not be able to be assigned until it is unassigned from the previous group.
+    If the vehicle is alread assigned to the same group it should be unassigned (toggle behavior).
+    Expected response:
+    {
+      status: "success" | "error",
+      message?: string, //Optional message to provide more details about the result of the operation (e.g. "Vehicle assigned successfully", "Vehicle unassigned successfully", "Vehicle is currently assigned to another group and cannot be assigned", etc.)
+      error?: string
+    }
+  */
+});
+
+router.post("/submit-evidence", (req: Request, res: Response) => {
+  /*
+    Expected body:
+    {
+      sa_id_number: string, //ID of the worker submitting the evidence, used for authorization (only team leader can submit evidence)
+      evidence:
+      {
+        group_id: number, //ID of the work group submitting the evidence
+        image_base64: string, //May need to see how we want to handle image storage and retrieval, this is just a placeholder
+        notes: string,
+        uploaded_at: Date,
+      }
+    }
+    NB: Only team leader should be able to submit evidence.
+    Expected response:
+    {
+      status: "success" | "error",
+      error?: string
+    }
+  */
 });
 
 /**
@@ -354,7 +482,7 @@ router.post("/sync", (req, res) => {
       const notes = payload?.notes ?? null;
       const image_base64 = payload?.image_base64 ?? null;
 
-      wg.evidence_docs = { id: Math.floor(Math.random() * 1000000), notes, image_base64, uploaded_at: new Date() }; //Generate random ID or use a proper method in real implementation
+      wg.evidence_docs = { group_id: wg.group_id, notes, image_base64, uploaded_at: new Date() }; //Generate random ID or use a proper method in real implementation
       wo.status = "PENDING_QC";
 
       processed_ids.push(idForTracking);
