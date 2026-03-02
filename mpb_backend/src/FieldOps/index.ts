@@ -93,9 +93,10 @@ router.get("/work-orders/:workOrderId/team", (req, res) => {
 });
 
 /**
- * TODO: NEEDS TO BE UPDATED TO UPDATED TO SET GROUP AS ACTIVE
- * POST /work-orders/:workOrderId/start
- * Transitions work_order.status PENDING -> IN_PROGRESS.
+ * TODO: Needs to be updated as a post request to update work-group activeness by group_id.
+ * New api name: /update-work-group-status 
+ * expected body: { group_id: number, active: boolean }
+ * expected response: { success: boolean, error?: string }
  */
 router.post("/work-orders/:workOrderId/start", (req, res) => {
   const workOrderId = toInt(req.params.workOrderId);
@@ -117,7 +118,7 @@ router.post("/work-orders/:workOrderId/start", (req, res) => {
  * 
  * POST /work-orders/:workOrderId/complete
  * Stores evidence_docs on work_group and moves work_order to PENDING_QC.
- *
+ * ALSO see below under api outline -> router.post("/submit-evidence", (req: Request, res: Response) for a more specific evidence submission endpoint that may be used instead or in conjunction with this one.
  * Body:
  *  { "notes": string|null, "image_base64": string|null }
  */
@@ -144,8 +145,6 @@ router.post("/work-orders/:workOrderId/complete", (req, res) => {
  * TODO: Transform to be a post request to update group member availability by sa_id_number.
  * SEE: BELOW under api outline -> router.post("/update-worker-availability", (req: Request, res: Response)
  * 
- * PUT /workers/:workerId/status
- * Body: { "availability": "FREE" | "BUSY" | "ON_BREAK" }
  */
 router.put("/workers/:workerId/status", (req, res) => {
   const workerId = req.params.workerId;
@@ -170,8 +169,14 @@ router.put("/workers/:workerId/status", (req, res) => {
 });
 
 /**
+ * Notifications will be something we can work on later. After 7 March.
+ * 
  * TODO: Transform to be a post request to get group member notifications by sa_id_number.
- * GET /workers/:workerId/notifications
+ * /get-group-member-notifications
+ * POST /get-group-member-notifications
+ * Body: { sa_id_number: string }
+ * Response: { status: "success" | "error", data: notification[] | null, error?: string }
+ * Fetch notifications for a worker by their SA ID number.
  */
 router.get("/workers/:workerId/notifications", (req, res) => {
   const workerId = toInt(req.params.workerId);
@@ -333,6 +338,7 @@ router.post("/submit-evidence", (req: Request, res: Response) => {
 });
 
 /**
+ * Syncing may be done from the front end side since that is the side that will go offline.
  * POST /sync   (Offline sync)
  * Body:
  * {
