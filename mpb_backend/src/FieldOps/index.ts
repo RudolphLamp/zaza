@@ -29,13 +29,13 @@ const router = Router();
  */
 router.get("/workers", (req, res) => {
   const raw = req.query.ids;
-  const ids = typeof raw === "string" ? raw.split(",").map((x) => String(x.trim())).filter(Number.isFinite) : [];
+  const ids = typeof raw === "string" ? raw.split(",").map((idString) => String(idString.trim())).filter(Number.isFinite) : [];
 
   if (!ids.length) {
     return res.status(400).json({ error: "ids query parameter is required (e.g. ?ids=1,2)" });
   }
 
-  const workerDetails = workers.filter((w) => ids.includes(w.sa_id_number));
+  const workerDetails = workers.filter((worker) => ids.includes(worker.sa_id_number));
   return res.json(workerDetails);
 });
 
@@ -50,13 +50,13 @@ router.get("/work-orders/assigned/:workerId", (req, res) => {
   if (workerId === undefined || workerId === null) return res.status(400).json({ error: "workerId must be a string" });
 
   // 1) groups this worker belongs to
-  const groupIds = group_members.filter((gm) => gm.sa_id_number === workerId).map((gm) => gm.group_id);
+  const groupIds = group_members.filter((groupMember) => groupMember.sa_id_number === workerId).map((groupMember) => groupMember.group_id);
 
   // 2) work orders linked to those groups
-  const workOrderIds = work_groups.filter((wg) => groupIds.includes(wg.group_id)).map((wg) => wg.work_order.work_order_id);
+  const workOrderIds = work_groups.filter((workGroup) => groupIds.includes(workGroup.group_id)).map((workGroup) => workGroup.work_order.work_order_id);
 
   // 3) full work order records
-  const assigned = work_orders.filter((wo) => workOrderIds.includes(wo.work_order_id));
+  const assigned = work_orders.filter((workOrder) => workOrderIds.includes(workOrder.work_order_id));
 
   return res.json(assigned);
 });
@@ -71,21 +71,21 @@ router.get("/work-orders/:workOrderId/team", (req, res) => {
   const workOrderId = toInt(req.params.workOrderId);
   if (workOrderId === null) return res.status(400).json({ error: "workOrderId must be a number" });
 
-  const wg = findGroupByWorkOrderId(workOrderId);
-  if (!wg) return res.status(404).json({ error: "Work order not assigned to a group" });
+  const workGroup = findGroupByWorkOrderId(workOrderId);
+  if (!workGroup) return res.status(404).json({ error: "Work order not assigned to a group" });
 
   const team = group_members
-    .filter((gm) => gm.group_id === wg.group_id)
-    .map((gm) => {
-      const w = workers.find((x) => x.sa_id_number === gm.sa_id_number);
+    .filter((groupMember) => groupMember.group_id === workGroup.group_id)
+    .map((groupMember) => {
+      const foundWorker = workers.find((worker) => worker.sa_id_number === groupMember.sa_id_number);
       return {
-        group_id: gm.group_id,
-        worker_id: gm.sa_id_number,
-       // name: w?.name ?? null,
-       // phone: w?.phone ?? null,
-        role: gm.role,
-        skill_type: gm.skill_type,
-        availability: gm.availability,
+        group_id: groupMember.group_id,
+        worker_id: groupMember.sa_id_number,
+       // name: foundWorker?.name ?? null,
+       // phone: foundWorker?.phone ?? null,
+        role: groupMember.role,
+        skill_type: groupMember.skill_type,
+        availability: groupMember.availability,
       };
     });
 
@@ -101,15 +101,15 @@ router.post("/work-orders/:workOrderId/start", (req, res) => {
   const workOrderId = toInt(req.params.workOrderId);
   if (workOrderId === null) return res.status(400).json({ error: "workOrderId must be a number" });
 
-  const wo = work_orders.find((x) => x.work_order_id === workOrderId);
-  if (!wo) return res.status(404).json({ error: "Work order not found" });
+  const workOrder = work_orders.find((workOrder) => workOrder.work_order_id === workOrderId);
+  if (!workOrder) return res.status(404).json({ error: "Work order not found" });
 
-  if (wo.status !== "PENDING") {
-    return res.status(400).json({ error: `Work order is ${wo.status} and cannot be started.` });
+  if (workOrder.status !== "PENDING") {
+    return res.status(400).json({ error: `Work order is ${workOrder.status} and cannot be started.` });
   }
 
-  wo.status = "IN_PROGRESS";
-  return res.json(wo);
+  workOrder.status = "IN_PROGRESS";
+  return res.json(workOrder);
 });
 
 /**
@@ -125,16 +125,16 @@ router.post("/work-orders/:workOrderId/complete", (req, res) => {
   const workOrderId = toInt(req.params.workOrderId);
   if (workOrderId === null) return res.status(400).json({ error: "workOrderId must be a number" });
 
-  const wg = findGroupByWorkOrderId(workOrderId);
-  if (!wg) return res.status(404).json({ error: "Work order not assigned to a group" });
+  const workGroup = findGroupByWorkOrderId(workOrderId);
+  if (!workGroup) return res.status(404).json({ error: "Work order not assigned to a group" });
 
   const notes = req.body?.notes ?? null;
   const image_base64 = req.body?.image_base64 ?? null;
 
-  wg.evidence_docs = { group_id: wg.group_id, notes, image_base64, uploaded_at: new Date() }; //Generate random ID or use a proper method in real implementation
+  workGroup.evidence_docs = { group_id: workGroup.group_id, notes, image_base64, uploaded_at: new Date() }; //Generate random ID or use a proper method in real implementation
 
-  const wo = work_orders.find((x) => x.work_order_id === workOrderId);
-  if (wo) wo.status = "PENDING_QC";
+  const workOrder = work_orders.find((workOrder) => workOrder.work_order_id === workOrderId);
+  if (workOrder) workOrder.status = "PENDING_QC";
 
   console.log(`Work order ${workOrderId} submitted for QC.`);
   return res.json({ success: true });
@@ -156,14 +156,14 @@ router.put("/workers/:workerId/status", (req, res) => {
     return res.status(400).json({ error: "Invalid availability. Use FREE, BUSY, or ON_BREAK." });
   }
 
-  const w = workers.find((x) => x.sa_id_number === workerId);
-  if (!w) return res.status(404).json({ error: "Worker not found" });
+  const foundWorker = workers.find((worker) => worker.sa_id_number === workerId);
+  if (!foundWorker) return res.status(404).json({ error: "Worker not found" });
 
-  w.availability = availability;
+  foundWorker.availability = availability;
 
   // (Optional) keep group_members availability in sync too:
-  for (const gm of group_members) {
-    if (gm.sa_id_number === workerId) gm.availability = availability;
+  for (const groupMember of group_members) {
+    if (groupMember.sa_id_number === workerId) groupMember.availability = availability;
   }
 
   return res.json({ success: true });
@@ -177,7 +177,7 @@ router.get("/workers/:workerId/notifications", (req, res) => {
   const workerId = toInt(req.params.workerId);
   if (workerId === null) return res.status(400).json({ error: "workerId must be a number" });
 
-  const workerNotifications = notifications.filter((n) => n.worker_id === workerId);
+  const workerNotifications = notifications.filter((notification) => notification.worker_id === workerId);
   return res.json(workerNotifications);
 });
 
@@ -192,11 +192,11 @@ router.get("/work-orders/:workOrderId/equipment", (req, res) => {
   const workOrderId = toInt(req.params.workOrderId);
   if (workOrderId === null) return res.status(400).json({ error: "workOrderId must be a number" });
 
-  const wg = findGroupByWorkOrderId(workOrderId);
-  if (!wg) return res.status(404).json({ error: "Work order not assigned to a group" });
+  const workGroup = findGroupByWorkOrderId(workOrderId);
+  if (!workGroup) return res.status(404).json({ error: "Work order not assigned to a group" });
 
-  const equipIds = assigned_equipment.filter((ae) => ae.group_id === wg.group_id).map((ae) => ae.equip_id);
-  const equip = equipment.filter((e) => equipIds.includes(e.equip_id));
+  const equipIds = assigned_equipment.filter((assignment) => assignment.group_id === workGroup.group_id).map((assignment) => assignment.equip_id);
+  const equip = equipment.filter((equipmentItem) => equipIds.includes(equipmentItem.equip_id));
 
   return res.json(equip);
 });
@@ -210,13 +210,13 @@ router.get("/work-orders/:workOrderId/vehicles", (req, res) => {
   const workOrderId = toInt(req.params.workOrderId);
   if (workOrderId === null) return res.status(400).json({ error: "workOrderId must be a number" });
 
-  const wg = findGroupByWorkOrderId(workOrderId);
-  if (!wg) return res.status(404).json({ error: "Work order not assigned to a group" });
+  const workGroup = findGroupByWorkOrderId(workOrderId);
+  if (!workGroup) return res.status(404).json({ error: "Work order not assigned to a group" });
 
-  //const regs = assigned_vehicles.filter((av) => av.group_id === wg.group_id).map((av) => av.vehicle_reg);
-  const veh = vehicles.filter((v) => v.group_id === wg.group_id);
+  //const regs = assigned_vehicles.filter((av) => av.group_id === workGroup.group_id).map((av) => av.vehicle_reg);
+  const foundVehicle = vehicles.filter((vehicle) => vehicle.group_id === workGroup.group_id);
 
-  return res.json(veh);
+  return res.json(foundVehicle);
 });
 
 /*
@@ -370,10 +370,10 @@ router.post("/sync", (req, res) => {
       continue;
     }
 
-    const wo = work_orders.find((x) => x.work_order_id === work_order_id);
-    const wg = findGroupByWorkOrderId(work_order_id);
+    const workOrder = work_orders.find((workOrder) => workOrder.work_order_id === work_order_id);
+    const workGroup = findGroupByWorkOrderId(work_order_id);
 
-    if (!wo || !wg) {
+    if (!workOrder || !workGroup) {
       failed_ids.push(idForTracking);
       continue;
     }
@@ -384,7 +384,7 @@ router.post("/sync", (req, res) => {
         failed_ids.push(idForTracking);
         continue;
       }
-      wo.status = nextStatus;
+      workOrder.status = nextStatus;
       processed_ids.push(idForTracking);
       continue;
     }
@@ -393,8 +393,8 @@ router.post("/sync", (req, res) => {
       const notes = payload?.notes ?? null;
       const image_base64 = payload?.image_base64 ?? null;
 
-      wg.evidence_docs = { group_id: wg.group_id, notes, image_base64, uploaded_at: new Date() }; //Generate random ID or use a proper method in real implementation
-      wo.status = "PENDING_QC";
+      workGroup.evidence_docs = { group_id: workGroup.group_id, notes, image_base64, uploaded_at: new Date() }; //Generate random ID or use a proper method in real implementation
+      workOrder.status = "PENDING_QC";
 
       processed_ids.push(idForTracking);
       continue;
