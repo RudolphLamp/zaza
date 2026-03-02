@@ -1,5 +1,8 @@
 import { Router, Request, Response } from "express";
 import * as dataTypes from "./interfaces";
+import { workers, group_members, work_orders, work_groups, equipment, notifications, assigned_equipment, vehicles } from "./data";
+import { toInt, findGroupByWorkOrderId, isValidStatus, isValidAvailability } from "./helpers";
+
 
 
 /*
@@ -12,102 +15,10 @@ import * as dataTypes from "./interfaces";
   Which means that a worker has only one workorder to work on at a time, 
   but can be moved to a different work order once their current one is completed or if priorities change
 */
-// In-memory store for our mock data
-
-// --- Mock Data ---
-
-const workers: dataTypes.group_member[] = [
-    { sa_id_number: "1", firstName: "John", lastName: "Doe", availability: "FREE", skill_type: "Plumbing"},
-    { sa_id_number: "2", firstName: "Jane", lastName: "Smith", availability: "BUSY", skill_type: "Road Maintenance"},
-];
-
-const group_members: dataTypes.group_member[] = [
-    { sa_id_number: "1", firstName: "John", lastName: "Doe", availability: "FREE", skill_type: "Plumbing", group_id: 201, role: "Technician"},
-    { sa_id_number: "2", firstName: "Jane", lastName: "Smith", availability: "BUSY", skill_type: "Road Maintenance", group_id: 202, role: "Technician"},
-];
-
-const work_orders: dataTypes.work_order[] = [
-  {
-    work_order_id: 101,
-    status: "PENDING",
-    priority: "HIGH",
-    fault: {
-      location: { address: "42 Main St, Pretoria", gps: { lat: -25.7479, lng: 28.2293 } },
-      description: "Burst pipe causing flooding",
-      fault_type: "Water",
-      reported_at: new Date("2024-06-01T10:00:00Z"),
-    },
-    created_at: new Date("2024-06-01T10:00:00Z"),
-    category: "Water Maintenance",
-  },
-  {
-    work_order_id: 102,
-    status: "IN_PROGRESS",
-    priority: "MEDIUM",
-    fault: {
-      location: { address: "100 Oak Ave, Johannesburg", gps: { lat: -26.2041, lng: 28.0473 } },
-      description: "Large pothole reported",
-      fault_type: "Roads",
-      reported_at: new Date("2024-06-01T11:30:00Z"),
-    },
-    created_at: new Date("2024-06-01T11:30:00Z"),
-    category: "Road Maintenance",
-  },
-];
-
-const work_groups: dataTypes.work_group[] = [
-  { 
-    group_id: 201,
-    work_order: work_orders[0],
-    assigned_workers: [workers[0]],
-    active: true,
-  },
-  {
-    group_id: 202,
-    work_order: work_orders[1],
-    assigned_workers: [workers[0]],
-    active: false,
-  },
-];
-
-const equipment: dataTypes.equipment[] = [
-    { equip_id: 501, name: "Excavator", status: "AVAILABLE", group_id: null, department: "Roads", category: "Heavy Machinery" },
-    { equip_id: 502, name: "Generator", status: "IN_USE", group_id: 202, department: "Electrical", category: "Power Equipment" },
-];
-
-const notifications: dataTypes.notification[] = [
-    { notification_id: 1001, worker_id: 1, message: "New job #102 assigned.", read: false },
-    { notification_id: 1002, worker_id: 2, message: "Job #101 is now HIGH priority.", read: true },
-];
-
-const assigned_equipment: dataTypes.equipment[] = equipment.filter((e) => e.group_id !== null);
-const vehicles: dataTypes.vehicle[] = [
-    { vehicle_reg: "ABC123", make: "Toyota", model: "Hilux", colors: ["White"], status: "AVAILABLE", department: "Roads", group_id: 202 },
-    { vehicle_reg: "XYZ789", make: "Ford", model: "Ranger", colors: ["Blue"], status: "IN_USE", department: "Water", group_id: 201 },
-];
-
-// -------------------- Helpers --------------------
-
-const router = Router();
-
-function toInt(value: unknown): number | null {
-  const n = typeof value === "string" ? Number.parseInt(value, 10) : typeof value === "number" ? value : NaN;
-  return Number.isFinite(n) ? n : null;
-}
-
-function findGroupByWorkOrderId(workOrderId: number): dataTypes.work_group | undefined {
-  return work_groups.find((wg) => wg.work_order.work_order_id === workOrderId);
-}
-
-function isValidStatus(s: unknown): s is dataTypes.WorkOrderStatus {
-  return s === dataTypes.WorkOrderStatus.PENDING || s === dataTypes.WorkOrderStatus.IN_PROGRESS || s === dataTypes.WorkOrderStatus.PENDING_QC || s === dataTypes.WorkOrderStatus.RESOLVED || s === dataTypes.WorkOrderStatus.CANCELLED;
-}
-
-function isValidAvailability(a: unknown): a is dataTypes.WorkerAvailability {
-  return a === dataTypes.WorkerAvailability.AVAILABLE || a === dataTypes.WorkerAvailability.UNAVAILABLE || a === dataTypes.WorkerAvailability.ON_LEAVE;
-}
 
 // -------------------- Endpoints --------------------
+
+const router = Router();
 
 /**
  * TODO: Transform to be a post request to get worker details by a list of sa_id_numbers.
