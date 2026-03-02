@@ -57,7 +57,7 @@ export default function SideNavbar()
       <div
         style={{
           padding: "0 1rem",
-          marginBottom: "5rem",
+          marginBottom: "2rem",
           borderBottom: "2px solid #6a70b4",
           paddingBottom: "1rem",
         }}
@@ -123,18 +123,22 @@ export default function SideNavbar()
                 textAlign: 'left'
               }}
 
-              onMouseEnter={(e) => {
-                    if (activeItem !== item.name) {
-                      e.currentTarget.style.backgroundColor = '#516d89';
-                      e.currentTarget.style.color = '#ffffff';
-                    }
-                  }}
-                  onMouseLeave={(e) => {
-                    if (activeItem !== item.name) {
-                      e.currentTarget.style.backgroundColor = 'transparent';
-                      e.currentTarget.style.color = '#2b5389';
-                    }
-                  }}
+              onMouseEnter={(e) =>
+                {
+                  if (activeItem !== item.name) 
+                    {
+                    e.currentTarget.style.backgroundColor = '#516d89';
+                    e.currentTarget.style.color = '#ffffff';
+                  }
+                }}
+              onMouseLeave={(e) =>  
+                {
+                  if (activeItem !== item.name) 
+                    {
+                    e.currentTarget.style.backgroundColor = 'transparent';
+                    e.currentTarget.style.color = '#2b5389';
+                  }
+                }}
                 >
                   <span style={{
                     fontSize: '1.25rem',

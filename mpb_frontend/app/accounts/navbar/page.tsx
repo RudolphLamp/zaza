@@ -29,8 +29,10 @@ export default function SideNavbar()
       ],
     },
     {
-      categoryy: "Disputes",
-      items: [{ name: "Log new dispute" }, { name: "Current disputes" }],
+      category: "Disputes",
+      items: [
+        { name: "Log new dispute" }, 
+        { name: "Current disputes" }],
     },
   ];
   const handleItemClick = (itemname: string) => {
