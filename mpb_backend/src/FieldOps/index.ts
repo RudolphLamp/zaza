@@ -1,5 +1,5 @@
-import { Router } from "express";
-import * as dataTypes from "./interfaces.js";
+import { Router, Request, Response, response } from "express";
+import * as dataTypes from "./interfaces";
 import { workers, group_members, work_orders, work_groups, equipment, notifications, assigned_equipment, vehicles } from "./data";
 import { toInt, findGroupByWorkOrderId, isValidStatus, isValidAvailability } from "./helpers";
 
@@ -21,10 +21,14 @@ import { toInt, findGroupByWorkOrderId, isValidStatus, isValidAvailability } fro
 const router = Router();
 
 /**
+ * TODO: Transform to be a post request to get worker details by a list of sa_id_numbers.
+ * SEE: BELOW under api outline -> router.post("/get-group-members", (req: Request, res: Response)
+ * 
  * GET /workers?ids=1,2,3
  * Fetch worker details for a list of worker IDs.
  */
 router.get("/workers", (req, res) => {
+  return res.status(400).json({ status: "error", data: null, error: "Needs to be updated to a POST endpoint that accepts a list of sa_id_numbers in the body" });
   const raw = req.query.ids;
   const ids = typeof raw === "string" ? raw.split(",").map((idString) => String(idString.trim())).filter(Number.isFinite) : [];
 
@@ -37,10 +41,13 @@ router.get("/workers", (req, res) => {
 });
 
 /**
+ * TODO: Transform to be a helper function to get the work order for a work_group.
+ * 
  * GET /work-orders/assigned/:workerId
  * Work orders for which this worker is a member of the work_group.
  */
 router.get("/work-orders/assigned/:workerId", (req, res) => {
+  return res.status(400).json({ status: "error", data: null, error: "Needs to be transformed to a helper function" });
   const workerId = req.params.workerId;
   if (workerId === undefined || workerId === null) return res.status(400).json({ error: "workerId must be a string" });
 
@@ -57,10 +64,13 @@ router.get("/work-orders/assigned/:workerId", (req, res) => {
 });
 
 /**
+ * TODO: Transform to be a helper function to get work_order of a work_group by group_id.
+ * 
  * GET /work-orders/:workOrderId/team
  * Returns group members (role, skill_type, availability) for this work order.
  */
 router.get("/work-orders/:workOrderId/team", (req, res) => {
+  return res.status(400).json({ status: "error", data: null, error: "Needs to be transformed to a helper function" });
   const workOrderId = toInt(req.params.workOrderId);
   if (workOrderId === null) return res.status(400).json({ error: "workOrderId must be a number" });
 
@@ -86,11 +96,13 @@ router.get("/work-orders/:workOrderId/team", (req, res) => {
 });
 
 /**
- * NEEDS TO BE UPDATED TO UPDATED TO SET GROUP AS ACTIVE
- * POST /work-orders/:workOrderId/start
- * Transitions work_order.status PENDING -> IN_PROGRESS.
+ * TODO: Needs to be updated as a post request to update work-group activeness by group_id.
+ * New api name: /update-work-group-status 
+ * expected body: { group_id: number, active: boolean }
+ * expected response: { success: boolean, error?: string }
  */
 router.post("/work-orders/:workOrderId/start", (req, res) => {
+  return res.status(400).json({ status: "error", error: "Needs to be updated to a POST endpoint that accepts group_id and active status in the body" });
   const workOrderId = toInt(req.params.workOrderId);
   if (workOrderId === null) return res.status(400).json({ error: "workOrderId must be a number" });
 
@@ -106,13 +118,16 @@ router.post("/work-orders/:workOrderId/start", (req, res) => {
 });
 
 /**
+ * TODO: check with dispatch team if this functionality is handled by them.
+ * 
  * POST /work-orders/:workOrderId/complete
  * Stores evidence_docs on work_group and moves work_order to PENDING_QC.
- *
+ * ALSO see below under api outline -> router.post("/submit-evidence", (req: Request, res: Response) for a more specific evidence submission endpoint that may be used instead or in conjunction with this one.
  * Body:
  *  { "notes": string|null, "image_base64": string|null }
  */
 router.post("/work-orders/:workOrderId/complete", (req, res) => {
+  return res.status(400).json({ status: "error", error: "Needs checking with dispatch" });
   const workOrderId = toInt(req.params.workOrderId);
   if (workOrderId === null) return res.status(400).json({ error: "workOrderId must be a number" });
 
@@ -122,7 +137,7 @@ router.post("/work-orders/:workOrderId/complete", (req, res) => {
   const notes = req.body?.notes ?? null;
   const image_base64 = req.body?.image_base64 ?? null;
 
-  workGroup.evidence_docs = { id: 1, notes, image_base64, uploaded_at: new Date() }; //Generate random ID or use a proper method in real implementation
+  workGroup.evidence_docs = { group_id: workGroup.group_id, notes, image_base64, uploaded_at: new Date() }; //Generate random ID or use a proper method in real implementation
 
   const workOrder = work_orders.find((workOrder) => workOrder.work_order_id === workOrderId);
   if (workOrder) workOrder.status = "PENDING_QC";
@@ -132,10 +147,12 @@ router.post("/work-orders/:workOrderId/complete", (req, res) => {
 });
 
 /**
- * PUT /workers/:workerId/status
- * Body: { "availability": "FREE" | "BUSY" | "ON_BREAK" }
+ * TODO: Transform to be a post request to update group member availability by sa_id_number.
+ * SEE: BELOW under api outline -> router.post("/update-worker-availability", (req: Request, res: Response)
+ * 
  */
 router.put("/workers/:workerId/status", (req, res) => {
+  return res.status(400).json({ status: "error", error: "Needs to be updated to a POST endpoint that accepts sa_id_number and availability in the body" });
   const workerId = req.params.workerId;
   //if (workerId === null) return res.status(400).json({ error: "workerId must be a number" });
 
@@ -158,9 +175,17 @@ router.put("/workers/:workerId/status", (req, res) => {
 });
 
 /**
- * GET /workers/:workerId/notifications
+ * Notifications will be something we can work on later. After 7 March.
+ * 
+ * TODO: Transform to be a post request to get group member notifications by sa_id_number.
+ * /get-group-member-notifications
+ * POST /get-group-member-notifications
+ * Body: { sa_id_number: string }
+ * Response: { status: "success" | "error", data: notification[] | null, error?: string }
+ * Fetch notifications for a worker by their SA ID number.
  */
 router.get("/workers/:workerId/notifications", (req, res) => {
+  return res.status(400).json({ status: "error", data: null, error: "Needs to be updated to a POST endpoint that accepts sa_id_number in the body" });
   const workerId = toInt(req.params.workerId);
   if (workerId === null) return res.status(400).json({ error: "workerId must be a number" });
 
@@ -171,10 +196,12 @@ router.get("/workers/:workerId/notifications", (req, res) => {
 
 
 /**
+ * TODO: Transform to be a helper function to get equipment by group_id.
  * GET /work-orders/:workOrderId/equipment
  * (Optional) equipment assigned to this work order's group.
  */
 router.get("/work-orders/:workOrderId/equipment", (req, res) => {
+  return res.status(400).json({ status: "error", error: "Needs to be transformed to a helper function" });
   const workOrderId = toInt(req.params.workOrderId);
   if (workOrderId === null) return res.status(400).json({ error: "workOrderId must be a number" });
 
@@ -188,10 +215,12 @@ router.get("/work-orders/:workOrderId/equipment", (req, res) => {
 });
 
 /**
+ * TODO: Transform to be a helper function to get vehicles by group_id.
  * GET /work-orders/:workOrderId/vehicles
  * (Optional) vehicles assigned to this work order's group.
  */
 router.get("/work-orders/:workOrderId/vehicles", (req, res) => {
+  return res.status(400).json({ status: "error", error: "Needs to be transformed to a helper function" });
   const workOrderId = toInt(req.params.workOrderId);
   if (workOrderId === null) return res.status(400).json({ error: "workOrderId must be a number" });
 
@@ -204,7 +233,127 @@ router.get("/work-orders/:workOrderId/vehicles", (req, res) => {
   return res.json(foundVehicle);
 });
 
+/*
+* API Endpoint outline
+* Details for below endpoints need to be filled in, but this is the general idea of what we need to support for the MVP.
+*/
+router.post("/get-group-members", (req: Request, res: Response) => {
+  /*
+    Expected body:
+    { 
+      "sa_id_numbers": string[] //List of worker IDs to fetch group member details. Will query group member and user tables.
+      "group_id"?: number //Optional group ID to filter by. If provided, only returns group member details for members of this group. 
+    }
+    Expected response:
+    {
+      status: "success" | "error",
+      data: group_member[] | null,
+      error?: string
+    }
+  */
+  return res.status(400).json({ status: "error", data: null, error: "Not implemented yet" });
+});
+
+router.post("/get-work-group", (req: Request, res: Response) => {
+  /*
+    Expected body:
+    {
+      group_id: number //ID of the work group to fetch details for
+    }
+    Will implicitly fetch work order, group members, assigned equipment and vehicles, and any evidence docs for this group.
+    Expected response:
+    {
+      status: "success" | "error",
+      data: work_group | null,
+      error?: string
+    }
+  */
+  return res.status(400).json({ status: "error", data: null, error: "Not implemented yet" });
+});
+
+router.post("/update-worker-availability", (req: Request, res: Response) => {
+  /*
+    Expected body:
+    {
+      sa_id_number: string, //ID of the worker to update availability for
+      availability: string //New availability status for the worker, e.g. "FREE", "BUSY", "ON_BREAK"
+    }
+    Expected response:
+    {
+      status: "success" | "error",
+      error?: string
+    }
+  */
+  return res.status(400).json({ status: "error", error: "Not implemented yet" });
+});
+
+router.post("/assign-unassign-equipment", (req: Request, res: Response) => {
+  /*
+    Expected body:
+    {
+      group_id: number, //ID of the work group to assign equipment to
+      equip_id: number //ID of the equipment to assign to the group
+      sa_id_number: string //ID of the worker making the assignment, used for authorization (only team leader can assign equipment)
+    }
+    NB: Only team leader should be able to assign equipment.
+    If an equipment is already assigned to another group, it should not be able to be assigned until it is unassigned from the previous group.
+    If the equipment is alread assigned to the same group it should be unassigned (toggle behavior).
+    Expected response:
+    {
+      status: "success" | "error",
+      message?: string, //Optional message to provide more details about the result of the operation (e.g. "Equipment assigned successfully", "Equipment unassigned successfully", "Equipment is currently assigned to another group and cannot be assigned", etc.)
+      error?: string
+    }
+  */
+  return res.status(400).json({ status: "error", error: "Not implemented yet" });
+});
+
+router.post("/assign-unassign-vehicle", (req: Request, res: Response) => {
+  /*
+    Expected body:
+    {
+      group_id: number, //ID of the work group to assign vehicle to
+      vehicle_reg: string //Registration number of the vehicle to assign to the group
+      sa_id_number: string //ID of the worker making the assignment, used for authorization (only team leader can assign vehicles)
+    }
+    NB: Only team leader should be able to assign vehicles.
+    If a vehicle is already assigned to another group, it should not be able to be assigned until it is unassigned from the previous group.
+    If the vehicle is alread assigned to the same group it should be unassigned (toggle behavior).
+    Expected response:
+    {
+      status: "success" | "error",
+      message?: string, //Optional message to provide more details about the result of the operation (e.g. "Vehicle assigned successfully", "Vehicle unassigned successfully", "Vehicle is currently assigned to another group and cannot be assigned", etc.)
+      error?: string
+    }
+  */
+  return res.status(400).json({ status: "error", error: "Not implemented yet" });
+});
+
+router.post("/submit-evidence", (req: Request, res: Response) => {
+  /*
+    Expected body:
+    {
+      sa_id_number: string, //ID of the worker submitting the evidence, used for authorization (only team leader can submit evidence)
+      evidence:
+      {
+        group_id: number, //ID of the work group submitting the evidence
+        image_base64: string, //May need to see how we want to handle image storage and retrieval, this is just a placeholder
+        notes: string,
+        uploaded_at: Date,
+      }
+    }
+    NB: Only team leader should be able to submit evidence.
+    Expected response:
+    {
+      status: "success" | "error",
+      error?: string
+    }
+  */
+  return res.status(400).json({ status: "error", error: "Not implemented yet" });
+});
+
 /**
+ * Syncing may be done from the front end side since that is the side that will go offline.
  * POST /sync   (Offline sync)
  * Body:
  * {
@@ -265,7 +414,7 @@ router.post("/sync", (req, res) => {
       const notes = payload?.notes ?? null;
       const image_base64 = payload?.image_base64 ?? null;
 
-      workGroup.evidence_docs = { id: Math.floor(Math.random() * 1000000), notes, image_base64, uploaded_at: new Date() }; //Generate random ID or use a proper method in real implementation
+      workGroup.evidence_docs = { group_id: workGroup.group_id, notes, image_base64, uploaded_at: new Date() }; //Generate random ID or use a proper method in real implementation
       workOrder.status = "PENDING_QC";
 
       processed_ids.push(idForTracking);

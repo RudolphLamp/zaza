@@ -36,7 +36,7 @@ interface fault_report {
 }
 
 interface evidence {
-    id: number,
+    group_id: number,
     image_base64: string, //May need to see how we want to handle image storage and retrieval, this is just a placeholder
     notes: string,
     uploaded_at: Date,
