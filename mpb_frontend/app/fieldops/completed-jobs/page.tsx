@@ -17,7 +17,7 @@ function CompletedJobCard(
   })
   {
     return (
-      <Link href = { `/fieldops/completed-jobs/completed-jobs-more-info${id}`} >
+      <Link href = { `/fieldops/completed-jobs/completed-jobs-more-info/${id}`} >
          <div className="rounded-2xl bg-base-100 p-5 shadow-sm hover:shadow-md transition-shadow cursor-pointer">
        <div className="flex justify-between items-center">
           <div>
