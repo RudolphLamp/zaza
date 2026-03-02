@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, Home } from "lucide-react";
+import { ArrowLeft, Home, ChevronRight } from "lucide-react";
 
 function WorkOrderCard({
   id,
@@ -13,12 +13,20 @@ function WorkOrderCard({
   status: string;
 }) {
   return (
-    <div className="rounded-2xl bg-base-100 p-5 shadow-sm">
-      <div className="font-semibold">{id}</div>
-      <div>{title}</div>
-      <div className="text-sm opacity-70">Location: {location}</div>
-      <div className="text-sm mt-1">Status: {status}</div>
-    </div>
+    <Link
+      href={`/fieldops/work-orders/${id}`}
+      className="block rounded-2xl bg-base-100 p-5 shadow-sm hover:shadow-md transition active:scale-[0.99] cursor-pointer"
+    >
+      <div className="flex items-start justify-between">
+        <div className="flex-1">
+          <div className="font-semibold">{id}</div>
+          <div>{title}</div>
+          <div className="text-sm opacity-70">Location: {location}</div>
+          <div className="text-sm mt-1">Status: {status}</div>
+        </div>
+        <ChevronRight size={20} className="mt-1 opacity-50 flex-shrink-0" />
+      </div>
+    </Link>
   );
 }
 
