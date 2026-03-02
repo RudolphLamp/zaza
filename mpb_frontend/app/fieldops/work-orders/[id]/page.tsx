@@ -44,12 +44,30 @@ const workOrdersData = {
   },
 };
 
-export default function WorkOrderDetailPage({
+export default async function WorkOrderDetailPage({
   params,
 }: {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }) {
-  const workOrder = workOrdersData[params.id as keyof typeof workOrdersData];
+  const { id } = await params;
+  const workOrder = workOrdersData[id as keyof typeof workOrdersData];
+
+  if (!workOrder) {
+    return (
+      <div className="min-h-screen bg-base-200 p-4">
+        <Link
+          href="/fieldops/work-orders"
+          className="btn btn-sm btn-outline flex items-center gap-1"
+        >
+          <ArrowLeft size={20} />
+          back
+        </Link>
+        <div className="mt-6 alert alert-error">
+          <span>Work order {id} not found</span>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-base-200 p-4 pb-8">
@@ -68,8 +86,13 @@ export default function WorkOrderDetailPage({
 
       <div className="max-w-2xl mx-auto space-y-6">
         <div className="rounded-2xl bg-base-100 p-6 shadow-sm">
-          <h1 className="text-2xl font-bold">{workOrder?.title || "Work Order " + params.id}</h1>
-          <p className="text-sm opacity-70 mt-1">{workOrder?.id}</p>
+          <h1 className="text-2xl font-bold">{workOrder.title}</h1>
+          <p className="text-sm opacity-70 mt-1">{workOrder.id}</p>
+        </div>
+
+        <div className="rounded-2xl bg-base-100 p-6 shadow-sm">
+          <h2 className="font-semibold mb-3">Details</h2>
+          <p className="text-sm leading-relaxed">{workOrder.description}</p>
         </div>
       </div>
     </div>
