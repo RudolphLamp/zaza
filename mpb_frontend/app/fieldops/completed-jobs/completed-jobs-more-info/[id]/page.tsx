@@ -95,13 +95,13 @@ const jobDetails = {
       {/* Main Content */}
       <div className="space-y-6">
         {/* Title Section */}
-        <div className="bg-white rounded-2xl p-6 shadow-sm">
+        <div className="bg-base-200 rounded-2xl p-6 shadow-sm">
           <div className="text-sm text-gray-500 mb-1">{job.id}</div>
           <h2 className="text-2xl font-bold">{job.title}</h2>
         </div>
 
         {/* Details Grid */}
-        <div className="bg-white rounded-2xl p-6 shadow-sm space-y-4">
+        <div className="bg-base-200 rounded-2xl p-6 shadow-sm space-y-4">
           <h3 className="font-semibold text-lg flex items-center gap-2">
             <FileText size={20} />
             Details
@@ -151,7 +151,7 @@ const jobDetails = {
         </div>
 
         {/* Equipment Used */}
-        <div className="bg-white rounded-2xl p-6 shadow-sm space-y-4">
+        <div className="bg-base-200 rounded-2xl p-6 shadow-sm space-y-4">
           <h3 className="font-semibold text-lg flex items-center gap-2">
             <Package size={20} />
             Equipment Used
@@ -167,7 +167,7 @@ const jobDetails = {
         </div>
 
         {/* Uploaded Evidence */}
-        <div className="bg-white rounded-2xl p-6 shadow-sm space-y-4">
+        <div className="bg-base-200 rounded-2xl p-6 shadow-sm space-y-4">
           <h3 className="font-semibold text-lg flex items-center gap-2">
             <Camera size={20} />
             Uploaded Evidence
@@ -203,7 +203,7 @@ const jobDetails = {
         </div>
 
         {/* Notes */}
-        <div className="bg-white rounded-2xl p-6 shadow-sm space-y-4">
+        <div className="bg-base-200 rounded-2xl p-6 shadow-sm space-y-4">
           <h3 className="font-semibold text-lg">Notes</h3>
           <p className="text-gray-700 leading-relaxed">{job.notes}</p>
           
