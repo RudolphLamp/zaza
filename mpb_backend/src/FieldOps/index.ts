@@ -1,5 +1,5 @@
 import { Router, Request, Response } from "express";
-import * as dataTypes from "./interfaces.js";
+import * as dataTypes from "./interfaces";
 
 
 /*
