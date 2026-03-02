@@ -21,7 +21,8 @@ import {
     update_fault_title,
     cancel_fault, 
 
-    remove_fault
+    remove_fault,
+    add_fault
     
 
 
@@ -87,5 +88,8 @@ router.patch("/ref-num/:ref_num/cancel", cancel_fault);
 
 //DELETE
 router.delete("/remove/:ref_num", remove_fault);
+
+//POST
+router.post("/add",add_fault);
 
 export default router;

@@ -8,11 +8,9 @@ import { IsNull } from "typeorm";
 export const create_ref_num = async (req: Request,res: Response) =>{
 try {
         const ref_num = await gen_unique_ref_num()
-        res.status(201).json({ 
-            response: ref_num
-         })
+        return ref_num;
     } catch (error) {
-        res.status(500).json({ response: "Failed to generate ref number", error })
+        throw new Error("Failed to generate ref number");
     }
 }
 
@@ -561,4 +559,38 @@ export const remove_fault = async(req: Request, res: Response) => {
             "Error occurred while trying to delete fault"
         })
     }
+}
+
+export const add_fault = async(req: Request, res: Response) =>{
+    try{    
+        const { user_id, category_id, title, description, priority, gps_id, address_text } = req.body
+
+        if (!user_id || !category_id || !title) {
+            return res.status(400).json({ response: "user_id, category_id and title are required" })
+        }
+
+        const ref_num = await create_ref_num(req,res);
+    
+        const faultRepo = AppDataSource.getRepository(Fault)
+        
+        const fault = faultRepo.create({
+            refNum:      ref_num,
+            userId:      user_id,
+            categoryId:  category_id,
+            title,
+            description,
+            priority,
+            gpsId:       gps_id,
+            addressText: address_text,
+            status:      FaultStatus.LOGGED
+        })
+
+        const saved = await faultRepo.save(fault)
+
+        res.status(201).json(saved)
+
+    } catch (err) {
+        res.status(500).json({ response: "Error occurred while trying to add fault" })
+    }
+
 }
