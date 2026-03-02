@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://via.placeholder.com/150x150.png?text=MISP" alt="MISP Logo" width="150"/>
+  <img src="https://github.com/COS301-SE-2026/MPB/blob/User/Docs-Team-Readme/User-Documentation/Public/WhatsApp%20Image%202026-03-02%20at%206.41.03%20PM.jpeg" alt="MISP Logo" width="150"/>
 </p>
 
 <div align="center">
@@ -51,21 +51,6 @@ The goal of Demo 1 is to deliver a fully working authentication flow integrated 
 ### 📊 Audit & Logging
 - Logs important actions (login, verification, linking)  
 - Supports compliance and traceability requirements  
-
----
-
-## API Endpoints
-
-<pre>
-POST   /auth/register
-POST   /auth/otp/verify
-POST   /auth/login
-POST   /auth/new-token
-DELETE /auth/logout
-GET    /profile (Protected)
-</pre>
-
-API documented using <strong>Swagger (OpenAPI)</strong>.
 
 ---
 
