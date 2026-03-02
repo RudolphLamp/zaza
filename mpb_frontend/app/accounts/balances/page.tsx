@@ -43,7 +43,7 @@ export default function Balances(){
 
                 </div>
 
-                <div className="grid ms:grid-cols-3 gap-10">
+                <div className="grid md:grid-cols-3 gap-10">
 
                     <div className="md:col-span-2 bg-white rounded-xl shadow-md border border-gray-200">
                         <div className="bg-[#434E78] text-white px-6 py-4 rounded-t-xl">
@@ -55,7 +55,7 @@ export default function Balances(){
                         <div className="p-6">
                             <div className="overflow-x-auto">
                                 <table className="table w-full">
-                                    <thead className="bg-[#607B8F] text-white">
+                                    <thead className="bg-[#607B8F] text-white uppercase text-sm">
                                         <tr>
                                             <th>Service</th>
                                             <th>Rate</th>
@@ -63,17 +63,17 @@ export default function Balances(){
                                         </tr>
                                     </thead>
                                     <tbody className="text-black font-bold">
-                                        <tr>
+                                        <tr className="hover:bg-gray-50">
                                             <td>Water</td>
                                             <td>R 120.00</td>
                                             <td>R 1,200.00</td>
                                         </tr>
-                                        <tr>
+                                        <tr className="hover:bg-gray-50">
                                             <td>Electricity</td>
                                             <td>R 85.00</td>
                                             <td>R 850.00</td>
                                         </tr>
-                                        <tr>
+                                        <tr className="hover:bg-gray-50">
                                             <td>Refuse</td>
                                             <td>R 150.00</td>
                                             <td>R 1,500.00</td>
@@ -92,10 +92,10 @@ export default function Balances(){
                         </div>
 
                         <div className="p-8 space-y-6">
-                            <button className="w-full py-3 rounded-lg font-semibold text-black b-[E97F4A] hover:opacity-90 transition">
+                            <button className="w-full py-3 rounded-lg font-semibold text-black bg-[#E97F4A] hover:opacity-90 transition">
                                 Pay Now
                             </button>
-                            <button className="w-full py-3 rounded-lg font-semibold text-[#434E78] border-[#43478] hover:text-white transition">
+                            <button className="w-full py-3 rounded-lg font-semibold text-[#434E78] border border-[#434E78] hover:bg-[#434E78] hover:text-white transition">
                                 Log Dispute
                             </button>
                         </div>
