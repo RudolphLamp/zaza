@@ -185,7 +185,14 @@ export default async function WorkOrderDetailPage({
             <div className="text-sm opacity-70 mb-2">Description</div>
             <p>{workOrder.description}</p>
           </div>
+          {/* Notes Section */}
+        <div className="pt-4 border-t border-base-300">
+          <h3 className="text-sm opacity-70 mb-2">Notes</h3>
+          <p>{workOrder.notes}</p>
         </div>
+        </div>
+
+        
 
         {/* Equipment Section */}
         <div className="bg-base-100 rounded-2xl p-6 shadow-sm space-y-4">
@@ -235,50 +242,6 @@ export default async function WorkOrderDetailPage({
           </button>
         </div>
 
-        {/* Documents Section */}
-        <div className="bg-base-100 rounded-2xl p-6 shadow-sm space-y-4">
-          <h3 className="font-semibold text-lg flex items-center gap-2">
-            <FileText size={20} />
-            Documents
-          </h3>
-          
-          {workOrder.documents.length > 0 ? (
-            <div className="space-y-2">
-              {workOrder.documents.map((doc, index) => (
-                <Link 
-                  key={index}
-                  href={doc.url}
-                  className="flex items-center gap-3 p-3 bg-base-200 rounded-lg hover:bg-base-300 transition-colors"
-                >
-                  <div className="w-10 h-10 bg-primary/10 rounded-lg flex items-center justify-center">
-                    📄
-                  </div>
-                  <div className="flex-1">
-                    <div className="font-medium">{doc.name}</div>
-                    <div className="text-xs opacity-70">{doc.type}</div>
-                  </div>
-                  <span className="text-primary">View →</span>
-                </Link>
-              ))}
-            </div>
-          ) : (
-            <p className="opacity-70">No documents uploaded</p>
-          )}
-          
-          <button className="btn btn-outline w-full">
-            + Upload Document
-          </button>
-        </div>
-
-        {/* Notes Section */}
-        <div className="bg-base-100 rounded-2xl p-6 shadow-sm space-y-4">
-          <h3 className="font-semibold text-lg">Notes</h3>
-          <p className="leading-relaxed">{workOrder.notes}</p>
-          
-          <button className="btn btn-ghost btn-sm">
-            + Add Note
-          </button>
-        </div>
 
         {/* Action Button */}
         <button className="btn btn-primary w-full">Start Work</button>
