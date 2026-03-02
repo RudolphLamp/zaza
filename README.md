@@ -54,3 +54,11 @@ Environment
 - See `.env.example` at the repo root for env var names used by the backend or frontend.
 - Common vars: BACKEND_URL (used by frontend helpers when present)
 
+Testing
+-----------
+
+```bash
+yarn test
+# Will run test defined in mpb_backend/tests/
+```
+
