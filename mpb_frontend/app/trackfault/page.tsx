@@ -84,7 +84,7 @@ export default function TrackFault() {
 
             {/* Action Button */}
             <div className="padding-4 bg-primary">
-                <button>
+                <button
                     className="btn btn-primary"
                     onClick={handleTrackFault}
                     disabled={loading}
