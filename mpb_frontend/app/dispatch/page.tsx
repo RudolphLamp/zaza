@@ -1,66 +1,9 @@
-<<<<<<< HEAD
-import { title } from "process";
-import StatCard from "./components/StatCard";
-import { stat } from "fs";
-
-const mockStats = [
-    {
-        title: "Total Open Faults",
-        value: 128,
-        description: "Currently open",
-        icon: "📝",
-        trend: "neutral" as const,
-    },
-
-    {
-        title: "Unassigned Faults",
-        value: 34,
-        description: "Awaiting assignment",
-        icon: "⏳",
-        trend: "down" as const,
-    },
-
-    {
-        title: "Critical Tasks",
-        value: 12,
-        description: "High priority",
-        icon: "🚨",
-        trend: "down" as const,
-    },
-
-        {
-        title: "Active Teams",
-        value: 8,
-        description: "Currently deployed",
-        icon: "👷‍♂️",
-        trend: "up" as const,
-    },
-
-
-];
-
-export default function DispatchDashboard() {
-    return (
-        <main className="p-6">
-            <h1 className="text-2xl font-bold mb-6">Dispatch Dashboard</h1>
-
-            <div className="stats shadow w-full grid grid-cols-4">
-                {mockStats.map((stat) => (
-                    <StatCard key={stat.title} {...stat} />
-                ))}
-            </div>
-
-        </main>
-    );
-=======
-// This will be the dashboard of the dispatch team 
-
 import CardContainer, { sizeContainer } from "./Dashboard-Elements/CardContainer";
 import DispatchDashboardCard, { Size } from "./Dashboard-Elements/DashboardCard";
 
 
 
-// Top level cards [ Total Open Faults, Unassigned Faults, Criticla Tasks , Active Teams (TBC) ] , 
+// Top level cards [ Total Open Faults, Unassigned Faults, Critical Tasks , Active Teams (TBC) ] , 
 // Mid level [Outstanding Work orders]
 // Low level [Dispatched Units by Department, Dispatched Units by location]
 export default function DispatchDashboard() {
@@ -68,16 +11,36 @@ export default function DispatchDashboard() {
     return (
         <div className="h-screen   bg-gray-200 text-center overflow-y-hidden p-10  w-full">
             <h1 className="text-5xl text-black">Dispatch Dashboard</h1>
+
+            {/* Top Stats level */}
+
             <CardContainer size={sizeContainer.small}>
-                <DispatchDashboardCard placeHolderText="Total Open Faults" size={Size.small} >
-                </DispatchDashboardCard>
+                <DispatchDashboardCard size={Size.small}>
+                <p className="text-gray-500 text-sm">Total Open Faults</p>
+                <p className="text-3xl text-blue-500 font-bold">128</p>
+                <p className="text-xs text-gray-400">Currently open</p>
+            </DispatchDashboardCard>
 
-                <DispatchDashboardCard placeHolderText="Unassigned Faults" size={Size.small}>
-                </DispatchDashboardCard>
+            <DispatchDashboardCard size={Size.small}>
+                <p className="text-gray-500 text-sm">Unassigned Faults</p>
+                <p className="text-3xl text-red-500 font-bold">34</p>
+                <p className="text-xs text-gray-400">Awaiting assignment</p>
+            </DispatchDashboardCard>
 
-                <DispatchDashboardCard placeHolderText="Active Teams" size={Size.small}>
-                </DispatchDashboardCard>
-            </CardContainer>
+            <DispatchDashboardCard size={Size.small}>
+                <p className="text-gray-500 text-sm">Critical Tasks</p>
+                <p className="text-3xl text-red-500 font-bold">12</p>
+                <p className="text-xs text-gray-400">High priority</p>
+            </DispatchDashboardCard>
+
+            <DispatchDashboardCard size={Size.small}>
+                <p className="text-gray-500 text-sm">Active Teams</p>
+                <p className="text-3xl text-red-500 font-bold">8</p>
+                <p className="text-xs text-gray-400">Currently deployed</p>
+            </DispatchDashboardCard>
+        </CardContainer>
+
+
 
             <CardContainer size={sizeContainer.large}>
                 <DispatchDashboardCard placeHolderText="Teams dispatched" size={Size.large}>
@@ -94,6 +57,5 @@ export default function DispatchDashboard() {
 
             </CardContainer>
         </div>
-    )
->>>>>>> origin/dispatch-dev
+    );
 }
