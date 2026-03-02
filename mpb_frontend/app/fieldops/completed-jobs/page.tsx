@@ -47,13 +47,14 @@ export default function CompletedJobsPage()
           href="/fieldops"
           className="btn btn-sm btn-outline flex items-center gap-1"
         >
-          <ArrowLeft size={16} />
+          <ArrowLeft size={20} />
           back
         </Link>
 
-        <h1 className="text-2xl font-bold"> My Completed Jobs</h1>
-         <Link href="/fieldops" className="btn btn-circle btn-outline">
-          <Home size={18} />
+        <h1 className="text-xl font-semibold">My Completed Jobs</h1>
+
+        <Link href="/fieldops" className="btn btn-circle btn-outline">
+          <Home size={20} />
         </Link>
       </div>
 

@@ -168,12 +168,17 @@ const teamLeader =
     <div className="p-4 space-y-4">
       {/* Header */}
       <div className="flex items-center justify-between">
-        <Link href="/fieldops" className="flex items-center gap-1">
+        <Link
+          href="/fieldops"
+          className="btn btn-sm btn-outline flex items-center gap-1"
+        >
           <ArrowLeft size={20} />
-          <span>back</span>
+          back
         </Link>
-        <h1 className="text-xl font-semibold">Your Team</h1>
-        <Link href="/fieldops">
+
+        <h1 className="text-xl font-semibold">My Team</h1>
+
+        <Link href="/fieldops" className="btn btn-circle btn-outline">
           <Home size={20} />
         </Link>
       </div>
