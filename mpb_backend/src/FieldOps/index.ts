@@ -1,4 +1,4 @@
-import { Router, Request, Response } from "express";
+import { Router, Request, Response, response } from "express";
 import * as dataTypes from "./interfaces";
 import { workers, group_members, work_orders, work_groups, equipment, notifications, assigned_equipment, vehicles } from "./data";
 import { toInt, findGroupByWorkOrderId, isValidStatus, isValidAvailability } from "./helpers";
@@ -28,6 +28,7 @@ const router = Router();
  * Fetch worker details for a list of worker IDs.
  */
 router.get("/workers", (req, res) => {
+  return res.status(400).json({ status: "error", data: null, error: "Needs to be updated to a POST endpoint that accepts a list of sa_id_numbers in the body" });
   const raw = req.query.ids;
   const ids = typeof raw === "string" ? raw.split(",").map((idString) => String(idString.trim())).filter(Number.isFinite) : [];
 
@@ -46,6 +47,7 @@ router.get("/workers", (req, res) => {
  * Work orders for which this worker is a member of the work_group.
  */
 router.get("/work-orders/assigned/:workerId", (req, res) => {
+  return res.status(400).json({ status: "error", data: null, error: "Needs to be transformed to a helper function" });
   const workerId = req.params.workerId;
   if (workerId === undefined || workerId === null) return res.status(400).json({ error: "workerId must be a string" });
 
@@ -68,6 +70,7 @@ router.get("/work-orders/assigned/:workerId", (req, res) => {
  * Returns group members (role, skill_type, availability) for this work order.
  */
 router.get("/work-orders/:workOrderId/team", (req, res) => {
+  return res.status(400).json({ status: "error", data: null, error: "Needs to be transformed to a helper function" });
   const workOrderId = toInt(req.params.workOrderId);
   if (workOrderId === null) return res.status(400).json({ error: "workOrderId must be a number" });
 
@@ -99,6 +102,7 @@ router.get("/work-orders/:workOrderId/team", (req, res) => {
  * expected response: { success: boolean, error?: string }
  */
 router.post("/work-orders/:workOrderId/start", (req, res) => {
+  return res.status(400).json({ status: "error", error: "Needs to be updated to a POST endpoint that accepts group_id and active status in the body" });
   const workOrderId = toInt(req.params.workOrderId);
   if (workOrderId === null) return res.status(400).json({ error: "workOrderId must be a number" });
 
@@ -123,6 +127,7 @@ router.post("/work-orders/:workOrderId/start", (req, res) => {
  *  { "notes": string|null, "image_base64": string|null }
  */
 router.post("/work-orders/:workOrderId/complete", (req, res) => {
+  return res.status(400).json({ status: "error", error: "Needs checking with dispatch" });
   const workOrderId = toInt(req.params.workOrderId);
   if (workOrderId === null) return res.status(400).json({ error: "workOrderId must be a number" });
 
@@ -147,6 +152,7 @@ router.post("/work-orders/:workOrderId/complete", (req, res) => {
  * 
  */
 router.put("/workers/:workerId/status", (req, res) => {
+  return res.status(400).json({ status: "error", error: "Needs to be updated to a POST endpoint that accepts sa_id_number and availability in the body" });
   const workerId = req.params.workerId;
   //if (workerId === null) return res.status(400).json({ error: "workerId must be a number" });
 
@@ -179,6 +185,7 @@ router.put("/workers/:workerId/status", (req, res) => {
  * Fetch notifications for a worker by their SA ID number.
  */
 router.get("/workers/:workerId/notifications", (req, res) => {
+  return res.status(400).json({ status: "error", data: null, error: "Needs to be updated to a POST endpoint that accepts sa_id_number in the body" });
   const workerId = toInt(req.params.workerId);
   if (workerId === null) return res.status(400).json({ error: "workerId must be a number" });
 
@@ -194,6 +201,7 @@ router.get("/workers/:workerId/notifications", (req, res) => {
  * (Optional) equipment assigned to this work order's group.
  */
 router.get("/work-orders/:workOrderId/equipment", (req, res) => {
+  return res.status(400).json({ status: "error", error: "Needs to be transformed to a helper function" });
   const workOrderId = toInt(req.params.workOrderId);
   if (workOrderId === null) return res.status(400).json({ error: "workOrderId must be a number" });
 
@@ -212,6 +220,7 @@ router.get("/work-orders/:workOrderId/equipment", (req, res) => {
  * (Optional) vehicles assigned to this work order's group.
  */
 router.get("/work-orders/:workOrderId/vehicles", (req, res) => {
+  return res.status(400).json({ status: "error", error: "Needs to be transformed to a helper function" });
   const workOrderId = toInt(req.params.workOrderId);
   if (workOrderId === null) return res.status(400).json({ error: "workOrderId must be a number" });
 
@@ -242,6 +251,7 @@ router.post("/get-group-members", (req: Request, res: Response) => {
       error?: string
     }
   */
+  return res.status(400).json({ status: "error", data: null, error: "Not implemented yet" });
 });
 
 router.post("/get-work-group", (req: Request, res: Response) => {
@@ -258,6 +268,7 @@ router.post("/get-work-group", (req: Request, res: Response) => {
       error?: string
     }
   */
+  return res.status(400).json({ status: "error", data: null, error: "Not implemented yet" });
 });
 
 router.post("/update-worker-availability", (req: Request, res: Response) => {
@@ -273,6 +284,7 @@ router.post("/update-worker-availability", (req: Request, res: Response) => {
       error?: string
     }
   */
+  return res.status(400).json({ status: "error", error: "Not implemented yet" });
 });
 
 router.post("/assign-unassign-equipment", (req: Request, res: Response) => {
@@ -293,6 +305,7 @@ router.post("/assign-unassign-equipment", (req: Request, res: Response) => {
       error?: string
     }
   */
+  return res.status(400).json({ status: "error", error: "Not implemented yet" });
 });
 
 router.post("/assign-unassign-vehicle", (req: Request, res: Response) => {
@@ -313,6 +326,7 @@ router.post("/assign-unassign-vehicle", (req: Request, res: Response) => {
       error?: string
     }
   */
+  return res.status(400).json({ status: "error", error: "Not implemented yet" });
 });
 
 router.post("/submit-evidence", (req: Request, res: Response) => {
@@ -335,6 +349,7 @@ router.post("/submit-evidence", (req: Request, res: Response) => {
       error?: string
     }
   */
+  return res.status(400).json({ status: "error", error: "Not implemented yet" });
 });
 
 /**
