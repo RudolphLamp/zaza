@@ -1,122 +1,38 @@
 "use client";
-//import Header from "../../components/header";
 import SideNavbar from "../../components/navbar";
-
 import { useState } from "react";
 
 export default function DashboardPage() {
   return (
-    <div style={{ display: "flex", height: "100vh" }}>
+    <div className="flex h-screen">
       <SideNavbar />
 
-      {/* dashbord - main content(basic part of it) */}
-      <div
-        style={{
-          flex: 1,
-          padding: "2rem",
-          backgroundColor: "#b5cbe3",
-          overflowY: "auto",
-        }}
-      >
-        <h1
-          style={{
-            fontSize: "2.5rem",
-            fontWeight: "bold",
-            color: "#1f2937",
-            textAlign: "center",
-            marginBottom: "2rem",
-            letterSpacing: "-0.02em",
-          }}
-        >
+      {/* dashboard - main content */}
+      <div className="flex-1 p-8 bg-[#b5cbe3] overflow-y-auto">
+        <h1 className="text-4xl font-bold text-gray-800 text-center mb-8 tracking-tight">
           Dashboard
         </h1>
 
         {/* overall box structure */}
-        <div
-          style={{
-            display: "flex",
-            flexDirection: "row",
-            gap: "1.8rem",
-            justifyContent: "center",
-            alignItems: "flex-start",
-            flexWrap: "wrap",
-          }}
-        >
+        <div className="flex flex-row gap-8 justify-center items-start flex-wrap">
           {/* First box on the left */}
-          <div
-            style={{
-              backgroundColor: "rgba(255, 255, 255, 0.4)",
-              backdropFilter: "blur(10px)",
-              borderRadius: "0.5rem",
-              padding: "2rem",
-              border: "1px solid rgba(255, 255, 255, 0.3)",
-              width: "350px",
-              boxShadow:
-                "0 0 20px rgba(255, 255, 255, 0.6), 0 4px 6px rgba(0, 0, 0, 0.05)",
-              minHeight: "500px",
-              minWidth: "500px",
-              maxWidth: "500px",
-            }}
-          >
-            <h2
-              style={{
-                fontSize: "1.5rem",
-                fontWeight: "600",
-                color: "#1f2937",
-                marginBottom: "1.5rem",
-              }}
-            >
+          <div className="bg-white/40 backdrop-blur rounded-lg p-8 border border-white/30 shadow-[0_0_20px_rgba(255,255,255,0.6)] min-h-[500px] w-[500px]">
+            <h2 className="text-2xl font-semibold text-gray-800 mb-6">
               FINANCIAL OVERVIEW
             </h2>
 
-            <div
-              style={{
-                marginBottom: "2rem",
-              }}
-            >
-              <div style={{ marginBottom: "1rem" }}>
-                <p
-                  style={{
-                    fontSize: "0.875rem",
-                    color: "#112142",
-                    marginBottom: "0.25rem",
-                  }}
-                >
-                  Municipality
-                </p>
-                <p
-                  style={{
-                    fontSize: "1.125rem",
-                    fontWeight: "500",
-                    color: "#1f2937",
-                  }}
-                >
-                  Antigua
-                </p>
+            <div className="mb-8">
+              <div className="mb-4">
+                <p className="text-sm text-[#112142] mb-1">Municipality</p>
+                <p className="text-lg font-medium text-gray-800">Antigua</p>
               </div>
               <div>
-                <p
-                  style={{
-                    fontSize: "0.875rem",
-                    color: "#112142",
-                    marginBottom: "0.25rem",
-                  }}
-                >
-                  Address
-                </p>
-                <p
-                  style={{
-                    fontSize: "1.125rem",
-                    fontWeight: "500",
-                    color: "#1f2937",
-                  }}
-                >
-                  123 Main Street
-                </p>
+                <p className="text-sm text-[#112142] mb-1">Address</p>
+                <p className="text-lg font-medium text-gray-800">123 Main Street</p>
               </div>
             </div>
 
-            <div style={{ color: "#020203", fontStyle: "italic" }}>
+            <div className="text-[#020203] italic">
               {/* following are just in place for now, actual data needs to be connected */}
               • Account Status: Active
               <br />
@@ -126,260 +42,64 @@ export default function DashboardPage() {
               <br />• Payment Method: Credit Card
             </div>
 
-            <h2
-              style={{
-                fontSize: "1.5rem",
-                fontWeight: "600",
-                color: "#1f2937",
-                marginBottom: "1.5rem",
-                marginTop: "2rem",
-              }}
-            >
+            <h2 className="text-2xl font-semibold text-gray-800 mb-6 mt-8">
               Transactions
             </h2>
 
-            <div
-              style={{
-                display: "grid",
-                gridTemplateColumns: "1fr 1fr",
-                gap: "1rem",
-                marginBottom: "1rem",
-              }}
-            ></div>
-
             {/* The graph below is hard coded for now...It should technically in future be connected to the api.*/}
-            <div
-              style={{
-                marginTop: "2rem",
-                marginBottom: "2rem",
-                padding: "1rem",
-                backgroundColor: "rgba(255, 255, 255, 0.3)",
-                borderRadius: "0.5rem",
-              }}
-            >
-              <h3
-                style={{
-                  fontSize: "1rem",
-                  fontWeight: "600",
-                  color: "#1f2937",
-                  marginBottom: "1rem",
-                }}
-              >
+            <div className="mt-8 mb-8 p-4 bg-white/30 rounded-lg">
+              <h3 className="text-base font-semibold text-gray-800 mb-4">
                 Monthly Spending
               </h3>
 
               {/* January */}
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "1rem",
-                  marginBottom: "1rem",
-                }}
-              >
-                <div
-                  style={{
-                    minWidth: "50px",
-                    fontWeight: "500",
-                    color: "#1f2937",
-                  }}
-                >
-                  Jan
-                </div>
-                <div
-                  style={{
-                    flex: 1,
-                    height: "24px",
-                    backgroundColor: "rgba(37, 99, 235, 0.2)",
-                    borderRadius: "12px",
-                    overflow: "hidden",
-                    position: "relative",
-                  }}
-                >
-                  <div
-                    style={{
-                      width: "100%", 
-                      height: "100%",
-                      backgroundColor: "#2563eb",
-                      borderRadius: "12px",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "flex-end",
-                      paddingRight: "10px",
-                      color: "white",
-                      fontSize: "0.75rem",
-                      fontWeight: "600",
-                    }}
-                  >
+              <div className="flex items-center gap-4 mb-4">
+                <div className="min-w-[50px] font-medium text-gray-800">Jan</div>
+                <div className="flex-1 h-6 bg-blue-500/20 rounded-full overflow-hidden relative">
+                  <div className="w-full h-full bg-blue-600 rounded-full flex items-center justify-end pr-2 text-white text-xs font-semibold">
                     R100k
                   </div>
                 </div>
               </div>
 
               {/* February */}
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "1rem",
-                  marginBottom: "1rem",
-                }}
-              >
-                <div
-                  style={{
-                    minWidth: "50px",
-                    fontWeight: "500",
-                    color: "#1f2937",
-                  }}
-                >
-                  Feb
-                </div>
-                <div
-                  style={{
-                    flex: 1,
-                    height: "24px",
-                    backgroundColor: "rgba(249, 115, 22, 0.2)",
-                    borderRadius: "12px",
-                    overflow: "hidden",
-                    position: "relative",
-                  }}
-                >
-                  <div
-                    style={{
-                      width: "10%", 
-                      height: "100%",
-                      backgroundColor: "#f97316",
-                      borderRadius: "12px",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "flex-end",
-                      paddingRight: "10px",
-                      color: "white",
-                      fontSize: "0.75rem",
-                      fontWeight: "600",
-                    }}
-                  >
+              <div className="flex items-center gap-4 mb-4">
+                <div className="min-w-[50px] font-medium text-gray-800">Feb</div>
+                <div className="flex-1 h-6 bg-orange-500/20 rounded-full overflow-hidden relative">
+                  <div className="w-[10%] h-full bg-orange-500 rounded-full flex items-center justify-end pr-2 text-white text-xs font-semibold">
                     R10k
                   </div>
                 </div>
               </div>
 
               {/* March */}
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "1rem",
-                  marginBottom: "1rem",
-                }}
-              >
-                <div
-                  style={{
-                    minWidth: "50px",
-                    fontWeight: "500",
-                    color: "#1f2937",
-                  }}
-                >
-                  Mar
-                </div>
-                <div
-                  style={{
-                    flex: 1,
-                    height: "24px",
-                    backgroundColor: "rgba(34, 197, 94, 0.2)",
-                    borderRadius: "12px",
-                    overflow: "hidden",
-                    position: "relative",
-                  }}
-                >
-                  <div
-                    style={{
-                      width: "0.1%",
-                      height: "100%",
-                      backgroundColor: "#22c55e",
-                      borderRadius: "12px",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "flex-end",
-                      paddingRight: "10px",
-                      color: "white",
-                      fontSize: "0.75rem",
-                      fontWeight: "600",
-                      minWidth: "20px",
-                    }}
-                  >
+              <div className="flex items-center gap-4 mb-4">
+                <div className="min-w-[50px] font-medium text-gray-800">Mar</div>
+                <div className="flex-1 h-6 bg-green-500/20 rounded-full overflow-hidden relative">
+                  <div className="w-[0.1%] min-w-[20px] h-full bg-green-500 rounded-full flex items-center justify-end pr-2 text-white text-xs font-semibold">
                     R100
                   </div>
                 </div>
               </div>
 
               {/* April */}
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "1rem",
-                  marginBottom: "1rem",
-                }}
-              >
-                <div
-                  style={{
-                    minWidth: "50px",
-                    fontWeight: "500",
-                    color: "#1f2937",
-                  }}
-                >
-                  Apr
-                </div>
-                <div
-                  style={{
-                    flex: 1,
-                    height: "24px",
-                    backgroundColor: "rgba(168, 85, 247, 0.2)",
-                    borderRadius: "12px",
-                    overflow: "hidden",
-                    position: "relative",
-                    border: "1px dashed #a855f7",
-                  }}
-                >
-                  <div
-                    style={{
-                      width: "0%",
-                      height: "100%",
-                      backgroundColor: "#a855f7",
-                      borderRadius: "12px",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "flex-end",
-                      paddingRight: "10px",
-                      color: "white",
-                      fontSize: "0.75rem",
-                      fontWeight: "600",
-                    }}
-                  >
+              <div className="flex items-center gap-4 mb-4">
+                <div className="min-w-[50px] font-medium text-gray-800">Apr</div>
+                <div className="flex-1 h-6 bg-purple-500/20 rounded-full overflow-hidden relative border border-dashed border-purple-500">
+                  <div className="w-0 h-full bg-purple-500 rounded-full flex items-center justify-end pr-2 text-white text-xs font-semibold">
                     R0
                   </div>
                 </div>
               </div>
 
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  marginTop: "1rem",
-                  paddingTop: "0.5rem",
-                  borderTop: "1px solid rgba(255, 255, 255, 0.3)",
-                  fontSize: "0.7rem",
-                  color: "#6b7280",
-                }}
-              >
+              <div className="flex justify-between mt-4 pt-2 border-t border-white/30 text-xs text-gray-500">
                 <span>R0</span>
                 <span>R50k</span>
                 <span>R100k</span>
               </div>
             </div>
 
-            <div style={{ color: "#080e18", fontStyle: "italic" }}>
+            <div className="text-[#080e18] italic">
               • Total Transactions: 12
               <br />
               • Average: R27,525
@@ -389,33 +109,12 @@ export default function DashboardPage() {
             </div>
           </div>
 
-
-          {/* from below is gonna be the things in the second box on the right */}
-          <div
-            style={{
-              backgroundColor: "rgba(255, 255, 255, 0.4)",
-              backdropFilter: "blur(10px)",
-              borderRadius: "0.5rem",
-              padding: "2rem",
-              boxShadow:
-                "0 0 20px rgba(255, 255, 255, 0.6), 0 4px 6px rgba(0, 0, 0, 0.05)",
-              border: "1px solid rgba(255, 255, 255, 0.3)",
-              width: "350px",
-              minHeight: "500px",
-              minWidth: "500px",
-              maxWidth: "500px",
-            }}
-          >
-            <h2
-              style={{
-                fontSize: "1.5rem",
-                fontWeight: "600",
-                color: "#1f2937",
-                marginBottom: "1.5rem",
-              }}
-            >
+          {/* Second box on the right */}
+          <div className="bg-white/40 backdrop-blur rounded-lg p-8 border border-white/30 shadow-[0_0_20px_rgba(255,255,255,0.6)] min-h-[500px] w-[500px]">
+            <h2 className="text-2xl font-semibold text-gray-800 mb-6">
               Expenses
             </h2>
+
           </div>
         </div>
       </div>
