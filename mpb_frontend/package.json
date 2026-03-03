@@ -7,6 +7,10 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "cypress:open": "cypress open",
+    "cypress:run": "cypress run",
     "update:swagger": "openapi-generator-cli generate -i ../mpb_backend/src/swagger/index.ts -g typescript-fetch -o src/api",
     "generate:api": "openapi-typescript http://localhost:3001/openapi.json -o ./src/lib/api/schema.d.ts"
   },
@@ -27,9 +31,11 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "cypress": "^15.11.0",
     "eslint": "^9",
     "eslint-config-next": "16.1.6",
     "jest": "^30.2.0",
+    "jest-environment-jsdom": "^30.2.0",
     "openapi-typescript": "^7.13.0",
     "ts-jest": "^29.4.6",
     "typescript": "^5"
