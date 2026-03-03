@@ -689,6 +689,92 @@ const servicesSwagger = {
                     }
                 }
             }
+        },
+        "/api/faults/ref-num/:ref_num/description": {
+            patch: {
+                tags: ["Services"],
+                summary: "Update the fault description.",
+                description: "Update the description of the fault with the matching reference number.",
+                operationId: "update_fault_description",
+                parameter: [{
+                    name: "ref_num",
+                    in: "path",
+                    required: true,
+                    scheme: {
+                        type: "string",
+                        example: " FL-2026-003"
+                    }
+                }],
+                requestBody: {
+                    require: true,
+                    content: {
+                        "application/x-www-form-urlencoded.": {
+                            schema: {
+                                type: "object",
+                                required: [
+                                    "description"
+                                ],
+                                properties: {
+                                    description: {
+                                        type: "string",
+                                        example: "Water leaking heavily."
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                response: {
+                    200: {
+                        description: "Title updated successfully",
+                        content: {
+                            "application/json": {
+                                schema: {
+                                    type: "object",
+                                    properties: {
+                                        response: {
+                                            type: "string",
+                                            example: "Description updated"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    404: {
+                        description: "Faults couldn't be found",
+                        content: {
+                            "application/json": {
+                                schema: {
+                                    type: "object",
+                                    properties: {
+                                        response: {
+                                            type: "string",
+                                            example: "Fault not found"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    500: {
+                        description: "Failed to update fault title.",
+                        content: {
+                            "application/json": {
+                                schema: {
+                                    type: "object",
+                                    properties: {
+                                        response: {
+                                            type: "string",
+                                            example: "Failed to update description"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         }
 
 
