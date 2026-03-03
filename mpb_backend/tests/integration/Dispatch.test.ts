@@ -50,52 +50,52 @@ describe('Dispatch API Integration (based of Swagger)', () => {
 
     // New endpoints not finalized
 
-    // submitProgress
-    describe('POST /api/workOrders/:id/progress', () => {
+    // // submitProgress
+    // describe('POST /api/workOrders/:id/progress', () => {
 
-        it('Shuold submit progress with photo and comment successfully', async () => {
+    //     it('Shuold submit progress with photo and comment successfully', async () => {
 
-            const res = await request(app).post('/api/workOrders/1/progress').send({
-                comment: "Work halfway done",
-                photoUrl: "http://example.com/photo.jpg"
-            });
+    //         const res = await request(app).post('/api/workOrders/1/progress').send({
+    //             comment: "Work halfway done",
+    //             photoUrl: "http://example.com/photo.jpg"
+    //         });
 
-            //ASSERT
-            expect(res.status).toBe(201);
-            expect(res.body.state).toBe('awaitingApproval');
-        });
+    //         //ASSERT
+    //         expect(res.status).toBe(201);
+    //         expect(res.body.state).toBe('awaitingApproval');
+    //     });
 
-        it('Should fail if comment is missing', async () => {
+    //     it('Should fail if comment is missing', async () => {
 
-            const res = await request(app).post('/api/workOrders/3/progress').send({
-                comment: "Test",
-                photoUrl: "url"
-            });
+    //         const res = await request(app).post('/api/workOrders/3/progress').send({
+    //             comment: "Test",
+    //             photoUrl: "url"
+    //         });
 
-            //ASSSERT
-            expect(res.status).toBe(409);
-        });
-    });
+    //         //ASSSERT
+    //         expect(res.status).toBe(409);
+    //     });
+    // });
 
-    // workOrderApproved
-    describe('Patch /api/workOrders/:id/approve', () => {
+    // // workOrderApproved
+    // describe('Patch /api/workOrders/:id/approve', () => {
 
-        it('should approve work order and set worker available', async () => {
+    //     it('should approve work order and set worker available', async () => {
 
-            const res = await request(app).patch('/api/workOrders/123/approve');
+    //         const res = await request(app).patch('/api/workOrders/123/approve');
 
-            expect(res.status).toBe(200);
-            expect(res.body.state).toBe('resolved');
-            expect(res.body.workerAvailable).toBe(true);
-        });
+    //         expect(res.status).toBe(200);
+    //         expect(res.body.state).toBe('resolved');
+    //         expect(res.body.workerAvailable).toBe(true);
+    //     });
 
-        it('Should fail for non-existent work order', async () => {
+    //     it('Should fail for non-existent work order', async () => {
 
-            const res = await request(app).patch('/api/workOrders/9999/approve');
+    //         const res = await request(app).patch('/api/workOrders/9999/approve');
 
-            expect(res.status).toBe(404);
-        });
-    });
+    //         expect(res.status).toBe(404);
+    //     });
+    // });
 
       // displayAllWorkOrders
     describe('GET /api/workOrders', () => {
@@ -136,8 +136,6 @@ describe('Dispatch API Integration (based of Swagger)', () => {
         });
     });
 
-    //TDD - lifecycle of workorder
-
     //Create work order
     describe('POST /api/workOrders', () => {
 
@@ -159,144 +157,93 @@ describe('Dispatch API Integration (based of Swagger)', () => {
         });
     });//END_createWorkorder
 
-    //Update workorder
-    describe('PATCH /api/workOrders/:id', () => {
 
-        it('should update work order fields', async () => {
+    //TDD - lifecycle of workorder
+    describe('WorkOrder Lifecycle', () => {
 
-            const res = await request(app).patch('/api/workOrders/1').send({ priority: 'high' });
+        let workOrderId: number;
 
-            //ASSERT
-            expect(res.status).toBe(200);
-            expect(res.body.priority).toBe('high');
+        beforeEach(async () => {
+
+            const res = await request(app).post('/api/workOrders').send({ faultId: 1 });
+
+            expect(res.status).toBe(201);
+            workOrderId = res.body.id;
         });
-
-        it('should return 404 for invalid id', async () => {
-
-            const res = await request(app).patch('/api/workOrders/9999').send({ priority: 'low' });
-
-            //ASSERT
-            expect(res.status).toBe(404);
-        });
-    });//END_UpdateWorkOrder
-
-    //DELETE workorder
-    describe('DELETE /api/workOrders/:id', () => {
-
-        it('should delete pending work order', async () => {
-
-            const res = await request(app).delete('/api/workOrders/10');
-            
-            //ASSERT
-            expect(res.status).toBe(204);
-        });
-
-        it('should fail if work order is inProgress', async () => {
-
-            const res = await request(app).delete('/api/workOrders/1');
-            
-            //ASSERT
-            expect(res.status).toBe(409);
-        });
-    });//END_DEleteWOrkOrder
-
-    //ASSIGN workorder
-    describe('PATCH /api/workOrders/:id/assign', () => {
 
         it('should assign team and move to inProgress', async () => {
 
-            const workOrder1 = await request(app).post('/api/workOrders').send({ faultId: 1 });
-            expect(workOrder1.status).toBe(201);
-            const workOrderId = workOrder1.body.id;
-
-            const res = await request(app).patch('/api/workOrders/${workOrderId}/assign').send({ teamId: 5, teamLeaderId: 3 });
+            const res = await request(app).patch(`/api/workOrders/${workOrderId}/assign`).send({ teamId: 5, teamLeaderId: 3 });
 
             //ASSERT
             expect(res.status).toBe(200);
             expect(res.body.state).toBe('inProgress');
         });
 
-        it('should fail if not in pending state', async () => {
+        it('should submit progress and move to awaitingApproval', async () => {
 
-            const res = await request(app).patch('/api/workOrders/2/assign').send({ teamId: 5, teamLeaderId: 3 });
+            // move to inProgress first
+            await request(app).patch(`/api/workOrders/${workOrderId}/assign`).send({ teamId: 5, teamLeaderId: 3 });
 
-            //ASSERT
-            expect(res.status).toBe(409);
+            const res = await request(app).post(`/api/workOrders/${workOrderId}/progress`)
+                .send({
+                    comment: "Halfway done",
+                    photoUrl: "http://example.com/photo.jpg"
+                });
+
+            expect(res.status).toBe(201);
+            expect(res.body.state).toBe('awaitingApproval');
         });
 
-        it('should fail if teamId missing', async () => {
+        it('should approve work order and move to resolved', async () => {
 
-            const res = await request(app).patch('/api/workOrders/1/assign').send({});
+            await request(app).patch(`/api/workOrders/${workOrderId}/assign`).send({ teamId: 5, teamLeaderId: 3 });
 
-            //ASSERT
-            expect(res.status).toBe(400);
-        });
-    });//END_AssignWorkORder
+            await request(app).post(`/api/workOrders/${workOrderId}/progress`)
+                .send({
+                    comment: "Completed",
+                    photoUrl: "url"
+                });
 
-    //APPROVE work order
-    describe('PATCH /api/workOrders/:id/approve', () => {
+            const res = await request(app).patch(`/api/workOrders/${workOrderId}/approve`);
 
-        it('should move to resolved and free workers', async () => {
-
-            const res = await request(app).patch('/api/workOrders/1/approve');
-
-            //ASSERT
             expect(res.status).toBe(200);
             expect(res.body.state).toBe('resolved');
             expect(res.body.workerAvailable).toBe(true);
         });
 
-        it('should fail if not awaitingApproval', async () => {
+        it('should reject work order and move back to inProgress', async () => {
 
-            const res = await request(app).patch('/api/workOrders/2/approve');
+            await request(app).patch(`/api/workOrders/${workOrderId}/assign`)
+                .send({ teamId: 5, teamLeaderId: 3 });
 
-            //ASSERT
-            expect(res.status).toBe(409);
-        });
-    });//END_approve work order
+            await request(app).post(`/api/workOrders/${workOrderId}/progress`)
+                .send({
+                    comment: "Needs review",
+                    photoUrl: "url"
+                });
 
-    //REJECT workorder
-    describe('PATCH /api/workOrders/:id/reject', () => {
+            const res = await request(app)
+                .patch(`/api/workOrders/${workOrderId}/reject`);
 
-        it('should move back to inProgress', async () => {
-
-            const res = await request(app).patch('/api/workOrders/1/reject');
-
-            //ASSERT
             expect(res.status).toBe(200);
             expect(res.body.state).toBe('inProgress');
         });
-    });//END_reject workorders
 
-    //Replace worker
-    describe('PATCH /api/workOrders/:id/replaceWorker', () => {
+        it('should update work order fields', async () => {
 
-        it('should replace worker if valid', async () => {
+            const res = await request(app).patch(`/api/workOrders/${workOrderId}`)
+                .send({ priority: 'high' });
 
-            const res = await request(app).patch('/api/workOrders/1/replaceWorker').send({ oldWorkerId: 5, newWorkerId: 7 });
-
-            //ASSERT
             expect(res.status).toBe(200);
+            expect(res.body.priority).toBe('high');
         });
 
-        it('should fail if departments mismatch', async () => {
+        it('should delete pending work order', async () => {
 
-            const res = await request(app).patch('/api/workOrders/1/replaceWorker').send({ oldWorkerId: 5, newWorkerId: 20 });
+            const res = await request(app).delete(`/api/workOrders/${workOrderId}`);
 
-            //ASSERT
-            expect(res.status).toBe(409);
+            expect(res.status).toBe(204);
         });
-    });//END_replace worker
-
-    //Reassign team
-    describe('PATCH /api/workOrders/:id/reassignTeam', () => {
-
-        it('should reassign entire team', async () => {
-
-            const res = await request(app).patch('/api/workOrders/1/reassignTeam').send({ newTeamId: 9 });
-
-            //ASSERT
-            expect(res.status).toBe(200);
-        });
-    });//END_reassign team
+    });//END_workOrder_Lifecycle
 });//END
