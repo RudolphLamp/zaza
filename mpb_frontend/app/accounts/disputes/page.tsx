@@ -9,7 +9,7 @@ export default function Disputes(){
             </div>
 
             <div className="px-10 py-8 space-y-8">
-                <div className="bg-white rounded-xl shadow-md border border-gray-200">
+                <div className="bg-white rounded-xl shadow-md border-2 border-[#434E78] shadow-lg shadow-[#434E78]/70">
 
                     <div className="bg-gray-50 rounded-lg p-8 border border-gray-200">
                         <div className="flex items-center gap-3 mb-6">
