@@ -10,9 +10,9 @@ export default function DashboardPage() {
           Dashboard
         </h1>
 
-        <div className="flex flex-row gap-8 justify-center items-start flex-wrap">
+        <div className="flex flex-row gap-15 justify-center items-start flex-wrap">
           {/* First box on the left */}
-          <div className="bg-white/40 backdrop-blur rounded-lg p-8 border border-white/30 shadow-[0_0_20px_rgba(255,255,255,0.6)] min-h-[500px] w-[500px]">
+          <div className="bg-white/40 backdrop-blur rounded-lg p-8 border border-white/30 shadow-[0_0_20px_rgba(255,255,255,0.6)] min-h-[500px] w-[550px]">
             <h2 className="text-2xl font-semibold text-gray-800 mb-6">
               FINANCIAL OVERVIEW
             </h2>
@@ -57,8 +57,8 @@ export default function DashboardPage() {
                 <div className="min-w-[50px] font-medium text-gray-800">
                   Jan
                 </div>
-                <div className="flex-1 h-6 bg-blue-500/20 rounded-full overflow-hidden relative">
-                  <div className="w-full h-full bg-blue-600 rounded-full flex items-center justify-end pr-2 text-white text-xs font-semibold">
+                <div className="flex-1 h-6 bg-orange-500/20 rounded-full overflow-hidden relative">
+                  <div className="w-full h-full bg-orange-600 rounded-full flex items-center justify-end pr-2 text-white text-xs font-semibold">
                     R100k
                   </div>
                 </div>
@@ -81,8 +81,8 @@ export default function DashboardPage() {
                 <div className="min-w-[50px] font-medium text-gray-800">
                   Mar
                 </div>
-                <div className="flex-1 h-6 bg-green-500/20 rounded-full overflow-hidden relative">
-                  <div className="w-[0.1%] min-w-[20px] h-full bg-green-500 rounded-full flex items-center justify-end pr-2 text-white text-xs font-semibold">
+                <div className="flex-1 h-6 bg-orange-500/20 rounded-full overflow-hidden relative">
+                  <div className="w-[0.1%] min-w-[20px] h-full bg-orange-500 rounded-full flex items-center justify-end pr-2 text-white text-xs font-semibold">
                     R100
                   </div>
                 </div>
@@ -93,8 +93,8 @@ export default function DashboardPage() {
                 <div className="min-w-[50px] font-medium text-gray-800">
                   Apr
                 </div>
-                <div className="flex-1 h-6 bg-purple-500/20 rounded-full overflow-hidden relative border border-dashed border-purple-500">
-                  <div className="w-0 h-full bg-purple-500 rounded-full flex items-center justify-end pr-2 text-white text-xs font-semibold">
+                <div className="flex-1 h-6 bg-orange-500/20 rounded-full overflow-hidden relative border border-dashed border-purple-500">
+                  <div className="w-0 h-full bg-orange-500 rounded-full flex items-center justify-end pr-2 text-white text-xs font-semibold">
                     R0
                   </div>
                 </div>
@@ -118,7 +118,7 @@ export default function DashboardPage() {
           </div>
 
           {/* Second box on the right */}
-          <div className="bg-white/40 backdrop-blur rounded-lg p-8 border border-white/30 shadow-[0_0_20px_rgba(255,255,255,0.6)] min-h-[500px] w-[500px]">
+          <div className="bg-white/40 backdrop-blur rounded-lg p-8 border border-white/30 shadow-[0_0_20px_rgba(255,255,255,0.6)] min-h-[500px] w-[550px]">
             <h2 className="text-2xl font-semibold text-gray-800 mb-6">
               Expenses
             </h2>
@@ -152,7 +152,7 @@ export default function DashboardPage() {
             <div className="space-y-3">
               <div className="flex items-center justify-between bg-blue-50 rounded-xl p-4 border border-blue-200">
                 <span className="text-gray-700 font-medium">Utilities</span>
-                <span className="text-2xl font-bold text-blue-600">3</span>
+                <span className="text-2xl font-bold text-orange-600">3</span>
               </div>
 
               <div className="flex items-center justify-between bg-orange-50 rounded-xl p-4 border border-orange-200">
@@ -162,7 +162,7 @@ export default function DashboardPage() {
 
               <div className="flex items-center justify-between bg-green-50 rounded-xl p-4 border border-green-200">
                 <span className="text-gray-700 font-medium">Maintenance</span>
-                <span className="text-2xl font-bold text-green-600">2</span>
+                <span className="text-2xl font-bold text-orange-600">2</span>
               </div>
             </div>
 

@@ -11,6 +11,7 @@ export default function AccountsLayout({
       <SideNavbar />
       <div className="flex-1 flex flex-col overflow-hidden">
         <Header />
+        <div className="h-[2px] bg-[#434E78]" />
         <div className="flex-1 overflow-y-auto">
           {children}
         </div>
