@@ -1,3 +1,4 @@
+import StatusTransition from "./statusTransition"
 import KanbanContainer from "../kanbanContainer"
 import KanbanElement from "../kanbanElement"
 import AssignedWorkers from "./assignWorkers"
@@ -16,6 +17,7 @@ export default async function WorkOrderManagement({ params }: WO_Prop) {
   return (
     <div className="min-h-screen h-screen w-full overflow-x-auto bg-white">
       <h1 className="text-black text-3xl text-center  md:text-3xl  w-full h/1/10 md:text-left p-5">Work Order management for ID:{WO_ID}</h1>
+      <StatusTransition/>
       <KanbanContainer>
 
         <KanbanElement title="Pending">
