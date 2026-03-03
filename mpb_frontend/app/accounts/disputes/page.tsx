@@ -96,6 +96,12 @@ export default function Disputes(){
                             Describe your dispute:
                         </label>
                         <textarea className="text-black w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#607B8F]" rows={6}/>
+
+                        <div className="flex justify-end mt-6">
+                            <button className="bg-[#E97F4A] hover:bg-[#d96f3d] text-white font-semibold px-8 py-3 rounded-lg shadow-md transition duration-300 ease-in-out transform hover:scale-105">
+                                Submit Dispute
+                            </button>
+                        </div>
                     </div>
 
                 </div>
