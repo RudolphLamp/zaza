@@ -9,6 +9,7 @@ import dispatchRoutes from "./Dispatch";
 import fieldOpsRoutes from "./FieldOps";
 import { auth } from "./user/auth.config";
 import { toNodeHandler } from "better-auth/node";
+import "reflect-metadata";
 import dotenv from "dotenv";
 dotenv.config();
 
