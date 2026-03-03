@@ -782,7 +782,7 @@ const servicesSwagger = {
                 summary: "Cancel fault.",
                 description: "Cancel the fault with the specific reference number.",
                 operationId: "cancel_fault",
-                parameter: {
+                parameter: [{
                     name: "ref_num",
                     in: "path",
                     required: true,
@@ -790,7 +790,7 @@ const servicesSwagger = {
                         type: "string",
                         example: "FL-2026-001"
                     }
-                },
+                }],
                 responses: {
                     200: {
                         description: "Fault cancelled successfully",
@@ -834,6 +834,160 @@ const servicesSwagger = {
                                         response: {
                                             type: "string",
                                             example: "Failed to cancel fault"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/faults/remove/:ref_num": {
+            delete: {
+                tags: ["Services"],
+                summary: "Delete a fault.",
+                description: "Delete the fault with the specified reference number.",
+                operationId: "remove_fault",
+                parameters: [{
+                    name: "ref_num",
+                    in: "path",
+                    required: true,
+                    scheme: {
+                        type: "string",
+                        example: "FL-2026-001"
+                    }
+                }],
+                responses: {
+                    200: {
+                        description: "Fault deleted successfully.",
+                        content: {
+                            "application/json": {
+                                schema: {
+                                    type: "object",
+                                    properties: {
+                                        response: {
+                                            type: "string",
+                                            example: "Fault was successfully deleted"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    400: {
+                        description: "No reference number entered.",
+                        content: {
+                            "application/json": {
+                                schema: {
+                                    type: "object",
+                                    properties: {
+                                        response: {
+                                            type: "string",
+                                            example: "Please enter a reference number "
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    403: {
+                        description: "Faults is already being deleted.",
+                        content: {
+                            "application/json": {
+                                schema: {
+                                    type: "object",
+                                    properties: {
+                                        response: {
+                                            type: "string",
+                                            example: "Cannot delete a fault that is already in progress"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    404: {
+                        description: "Faults couldn't be found",
+                        content: {
+                            "application/json": {
+                                schema: {
+                                    type: "object",
+                                    properties: {
+                                        response: {
+                                            type: "string",
+                                            example: "Fault not found"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    500: {
+                        description: "Failed to delete fault.",
+                        content: {
+                            "application/json": {
+                                schema: {
+                                    type: "object",
+                                    properties: {
+                                        response: {
+                                            type: "string",
+                                            example: "Error occurred while trying to delete fault"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/faults/user/:user_id/count": {
+            get: {
+                tags: ["Services"],
+                summary: "Get user's fault count.",
+                description: "Returns the number of faults issued by the spesified user.",
+                operationId: "get_user_fault_count",
+                parameters: [{
+                    name: "user_id",
+                    in: "path",
+                    required: true,
+                    schema: {
+                        type: "integer",
+                        example: 5
+                    }
+                }],
+                responses: {
+                    200: {
+                        description: "Faults counted successfully.",
+                        content: {
+                            "application/json": {
+                                schema: {
+                                    type: "object",
+                                    properties: {
+                                        totalFaults: {
+                                            type: "integer",
+                                            example: 20
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    500: {
+                        description: "Failed to delete fault.",
+                        content: {
+                            "application/json": {
+                                schema: {
+                                    type: "object",
+                                    properties: {
+                                        response: {
+                                            type: "string",
+                                            example: "Failed to count faults"
+                                        },
+                                        error: {
+                                            type: "string",
+                                            example: "Error: Fault count could not be returned"
                                         }
                                     }
                                 }
