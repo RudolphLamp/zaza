@@ -7,6 +7,8 @@ import accountsRoutes from "./Accounts";
 import servicesRoutes from "./Services";
 import dispatchRoutes from "./Dispatch";
 import fieldOpsRoutes from "./FieldOps";
+import { auth } from "./user/auth.config";
+import { toNodeHandler } from "better-auth/node";
 import dotenv from "dotenv";
 dotenv.config();
 
@@ -14,6 +16,8 @@ const app = express();
 const PORT = process.env.PORT || 3001;
 
 app.use(cors());
+
+app.all("/api/auth/*", toNodeHandler(auth));
 app.use(express.json());
 
 // Example route
