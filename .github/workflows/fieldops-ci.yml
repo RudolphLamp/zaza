@@ -3,10 +3,10 @@ name: FieldOps CI
 on:
   push:
     branches:
-      - 'fieldOps/testing'
+      - 'fieldOps/Testing'
   pull_request:
     branches:
-      - 'fieldOps/testing'
+      - 'fieldOps/Testing'
 
 jobs:
   lint:
