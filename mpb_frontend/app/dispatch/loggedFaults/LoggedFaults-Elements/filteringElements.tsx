@@ -39,8 +39,9 @@ export function LFsortBy() {
                 </div>
             </div>
             <ul tabIndex={-1} className="dropdown-content menu outline outline-black bg-gray-300 rounded-box z-200 w-52 p-2 shadow-sm">
-                <li><a>Item 1</a></li>
-                <li><a>Item 2</a></li>
+                <li><a>Location</a></li>
+                <li><a>Priority</a></li>
+                <li><a>Category</a></li>
             </ul>
         </div>
     )
