@@ -57,17 +57,17 @@ export default function Disputes(){
 
                         <div className="flex gap-10">
                             <label className="flex items-center gap-2 text-gray-700">
-                                <input type="radio" name="category" className="radio radio-primary"/>
+                                <input type="radio" name="category" className="radio radio-primary text-[#E97F4A]"/>
                                 Option 1
                             </label>
 
                             <label className="flex items-center gap-2 text-gray-700">
-                                <input type="radio" name="category" className="radio radio-primary"/>
+                                <input type="radio" name="category" className="radio radio-primary text-[#E97F4A]"/>
                                 Option 2
                             </label>
 
                             <label className="flex items-center gap-2 text-gray-700">
-                                <input type="radio" name="category" className="radio radio-primary"/>
+                                <input type="radio" name="category" className="radio radio-primary text-[#E97F4A]"/>
                                 Option 3
                             </label>
                         </div>
@@ -103,7 +103,7 @@ export default function Disputes(){
 
                     <div className="overflow-x-auto">
                         <table className="table w-full">
-                            <thead className="bg-[#607B8F] text-white uppercase text-sm">
+                            <thead className="bg-[#F7E396] text-gray-900 uppercase text-sm">
                                 <tr>
                                     <th>Date</th>
                                     <th>Reference Number</th>

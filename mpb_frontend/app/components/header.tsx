@@ -16,7 +16,7 @@ export default function Header() {
       </div>
 
       <div className="flex items-center gap-4">
-        <div className="w-10 h-10 rounded-full bg-[#607B8F] flex items-center justify-center text-white font-semibold">
+        <div className="w-10 h-10 rounded-full bg-[#E97F4A] flex items-center justify-center text-white font-semibold">
           B
         </div>
         <button className="bg-[#434E78] text-white hover:bg-[#3a4368] transition px-5 py-2 rounded-lg font-medium shadow-lg shadow-[#434E78]/90">
