@@ -1,9 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import React from "react";
 
 export default function LoginPage() {
+  const router = useRouter();
   return (
     <div className="auth-wrapper">
       {/* Left Section (Primary Background) */}
@@ -117,7 +119,7 @@ export default function LoginPage() {
             <button
               onClick={(e) => {
                 e.preventDefault();
-                window.location.href = "/otp";
+                router.push("/users/otp");
               }}
               type="submit"
               className="auth-btn"
@@ -129,7 +131,7 @@ export default function LoginPage() {
           <div className="auth-footer">
             Forgot your password?{" "}
             <Link
-              href="/reset-password"
+              href="/users/reset-password"
               className="auth-link"
             >
               Reset it here
@@ -139,7 +141,7 @@ export default function LoginPage() {
           <div className="auth-footer">
             New to the portal?{" "}
             <Link
-              href="/register"
+              href="/users/register"
               className="auth-link"
             >
               Create an account

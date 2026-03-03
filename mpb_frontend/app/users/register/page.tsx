@@ -1,7 +1,11 @@
+"use client";
+
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import React from "react";
 
-export default function ResetPasswordPage() {
+export default function RegisterPage() {
+  const router = useRouter();
   return (
     <div className="auth-wrapper">
       {/* Left Section (Primary Background) */}
@@ -17,22 +21,25 @@ export default function ResetPasswordPage() {
             </span>
           </div>
 
-          {/* Account Recovery Badge */}
+          {/* Secure Portal Badge */}
           <div className="auth-secure-badge">
-            Account Recovery
+            Secure Citizen Portal
           </div>
 
           {/* Main Heading & Subtext */}
           <h1 className="auth-title">
-            Regain access to
-            <br /> your services.
+            Create your
+            <br /> municipal
+            <br /> identity.
           </h1>
           <p className="auth-subtitle">
-            Don't worry if you've forgotten your
+            Securely register to gain full
             <br />
-            password. We'll send you a secure link
+            access to billing, reporting, and
             <br />
-            to get you back into the portal quickly.
+            real-time community notices
+            <br />
+            within seconds.
           </p>
         </div>
 
@@ -80,13 +87,36 @@ export default function ResetPasswordPage() {
       <div className="auth-form-panel">
         <div className="auth-form-card">
           <h2 className="auth-heading">
-            Forgot Password?
+            Sign Up
           </h2>
           <p className="auth-subheading">
-            Enter your email address to receive a secure reset link.
+            Fill in your details to create an account.
           </p>
 
           <form className="space-y-6">
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <label className="auth-label">
+                  First Name
+                </label>
+                <input
+                  type="text"
+                  placeholder="Alice"
+                  className="auth-input"
+                />
+              </div>
+              <div className="space-y-2">
+                <label className="auth-label">
+                  Last Name
+                </label>
+                <input
+                  type="text"
+                  placeholder="Bob"
+                  className="auth-input"
+                />
+              </div>
+            </div>
+
             <div className="space-y-2">
               <label className="auth-label">
                 Email Address
@@ -98,23 +128,36 @@ export default function ResetPasswordPage() {
               />
             </div>
 
+            <div className="space-y-2">
+              <label className="auth-label">
+                Password
+              </label>
+              <input
+                type="password"
+                placeholder="••••••••••••"
+                className="auth-input"
+              />
+            </div>
+
             <button
+              onClick={(e) => {
+                e.preventDefault();
+                router.push("/users/otp");
+              }}
               type="submit"
               className="auth-btn"
             >
-              Send Reset Link
+              Sign up
             </button>
           </form>
 
           <div className="auth-footer">
+            Already have an account?{" "}
             <Link
-              href="/login"
-              className="auth-link flex items-center justify-center gap-2"
+              href="/users/login"
+              className="auth-link"
             >
-              <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-              </svg>
-              <span>Back to login</span>
+              Sign in
             </Link>
           </div>
         </div>

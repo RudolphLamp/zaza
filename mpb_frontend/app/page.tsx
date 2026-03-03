@@ -70,13 +70,13 @@ export default function HomePage() {
           </button>
 
           <Link
-            href="/login"
+            href="/users/login"
             className="btn btn-ghost font-bold text-base-content hover:bg-base-200"
           >
             Log In
           </Link>
           <Link
-            href="/register"
+            href="/users/register"
             className="btn btn-neutral text-neutral-content rounded-full px-6 font-bold"
           >
             Sign Up
@@ -102,13 +102,13 @@ export default function HomePage() {
 
         <div className="flex flex-col sm:flex-row gap-4 w-full sm:w-auto">
           <Link
-            href="/register"
+            href="/users/register"
             className="btn btn-lg btn-primary rounded-full px-12 h-16 text-xl font-bold"
           >
             Get Started
           </Link>
           <Link
-            href="/login"
+            href="/users/login"
             className="btn btn-lg btn-outline border-2 border-neutral text-neutral hover:bg-neutral hover:text-neutral-content rounded-full px-12 h-16 text-xl font-bold"
           >
             Portal Login

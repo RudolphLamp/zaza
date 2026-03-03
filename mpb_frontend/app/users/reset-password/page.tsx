@@ -1,9 +1,7 @@
-"use client";
-
 import Link from "next/link";
 import React from "react";
 
-export default function RegisterPage() {
+export default function ResetPasswordPage() {
   return (
     <div className="auth-wrapper">
       {/* Left Section (Primary Background) */}
@@ -19,25 +17,22 @@ export default function RegisterPage() {
             </span>
           </div>
 
-          {/* Secure Portal Badge */}
+          {/* Account Recovery Badge */}
           <div className="auth-secure-badge">
-            Secure Citizen Portal
+            Account Recovery
           </div>
 
           {/* Main Heading & Subtext */}
           <h1 className="auth-title">
-            Create your
-            <br /> municipal
-            <br /> identity.
+            Regain access to
+            <br /> your services.
           </h1>
           <p className="auth-subtitle">
-            Securely register to gain full
+            Don't worry if you've forgotten your
             <br />
-            access to billing, reporting, and
+            password. We'll send you a secure link
             <br />
-            real-time community notices
-            <br />
-            within seconds.
+            to get you back into the portal quickly.
           </p>
         </div>
 
@@ -85,36 +80,13 @@ export default function RegisterPage() {
       <div className="auth-form-panel">
         <div className="auth-form-card">
           <h2 className="auth-heading">
-            Sign Up
+            Forgot Password?
           </h2>
           <p className="auth-subheading">
-            Fill in your details to create an account.
+            Enter your email address to receive a secure reset link.
           </p>
 
           <form className="space-y-6">
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <label className="auth-label">
-                  First Name
-                </label>
-                <input
-                  type="text"
-                  placeholder="Alice"
-                  className="auth-input"
-                />
-              </div>
-              <div className="space-y-2">
-                <label className="auth-label">
-                  Last Name
-                </label>
-                <input
-                  type="text"
-                  placeholder="Bob"
-                  className="auth-input"
-                />
-              </div>
-            </div>
-
             <div className="space-y-2">
               <label className="auth-label">
                 Email Address
@@ -126,36 +98,23 @@ export default function RegisterPage() {
               />
             </div>
 
-            <div className="space-y-2">
-              <label className="auth-label">
-                Password
-              </label>
-              <input
-                type="password"
-                placeholder="••••••••••••"
-                className="auth-input"
-              />
-            </div>
-
             <button
-              onClick={(e) => {
-                e.preventDefault();
-                window.location.href = "/otp";
-              }}
               type="submit"
               className="auth-btn"
             >
-              Sign up
+              Send Reset Link
             </button>
           </form>
 
           <div className="auth-footer">
-            Already have an account?{" "}
             <Link
-              href="/login"
-              className="auth-link"
+              href="/users/login"
+              className="auth-link flex items-center justify-center gap-2"
             >
-              Sign in
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+              </svg>
+              <span>Back to login</span>
             </Link>
           </div>
         </div>
