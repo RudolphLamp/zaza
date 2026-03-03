@@ -1,8 +1,10 @@
+//to see more api stuff go take a look at mpb_frontend/src/lib/api/accounts.ts
+
 "use client";
 import SideNavbar from "../../components/navbar";
 import { useEffect, useState } from "react";
 
-//the types based on swagger
+//the types based on swagger, looks like the object API returns
 interface Account {
   account_id: number;
   user_id: number;
@@ -14,6 +16,7 @@ interface Account {
   created_at: string;
 }
 
+//this will be an api response for a single account
 interface AccountApiResponse {
   success: boolean;
   data: Account;
@@ -23,13 +26,14 @@ interface AccountApiResponse {
 export default function DashboardPage() {
   const accountId = 1; //will change this later when authorisation is implemented
 
+  //this is the state for account data. loading and error handling
   const [account, setAccount] = useState<Account | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     async function fetchAccount(): Promise<void> {
-      try {
+      try { //determines API base from env variable or default
         const base =
           process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:3001";
 
@@ -47,6 +51,7 @@ export default function DashboardPage() {
           throw new Error("API returned success: false");
         }
 
+        //updates the state with account data
         setAccount(json.data);
       } catch (err: unknown) {
         if (err instanceof Error) {
@@ -59,7 +64,7 @@ export default function DashboardPage() {
       }
     }
 
-    fetchAccount();
+    fetchAccount(); //this is what triggers the api call
   }, [accountId]);
 
   if (loading) {
