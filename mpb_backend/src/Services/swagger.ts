@@ -414,7 +414,7 @@ const servicesSwagger = {
                 }
             }
         },
-        "api/faults/gps/:gps_id": {
+        "/api/faults/gps/:gps_id": {
             get: {
                 tags: ["Services"],
                 summary: "Search for faults using gps_id.",
@@ -507,6 +507,101 @@ const servicesSwagger = {
                         }
                     }
                 }
+            }
+        },
+        "/api/faults/user/:user_id": {
+            get: {
+                tags: ["Services"],
+                summary: "Search for all the faults created by a user.",
+                description: "Returns all faults that are created by user, user_id.",
+                operationId: "get_user_faults",
+                parameters: [{
+                    name: "user_id",
+                    in: "path",
+                    required: true,
+                    schema: {
+                        type: "integer",
+                        example: 15
+                    }
+                }],
+                responses: {
+                                        200: {
+                        description: "Successfully returns the fault status",
+                        content: {
+                            "application/json": {
+                                schema: {
+                                    type: "object",
+                                    properties: {
+                                        faultId: {
+                                            type: "integer",
+                                            example: 3
+                                        },
+                                        refNum: {
+                                            type: "string",
+                                            example: "FL-2026-002"
+                                        },
+                                        title: {
+                                            type: "string",
+                                            example: "Water leak"
+                                        },
+                                        status: {
+                                            type: "string",
+                                            example: "LOGGED"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    400: {
+                        description: "User id not provided",
+                        content: {
+                            "application/json": {
+                                schema: {
+                                    type: "object",
+                                    properties: {
+                                        response: {
+                                            type: "string",
+                                            example: "User ID is required"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    404: {
+                        description: "Faults couldn't be found",
+                        content: {
+                            "application/json": {
+                                schema: {
+                                    type: "object",
+                                    properties: {
+                                        response: {
+                                            type: "string",
+                                            example: "No faults for this user"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    500: {
+                        description: "Failed to retrieve the user's faults.",
+                        content: {
+                            "application/json": {
+                                schema: {
+                                    type: "object",
+                                    properties: {
+                                        response: {
+                                            type: "string",
+                                            example: "Error occurred while retrieving user faults"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                } 
             }
         }
 
