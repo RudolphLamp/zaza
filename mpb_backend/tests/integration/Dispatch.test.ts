@@ -180,6 +180,14 @@ describe('Dispatch API Integration (based of Swagger)', () => {
             expect(res.body.state).toBe('inProgress');
         });
 
+        it('should fail approving if not awaitingApproval', async () => {
+
+            const res = await request(app).patch(`/api/workOrders/${workOrderId}/approve`);
+
+            //ASSERT
+            expect(res.status).toBe(409);
+        });
+
         it('should submit progress and move to awaitingApproval', async () => {
 
             // move to inProgress first
@@ -191,6 +199,7 @@ describe('Dispatch API Integration (based of Swagger)', () => {
                     photoUrl: "http://example.com/photo.jpg"
                 });
 
+            //ASSERT
             expect(res.status).toBe(201);
             expect(res.body.state).toBe('awaitingApproval');
         });
@@ -229,7 +238,7 @@ describe('Dispatch API Integration (based of Swagger)', () => {
             expect(res.status).toBe(200);
             expect(res.body.state).toBe('inProgress');
         });
-
+        
         it('should update work order fields', async () => {
 
             const res = await request(app).patch(`/api/workOrders/${workOrderId}`)
@@ -241,9 +250,13 @@ describe('Dispatch API Integration (based of Swagger)', () => {
 
         it('should delete pending work order', async () => {
 
-            const res = await request(app).delete(`/api/workOrders/${workOrderId}`);
+            const delRes = await request(app).delete(`/api/workOrders/${workOrderId}`);
 
-            expect(res.status).toBe(204);
+            expect(delRes.status).toBe(204);
+
+            const getRes = await request(app).get('/api/workOrders/${workOrderId}');
+
+            expect(getRes.status).toBe(404);
         });
     });//END_workOrder_Lifecycle
 });//END
