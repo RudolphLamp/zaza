@@ -19,7 +19,7 @@ const PORT = process.env.PORT || 3001;
 
 app.use(cors());
 
-app.all("/api/auth/*", toNodeHandler(auth));
+app.all("/api/auth/*splat", toNodeHandler(auth))
 app.use(express.json());
 
 // Example route
