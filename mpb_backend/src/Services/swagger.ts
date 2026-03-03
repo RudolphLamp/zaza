@@ -726,7 +726,7 @@ const servicesSwagger = {
                 },
                 response: {
                     200: {
-                        description: "Title updated successfully",
+                        description: "Description updated successfully",
                         content: {
                             "application/json": {
                                 schema: {
@@ -767,6 +767,73 @@ const servicesSwagger = {
                                         response: {
                                             type: "string",
                                             example: "Failed to update description"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/faults/ref-num/:ref_num/cancel": {
+            patch: {
+                tags: ["Services"],
+                summary: "Cancel fault.",
+                description: "Cancel the fault with the specific reference number.",
+                operationId: "cancel_fault",
+                parameter: {
+                    name: "ref_num",
+                    in: "path",
+                    required: true,
+                    scheme: {
+                        type: "string",
+                        example: "FL-2026-001"
+                    }
+                },
+                responses: {
+                    200: {
+                        description: "Fault cancelled successfully",
+                        content: {
+                            "application/json": {
+                                schema: {
+                                    type: "object",
+                                    properties: {
+                                        response: {
+                                            type: "string",
+                                            example: "Fault cancelled"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    404: {
+                        description: "Faults couldn't be found",
+                        content: {
+                            "application/json": {
+                                schema: {
+                                    type: "object",
+                                    properties: {
+                                        response: {
+                                            type: "string",
+                                            example: "Fault not found"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    500: {
+                        description: "Failed to cancel fault.",
+                        content: {
+                            "application/json": {
+                                schema: {
+                                    type: "object",
+                                    properties: {
+                                        response: {
+                                            type: "string",
+                                            example: "Failed to cancel fault"
                                         }
                                     }
                                 }
