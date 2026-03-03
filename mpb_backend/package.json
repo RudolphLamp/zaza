@@ -5,11 +5,9 @@
   "scripts": {
     "dev": "ts-node-dev --respawn --transpile-only src/index.ts",
     "build": "tsc",
-    "start": "node dist/index.js",
-    "test": "jest --passWithNoTests"
+    "start": "node dist/index.js"
   },
   "dependencies": {
-    "@prisma/client": "^7.4.2",
     "cors": "latest",
     "dotenv": "^17.3.1",
     "express": "latest",
@@ -18,14 +16,8 @@
   "devDependencies": {
     "@types/cors": "latest",
     "@types/express": "latest",
-    "@types/jest": "^30.0.0",
     "@types/node": "latest",
-    "@types/supertest": "^6.0.3",
     "@types/swagger-ui-express": "^4.1.8",
-    "jest": "^30.2.0",
-    "supertest": "^7.2.2",
-    "ts-jest": "^29.4.6",
-    "prisma": "^7.4.2",
     "ts-node-dev": "latest",
     "typescript": "latest"
   }
