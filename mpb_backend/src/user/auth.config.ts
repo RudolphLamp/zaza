@@ -1,6 +1,9 @@
 import { betterAuth } from "better-auth";
 import { pool } from "./db";
 
+
+console.log("BETTER_AUTH_URL:", process.env.BETTER_AUTH_URL);
+
 export const auth = betterAuth({
   database: pool,
 
@@ -14,4 +17,5 @@ export const auth = betterAuth({
 
   secret: process.env.BETTER_AUTH_SECRET!,
   baseURL: process.env.BETTER_AUTH_URL!,
+  trustedOrigins: ["http://localhost:3001"]
 });

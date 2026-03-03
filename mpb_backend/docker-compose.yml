@@ -2,12 +2,13 @@ services:
   postgres:
     image: postgres:18.1
     restart: always
-    shm_size: 128mb # Shared memory size, supposedly the default of 64mb is not always sufficient for postgres
-    environment:
-      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    container_name: ${CONTAINER_NAME}
     ports:
       - "${DB_PORT}:5432"
-    container_name: ${CONTAINER_NAME}
+    environment:
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME}
     volumes:
       - pgdata:/var/lib/postgresql
 
