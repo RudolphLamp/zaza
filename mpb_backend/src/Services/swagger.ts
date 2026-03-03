@@ -135,7 +135,7 @@ const servicesSwagger = {
                                         },
                                         status: {
                                             type: "string",
-                                            example: "Logged"
+                                            example: "LOGGED"
                                         }
                                     }
                                 }
@@ -150,13 +150,75 @@ const servicesSwagger = {
                 tags: ["Services"],
                 summary: "Search for a specific fault using its ID.",
                 description: "Returns all faults that match the provided ID.",
+                operationId: "get_fault_by_id",
+                parameters : [{
+                    name: "id",
+                    in: "path",
+                    required: true,
+                    schema: {
+                        type: "integer",
+                        example: 10
+                    }
+                }],
                 responses: {
                     200: {
                         description: "Successfully returns the fault",
                         content: {
                             "application/json": {
                                 schema: {
-
+                                    type: "object",
+                                    properties: {
+                                        refNum: {
+                                            type: "string",
+                                            example: "FL-2026-002"
+                                        },
+                                        status : {
+                                            type: "string",
+                                            example: "LOGGED"
+                                        },
+                                        createdAt: {
+                                            type: "string",
+                                            format: "date",
+                                            example: "2026-05-12"
+                                        },
+                                        updatedAt: {
+                                            type: "string",
+                                            format: "date",
+                                            example: "2026-05-13"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    404:{
+                        description: "Fault couldn't be found",
+                        content: {
+                            "application/json": {
+                                schema: {
+                                    type: "object",
+                                    properties: {
+                                        response: {
+                                            type: "string",
+                                            example: "Fault not found."
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    500:{
+                        description: "Failed to retrieve the fault.",
+                        content: {
+                            "application/json": {
+                                schema: {
+                                    type: "object",
+                                    properties: {
+                                        response: {
+                                            type: "string",
+                                            example: "Failed to retrieve fault."
+                                        }
+                                    }
                                 }
                             }
                         }
