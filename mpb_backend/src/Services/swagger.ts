@@ -157,7 +157,7 @@ const servicesSwagger = {
                                 }
                             }
                         }
-                    }, 
+                    },
                     500: {
                         description: "Failed to add the fault.",
                         content: {
@@ -525,7 +525,7 @@ const servicesSwagger = {
                     }
                 }],
                 responses: {
-                                        200: {
+                    200: {
                         description: "Successfully returns the fault status",
                         content: {
                             "application/json": {
@@ -601,7 +601,93 @@ const servicesSwagger = {
                             }
                         }
                     }
-                } 
+                }
+            }
+        },
+        "/api/faults/ref-num/:ref_num/title": {
+            patch: {
+                tags: ["Services"],
+                summary: "",
+                description: "",
+                operationId: "update_fault_title",
+                parameter: [{
+                    name: "ref_num",
+                    in: "path",
+                    required: true,
+                    schema: {
+                        type: "string",
+                        example: "FL-2026-003"
+                    }
+                }],
+                requestBody: {
+                    required: true,
+                    content: {
+                        "application/x-www-form-urlencoded.": {
+                            schema: {
+                                type: "object",
+                                required: [
+                                    "title"
+                                ],
+                                properties: {
+                                    title: {
+                                        type: "string",
+                                        example: "Water leak"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                responses: {
+                    200: {
+                        description: "Title updated successfully",
+                        content: {
+                            "application/json": {
+                                schema: {
+                                    type: "object",
+                                    properties: {
+                                        response: {
+                                            type: "string",
+                                            example: "Title updated"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    404: {
+                        description: "Faults couldn't be found",
+                        content: {
+                            "application/json": {
+                                schema: {
+                                    type: "object",
+                                    properties: {
+                                        response: {
+                                            type: "string",
+                                            example: "Fault not found"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    500: {
+                        description: "Failed to update fault title.",
+                        content: {
+                            "application/json": {
+                                schema: {
+                                    type: "object",
+                                    properties: {
+                                        response: {
+                                            type: "string",
+                                            example: "Failed to update title"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
             }
         }
 
