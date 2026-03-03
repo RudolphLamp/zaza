@@ -37,8 +37,11 @@ export default function Balances(){
                             Upcoming Payment
                         </p>
                         <h2 className="text-3xl font-bold mt-3 text-[#F7E396]">
-                            09 March 2026
+                            R239.00
                         </h2>
+                        <p className="mt-3 inline-block bg-white text-[#607B8F] px-3 py-1 rounded-full text-sm font-bold">
+                            Due 09 March 2026
+                        </p>
                     </div>
 
                 </div>
