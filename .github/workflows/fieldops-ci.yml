@@ -1,27 +1,41 @@
 name: FieldOps CI
 
+# Triggers only on fieldOps/testing branch for now
+# Change to fieldOps-main when team lead merges to main
 on:
   push:
     branches:
-      - 'fieldOps/testing'
+      - fieldOps/testing
   pull_request:
     branches:
-      - 'fieldOps/testing'
+      - fieldOps/testing
 
 jobs:
+  # ─────────────────────────────────────────
+  # JOB 1 — LINT
+  # Checks code style and syntax errors
+  # ─────────────────────────────────────────
   lint:
     name: Lint
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v3
-      
+      # Step 1 — Download the repo code onto the cloud machine
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      # Step 2 — Install Node.js 18
       - name: Setup Node.js
         uses: actions/setup-node@v3
         with:
           node-version: 18
-          
+
+      # Step 3 — Install backend packages
       - name: Install backend dependencies
         run: cd mpb_backend && npm install
-        
-      - name: Lint backend
-        run: cd mpb_backend && npm run lint --if-present
+
+      # Step 4 — Install frontend packages
+      - name: Install frontend dependencies
+        run: cd mpb_frontend && npm install
+
+      # Step 5 — Lint backend (skips silently if no lint scr
