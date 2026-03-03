@@ -2,11 +2,13 @@ import express from "express";
 import cors from "cors";
 import swaggerUi from "swagger-ui-express";
 import swaggerDocument from "./swagger";
-import userRoutes from "./user";
+import userRoutes from "./user/routes";
 import accountsRoutes from "./Accounts";
 import servicesRoutes from "./Services";
 import dispatchRoutes from "./Dispatch";
 import fieldOpsRoutes from "./FieldOps";
+import dotenv from "dotenv";
+dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT || 3001;
