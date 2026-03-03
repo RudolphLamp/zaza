@@ -1,6 +1,6 @@
 import request from "supertest";
 import express from "express";
-import fieldOpsRouter from "../../../index";
+import fieldOpsRouter from "../../index";
 
 const app = express();
 app.use(express.json());
