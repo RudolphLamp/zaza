@@ -9,7 +9,7 @@
 import React from "react";
 import { render, screen } from "@testing-library/react";
 import "@testing-library/jest-dom";
-import WorkOrderCard from "@/app/fieldops/work-orders/_components/WorkOrderCardfie";
+import { WorkOrderCard } from "@/app/fieldops/work-orders/page";
 
 // Mock next/link to render as a plain <a> tag (no Next.js router needed)
 jest.mock("next/link", () =>

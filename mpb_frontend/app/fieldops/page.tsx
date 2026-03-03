@@ -24,7 +24,7 @@ function Tile({
 }
 
 //Non-clickable Availability card. This is currently a UI placeholder.
-function AvailabilityCard() {
+export function AvailabilityCard() {
   //TODO:
   // Availability logic still to be defined.
   // Not sure yet whether workers manually set it
