@@ -18,8 +18,7 @@ export default function ImageUploadDnD({ onImageChange, options }: ImageUploadDn
 
   // Embla Hooks
   const { selectedIndex, scrollSnaps, onDotButtonClick } = useDotButton(emblaApi);
-  const { prevBtnDisabled, nextBtnDisabled, onPrevButtonClick, onNextButtonClick } = 
-    usePrevNextButtons(emblaApi);
+  const { prevBtnDisabled, nextBtnDisabled, onPrevButtonClick, onNextButtonClick } = usePrevNextButtons(emblaApi);
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     accept: { "image/*": [], "video/*": [] },
@@ -30,6 +29,12 @@ export default function ImageUploadDnD({ onImageChange, options }: ImageUploadDn
       onImageChange?.(urls);
     },
   });
+
+  useEffect(() => {
+    if (emblaApi) {
+      emblaApi.reInit();
+    }
+  }, [files, emblaApi]);
 
   const handleRemove = (index: number) => {
     const newFiles = files.filter((_, i) => i !== index);
@@ -44,8 +49,7 @@ export default function ImageUploadDnD({ onImageChange, options }: ImageUploadDn
       <div
         {...getRootProps()}
         className={`border-2 border-dashed rounded-lg p-6 text-center cursor-pointer transition
-          ${isDragActive ? "border-blue-500 bg-blue-100" : "border-gray-300 bg-gray-50"}`}
-      >
+          ${isDragActive ? "border-blue-500 bg-blue-100" : "border-gray-300 bg-gray-50"}`}>
         <input {...getInputProps()} />
         <p className="text-gray-600">Drag & drop more files, or click to select</p>
       </div>
@@ -61,24 +65,18 @@ export default function ImageUploadDnD({ onImageChange, options }: ImageUploadDn
                   <div className="embla__slide" key={index}>
                     <div className="relative h-64 w-full bg-black rounded-lg overflow-hidden">
                       {file.type.startsWith("image/") ? (
-                        <Image
-                          src={previewUrl}
-                          alt={`Preview ${index}`}
-                          fill
-                          className="object-contain"
-                        />
+                        <Image src={previewUrl} alt={`Preview ${index}`} fill className="object-contain" />
                       ) : (
                         <video src={previewUrl} controls className="h-full w-full" />
                       )}
-                      
+
                       {/* Delete Overlay */}
                       <button
                         onClick={(e) => {
                           e.stopPropagation(); // Prevent trigger dropzone if nested
                           handleRemove(index);
                         }}
-                        className="absolute top-2 right-2 bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center hover:bg-red-600 z-10"
-                      >
+                        className="absolute top-2 right-2 bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center hover:bg-red-600 z-10">
                         ✕
                       </button>
                     </div>

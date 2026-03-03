@@ -7,7 +7,7 @@ body {
   min-height: 100vh;
 }
 
-/* The main wrapper - hides the overflow */
+/* The main wrapper, hides overflow */
 .embla {
   overflow: hidden;
   position: relative;
@@ -19,7 +19,7 @@ body {
   display: flex;
   backface-visibility: hidden;
   touch-action: pan-y;
-  margin-left: -1rem; /* Adjust based on your gap */
+  margin-left: -1rem; 
 }
 
 /* The individual slide */
@@ -41,6 +41,29 @@ body {
 .embla__buttons {
   display: flex;
   gap: 0.5rem;
+}
+
+.embla__button {
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #ccc;
+  cursor: pointer;
+  color: #333;
+}
+
+.embla__button--disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.embla__button__svg {
+  width: 1.5rem;
+  height: 1.5rem;
 }
 
 .embla__dot {
