@@ -3,10 +3,10 @@ name: FieldOps CI
 on:
   push:
     branches:
-      - fieldOps/testing
+      - 'fieldOps/testing'
   pull_request:
     branches:
-      - fieldOps/testing
+      - 'fieldOps/testing'
 
 jobs:
   lint:
@@ -14,11 +14,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v3
+      
       - name: Setup Node.js
         uses: actions/setup-node@v3
         with:
           node-version: 18
+          
       - name: Install backend dependencies
         run: cd mpb_backend && npm install
+        
       - name: Lint backend
         run: cd mpb_backend && npm run lint --if-present
