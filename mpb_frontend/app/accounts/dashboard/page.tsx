@@ -12,7 +12,7 @@ export default function DashboardPage() {
 
         <div className="flex flex-row gap-15 justify-center items-start flex-wrap">
           {/* First box on the left */}
-          <div className="bg-white/40 backdrop-blur rounded-lg p-8 border border-white/30 shadow-[0_0_20px_rgba(255,255,255,0.6)] min-h-[500px] w-[600px]">
+          <div className="bg-white/40 backdrop-blur rounded-lg p-8 border border-white/30 shadow-[0_0_20px_rgba(255,255,255,0.6)] min-h-[500px] w-[550px]">
             <h2 className="text-2xl font-semibold text-gray-800 mb-6">
               FINANCIAL OVERVIEW
             </h2>
@@ -118,7 +118,7 @@ export default function DashboardPage() {
           </div>
 
           {/* Second box on the right */}
-          <div className="bg-white/40 backdrop-blur rounded-lg p-8 border border-white/30 shadow-[0_0_20px_rgba(255,255,255,0.6)] min-h-[500px] w-[600px]">
+          <div className="bg-white/40 backdrop-blur rounded-lg p-8 border border-white/30 shadow-[0_0_20px_rgba(255,255,255,0.6)] min-h-[500px] w-[550px]">
             <h2 className="text-2xl font-semibold text-gray-800 mb-6">
               Expenses
             </h2>
