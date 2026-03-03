@@ -141,6 +141,38 @@ const servicesSwagger = {
                                 }
                             }
                         }
+                    },
+                    400: {
+                        description: "user_id, category_id and title parameters haven't been provided",
+                        content: {
+                            "application/json": {
+                                schema: {
+                                    type: "object",
+                                    properties: {
+                                        response: {
+                                            type: "string",
+                                            example: "user_id, category_id and title are required"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }, 
+                    500: {
+                        description: "Failed to add the fault.",
+                        content: {
+                            "application/json": {
+                                schema: {
+                                    type: "object",
+                                    properties: {
+                                        response: {
+                                            type: "string",
+                                            example: "Error occurred while trying to add fault"
+                                        }
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -226,7 +258,7 @@ const servicesSwagger = {
                 }
             }
         },
-        "/api/faults/fault/ref/:ref": {
+        "/api/faults/ref-num/:ref_num": {
             get: {
                 tags: ["Services"],
                 summary: "Search for a fault using its reference number.",
@@ -300,7 +332,184 @@ const servicesSwagger = {
                     }
                 }
             }
+        },
+        "/api/faults/status/ref/:ref_num": {
+            get: {
+                tags: ["Services"],
+                summary: "Check the status of a specific fault",
+                description: "Check the status of a fault identified by the passed in reference number.",
+                operationId: "get_fault_status",
+                parameters: [{
+                    name: "ref_num",
+                    in: "path",
+                    required: true,
+                    schema: {
+                        type: "string",
+                        example: "FL-2026-003"
+                    }
+                }],
+                responses: {
+                    200: {
+                        description: "Successfully returns the fault status",
+                        content: {
+                            "application/json": {
+                                schema: {
+                                    type: "object",
+                                    properties: {
+                                        refNum: {
+                                            type: "string",
+                                            example: "FL-2026-002"
+                                        },
+                                        status: {
+                                            type: "string",
+                                            example: "IN_PROGRESS"
+                                        },
+                                        createdAt: {
+                                            type: "string",
+                                            format: "date",
+                                            example: "2026-04-05"
+                                        },
+                                        updatedAt: {
+                                            type: "string",
+                                            format: "date",
+                                            example: "2026-05-07"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    404: {
+                        description: "Fault couldn't be found",
+                        content: {
+                            "application/json": {
+                                schema: {
+                                    type: "object",
+                                    properties: {
+                                        response: {
+                                            type: "string",
+                                            example: "Fault not found"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    500: {
+                        description: "Failed to retrieve the fault.",
+                        content: {
+                            "application/json": {
+                                schema: {
+                                    type: "object",
+                                    properties: {
+                                        response: {
+                                            type: "string",
+                                            example: "Failed to retrieve fault status"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "api/faults/gps/:gps_id": {
+            get: {
+                tags: ["Services"],
+                summary: "Search for faults using gps_id.",
+                description: "Returns all faults that match the gps_id.",
+                operationId: "get_location_faults",
+                parameters: [{
+                    name: "gps_id",
+                    in: "path",
+                    required: true,
+                    schema: {
+                        type: "integer",
+                        example: 4
+                    }
+                }],
+                responses: {
+                    200: {
+                        description: "Successfully returns the fault status",
+                        content: {
+                            "application/json": {
+                                schema: {
+                                    type: "object",
+                                    properties: {
+                                        faultId: {
+                                            type: "integer",
+                                            example: 7
+                                        },
+                                        refNum: {
+                                            type: "string",
+                                            example: "FL-2026-002"
+                                        },
+                                        title: {
+                                            type: "string",
+                                            example: "Water leak"
+                                        },
+                                        status: {
+                                            type: "string",
+                                            example: "LOGGED"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    400: {
+                        description: "GPS id not provided",
+                        content: {
+                            "application/json": {
+                                schema: {
+                                    type: "object",
+                                    properties: {
+                                        response: {
+                                            type: "string",
+                                            example: "GPS ID is required"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    404: {
+                        description: "Faults couldn't be found",
+                        content: {
+                            "application/json": {
+                                schema: {
+                                    type: "object",
+                                    properties: {
+                                        response: {
+                                            type: "string",
+                                            example: "No faults for this area"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    500: {
+                        description: "Failed to retrieve the GPS.",
+                        content: {
+                            "application/json": {
+                                schema: {
+                                    type: "object",
+                                    properties: {
+                                        response: {
+                                            type: "string",
+                                            example: "Error occurred while retrieving GPS"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         }
+
 
     },
     tags: [{ name: "Services", description: "Operations related to services" }]
