@@ -151,7 +151,7 @@ const servicesSwagger = {
                 summary: "Search for a specific fault using its ID.",
                 description: "Returns all faults that match the provided ID.",
                 operationId: "get_fault_by_id",
-                parameters : [{
+                parameters: [{
                     name: "id",
                     in: "path",
                     required: true,
@@ -172,7 +172,7 @@ const servicesSwagger = {
                                             type: "string",
                                             example: "FL-2026-002"
                                         },
-                                        status : {
+                                        status: {
                                             type: "string",
                                             example: "LOGGED"
                                         },
@@ -191,7 +191,7 @@ const servicesSwagger = {
                             }
                         }
                     },
-                    404:{
+                    404: {
                         description: "Fault couldn't be found",
                         content: {
                             "application/json": {
@@ -200,14 +200,14 @@ const servicesSwagger = {
                                     properties: {
                                         response: {
                                             type: "string",
-                                            example: "Fault not found."
+                                            example: "Fault not found"
                                         }
                                     }
                                 }
                             }
                         }
                     },
-                    500:{
+                    500: {
                         description: "Failed to retrieve the fault.",
                         content: {
                             "application/json": {
@@ -216,7 +216,82 @@ const servicesSwagger = {
                                     properties: {
                                         response: {
                                             type: "string",
-                                            example: "Failed to retrieve fault."
+                                            example: "Failed to retrieve fault"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/faults/fault/ref/:ref": {
+            get: {
+                tags: ["Services"],
+                summary: "Search for a fault using its reference number.",
+                description: "Returns all faults that match the passed in reference number.",
+                operationId: "get_fault_by_ref_num",
+                parameters: [{
+                    name: "ref_num",
+                    in: "path",
+                    required: true,
+                    schema: {
+                        type: "string",
+                        example: "FL-2026-001"
+                    }
+                }],
+                responses: {
+                    200: {
+                        description: "Successfully returns the fault",
+                        content: {
+                            "application/json": {
+                                schema: {
+                                    type: "object",
+                                    properties: {
+                                        refNum: {
+                                            type: "string",
+                                            example: "FL-2026-002"
+                                        },
+                                        title: {
+                                            type: "string",
+                                            example: "Electrical fault"
+                                        },
+                                        status: {
+                                            type: "string",
+                                            example: "LOGGED"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    404: {
+                        description: "Fault couldn't be found",
+                        content: {
+                            "application/json": {
+                                schema: {
+                                    type: "object",
+                                    properties: {
+                                        response: {
+                                            type: "string",
+                                            example: "Fault not found"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    500: {
+                        description: "Failed to retrieve the fault.",
+                        content: {
+                            "application/json": {
+                                schema: {
+                                    type: "object",
+                                    properties: {
+                                        response: {
+                                            type: "string",
+                                            example: "Failed to retrieve fault"
                                         }
                                     }
                                 }
@@ -226,6 +301,7 @@ const servicesSwagger = {
                 }
             }
         }
+
     },
     tags: [{ name: "Services", description: "Operations related to services" }]
 };
