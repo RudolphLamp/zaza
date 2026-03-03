@@ -51,7 +51,7 @@ export default function DispatchDashboard() {
     ].sort((a, b) => sortOrder === "highest" ? b.value - a.value : a.value -b.value);
     
     return (
-        <div className="h-screen  bg-gray-200 text-center overflow-y-hidden p-10 w-full">
+        <div className="min-h-screen  bg-gray-200 text-center overflow-y-auto p-10 w-full">
             <h1 className="text-5xl text-black mb-4">Dispatch Dashboard</h1>
 
         <div className="flex justify-between items-center mb-2 px-8">
@@ -76,7 +76,7 @@ export default function DispatchDashboard() {
             {/* Top Stats level */}
 
 
-            <CardContainer size={sizeContainer.medium}>
+            <CardContainer size={sizeContainer.small}>
                 {statCards.map((stat) => (
                     <DispatchDashboardCard key={stat.label} size={Size.small}>
             <div className="flex flex-col items-center justify-center gap-1">
