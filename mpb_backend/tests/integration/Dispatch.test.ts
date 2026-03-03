@@ -205,7 +205,11 @@ describe('Dispatch API Integration (based of Swagger)', () => {
 
         it('should assign team and move to inProgress', async () => {
 
-            const res = await request(app).patch('/api/workOrders/1/assign').send({ teamId: 5, teamLeaderId: 3 });
+            const workOrder1 = await request(app).post('/api/workOrders').send({ faultId: 1 });
+            expect(workOrder1.status).toBe(201);
+            const workOrderId = workOrder1.body.id;
+
+            const res = await request(app).patch('/api/workOrders/${workOrderId}/assign').send({ teamId: 5, teamLeaderId: 3 });
 
             //ASSERT
             expect(res.status).toBe(200);
