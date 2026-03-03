@@ -1,11 +1,9 @@
 "use client";
-import SideNavbar from "../../components/navbar";
 import { useState } from "react";
 
 export default function DashboardPage() {
   return (
     <div className="flex h-screen">
-      <SideNavbar />
 
       <div className="flex-1 p-8 bg-[#b5cbe3] overflow-y-auto">
         <h1 className="text-4xl font-bold text-gray-800 text-center mb-8 tracking-tight">
