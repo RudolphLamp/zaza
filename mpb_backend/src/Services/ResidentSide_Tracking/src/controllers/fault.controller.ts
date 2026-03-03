@@ -209,7 +209,7 @@ export const get_location_faults = async(req:Request, res:Response) =>{
 
     if(!gps_id){
         return res.status(400).json({
-           response: "User ID is required"
+           response: "GPS ID is required"
         })
     }
 
