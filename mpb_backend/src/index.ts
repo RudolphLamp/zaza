@@ -11,6 +11,7 @@ import { auth } from "./user/auth.config";
 import { toNodeHandler } from "better-auth/node";
 import "reflect-metadata";
 import dotenv from "dotenv";
+import { initORM } from "./user/ORMinit";
 dotenv.config();
 
 const app = express();
@@ -40,6 +41,18 @@ app.get("/openapi.json", (req, res) => {
 // Swagger docs
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 
+// method required to initialise datasource for typeORM
+const callORMInit = async () => {
+    try{
+        await initORM();
+    }
+    catch(error){
+        console.error("User Team TypeORM initialisation failed", error);
+        process.exit(1);
+    }
+};
+
+callORMInit();
 app.listen(PORT, () => {
   console.log(`Backend running on http://localhost:${PORT}`);
   console.log(`Swagger docs available at http://localhost:${PORT}/api-docs`);
