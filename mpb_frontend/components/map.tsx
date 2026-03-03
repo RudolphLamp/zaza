@@ -24,20 +24,24 @@ export default function MapComponent({ location }: MapComponentProps) {
   const containerRef = useRef<HTMLDivElement>(null);
 
   return (
-    <div ref={containerRef} style={{ height: "400px", width: "100%", borderRadius: "8px" }}>
+    <div 
+      ref={containerRef} 
+      className="w-full h-80 md:h-96 lg:h-[500px] rounded-lg shadow-lg border border-gray-200 overflow-hidden hover:shadow-xl transition-shadow duration-300"
+    >
       <MapContainer 
         center={location} 
         zoom={15} 
         scrollWheelZoom={false} 
         style={{ height: "100%", width: "100%" }}
         key={`${location[0]}-${location[1]}`}
+        className="rounded-lg"
       >
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
         <Marker position={location} icon={DEFAULT_LEAFLET_ICON}>
-          <Popup>Your Location</Popup>
+          <Popup className="text-sm font-medium">📍 Your reported location</Popup>
         </Marker>
       </MapContainer>
     </div>

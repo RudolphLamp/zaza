@@ -40,7 +40,7 @@ export default function Dropdown({
 
   return (
     /* Using <details> is much more reliable for 'close on select' in DaisyUI */
-    <details ref={detailsRef} className="dropdown w-full mb-2">
+    <details ref={detailsRef} className="dropdown w-full">
       <summary className="btn w-full flex justify-between items-center list-none">
         <div className="flex items-center gap-2">
           {/* CRITICAL: We render based DIRECTLY on the prop 'value' */}
@@ -52,7 +52,7 @@ export default function Dropdown({
         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="ml-2"><path d="m6 9 6 6 6-6"/></svg>
       </summary>
 
-      <ul className="p-2 shadow menu dropdown-content z-[1] bg-base-100 rounded-box w-full border border-base-300">
+      <ul className="p-2 shadow menu dropdown-content z-[1] bg-base-100 rounded-md w-full border border-base-300">
         {options.map((option) => (
           <li key={option.id}>
             <button
