@@ -1,14 +1,14 @@
 name: FieldOps CI
 
-# Triggers only on fieldOps/testing branch for now
+# Triggers only on fieldOps/Testing branch for now
 # Change to fieldOps-main when team lead merges to main
 on:
   push:
     branches:
-      - fieldOps/testing
+      - fieldOps/Testing
   pull_request:
     branches:
-      - fieldOps/testing
+      - fieldOps/Testing
 
 jobs:
   # ─────────────────────────────────────────
@@ -38,4 +38,63 @@ jobs:
       - name: Install frontend dependencies
         run: cd mpb_frontend && npm install
 
-      # Step 5 — Lint backend (skips silently if no lint scr
+      # Step 5 — Lint backend (skips silently if no lint script)
+      - name: Lint backend
+        run: cd mpb_backend && npm run lint --if-present
+
+      # Step 6 — Lint frontend
+      - name: Lint frontend
+        run: cd mpb_frontend && npm run lint
+
+  # ─────────────────────────────────────────
+  # JOB 2 — TEST
+  # Runs unit tests
+  # ─────────────────────────────────────────
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: 18
+
+      - name: Install backend dependencies
+        run: cd mpb_backend && npm install
+
+      - name: Install frontend dependencies
+        run: cd mpb_frontend && npm install
+
+      - name: Run backend tests
+        run: cd mpb_backend && npm test -- --passWithNoTests
+
+      - name: Run frontend tests
+        run: cd mpb_frontend && npm test -- --passWithNoTests --watchAll=false
+
+  # ─────────────────────────────────────────
+  # JOB 3 — BUILD
+  # Verifies the frontend builds successfully
+  # ─────────────────────────────────────────
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    needs: [lint, test]
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: 18
+
+      - name: Install frontend dependencies
+        run: cd mpb_frontend && npm install
+
+      - name: Build frontend
+        run: cd mpb_frontend && npm run build
