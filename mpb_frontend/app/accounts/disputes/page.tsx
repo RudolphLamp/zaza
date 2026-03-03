@@ -1,15 +1,6 @@
-import Header from "../../components/header";
-import Navbar from "../../components/navbar";
-
-
 export default function Disputes(){
     return (
-        // <div className="flex"> //need to wait for navbar to be done so that I can add it in seamlessly
-        //     <Navbar />
-        // </div>
-
         <div className="min-h-screen bg-[#f4f6f9]">
-            <Header />
 
             <div className="bg-white border-b border-gray-300 px-10 py-6">
                 <h1 className="text-3xl font-bold tracking-wide text-[#434E78] text-center">

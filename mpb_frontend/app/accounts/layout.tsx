@@ -1,4 +1,5 @@
 import SideNavbar from "../components/navbar";
+import Header from "../components/header";
 
 export default function AccountsLayout({
   children,
@@ -8,8 +9,11 @@ export default function AccountsLayout({
   return (
     <div className="flex h-screen">
       <SideNavbar />
-      <div className="flex-1 overflow-y-auto">
-        {children}
+      <div className="flex-1 flex flex-col overflow-hidden">
+        <Header />
+        <div className="flex-1 overflow-y-auto">
+          {children}
+        </div>
       </div>
     </div>
   );

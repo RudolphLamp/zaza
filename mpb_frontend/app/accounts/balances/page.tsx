@@ -1,9 +1,6 @@
-import Header from "../../components/header";
-
 export default function Balances(){
     return (
         <div className="min-h-screen bg-[#f4f6f9]">
-            <Header />
 
             <div className="bg-white border-b border-gray-300 py-6">
                 <h1 className="text-3xl font-bold text-center text-[#434E7E] tracking-wide">
