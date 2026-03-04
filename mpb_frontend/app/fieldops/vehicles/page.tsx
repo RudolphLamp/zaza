@@ -35,8 +35,8 @@ const VEHICLE_ITEMS: VehicleItem[] = [
 ];
 
 const EQUIPMENT_NAMES: Record<number, string> = {
-  1: "Drill A", 2: "Screwdriver A", 3: "Drill B", 4: "Wrench A",
-  5: "Drill C", 6: "Hammer A",      7: "Wrench B", 8: "Drill D",
+  1: "Drill A", 2: "Screwdriver A", 3: "Drill B",  4: "Wrench A",
+  5: "Drill C", 6: "Hammer A",      7: "Wrench B",  8: "Drill D",
   9: "Hammer B", 10: "Safety Gloves", 11: "Boots A", 12: "Boots B",
 };
 
@@ -45,10 +45,13 @@ export default function SelectVehiclesPage() {
   const searchParams = useSearchParams();
   const modalRef     = useRef<HTMLDialogElement>(null);
 
-  const [vehicleItems, setVehicleItems]   = useState<VehicleItem[]>(VEHICLE_ITEMS);
-  const [search, setSearch]               = useState("");
-  const [type, setType]                   = useState<VehicleType>("All");
-  const [selectedIds, setSelectedIds]     = useState<number[]>([]);
+  const [vehicleItems, setVehicleItems] = useState<VehicleItem[]>(VEHICLE_ITEMS);
+  const [search, setSearch]             = useState("");
+  const [type, setType]                 = useState<VehicleType>("All");
+  const [selectedIds, setSelectedIds]   = useState<number[]>([]);
+
+  // If returnTo is set, page was opened from a work order
+  const returnTo = searchParams.get("returnTo");
 
   const equipmentParam = searchParams.get("equipment") ?? "";
   const selectedEquipmentIds = equipmentParam
@@ -80,7 +83,13 @@ export default function SelectVehiclesPage() {
 
   const handleConfirm = () => {
     modalRef.current?.close();
-    router.push("/fieldops/work-orders");
+    if (returnTo) {
+      // return to work order with selected vehicles as query params
+      router.push(`/fieldops/work-orders/${returnTo}?vehicles=${selectedIds.join(",")}`);
+    } else {
+      // go to work orders
+      router.push("/fieldops/work-orders");
+    }
   };
 
   const selectedVehicleNames = vehicleItems
@@ -96,7 +105,10 @@ export default function SelectVehiclesPage() {
 
       {/* Header */}
       <div className="flex items-center justify-between px-4 pt-4 pb-2">
-        <Link href="/fieldops/equipment" className="btn btn-sm btn-outline flex items-center gap-1">
+        <Link
+          href={returnTo ? `/fieldops/work-orders/${returnTo}` : "/fieldops/equipment"}
+          className="btn btn-sm btn-outline flex items-center gap-1"
+        >
           <ArrowLeft size={16} />
           back
         </Link>
@@ -192,7 +204,7 @@ export default function SelectVehiclesPage() {
         )}
       </div>
 
-      {/* Confirmation Modal */}
+      {/* Confirmation Modal — only shown on happy path, not when returnTo is set */}
       <dialog ref={modalRef} className="modal">
         <div className="modal-box space-y-4">
 
