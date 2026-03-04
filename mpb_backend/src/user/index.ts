@@ -1,6 +1,12 @@
 import { Router } from "express";
 import { auth } from "./auth.config";
 import jwt from "jsonwebtoken";
+import { AppDataSource } from "./data-source";
+import { Users } from "./entity/Users";
+import { Roles } from "./entity/Roles";
+import dotenv from "dotenv";
+
+dotenv.config({path:"./src/user/.env"});
 
 const router = Router();
 
@@ -24,8 +30,6 @@ router.post("/login", async (req, res) => {
         res.status(login.status).json(errData);
     }
 
-    // const userData = await login.json();
-    
     // send OTP
     const sendOTP = await auth.api.sendVerificationOTP({
         body:{
@@ -59,10 +63,41 @@ router.post("/verify-otp", async (req, res) => {
     });
 
     if(result.success){
+        // database stuff
+        const usersRepo = AppDataSource.getRepository(Users);
+        const user = await usersRepo.findOne({
+            where: {email: req.body.email},
+            relations: ["roles"]
+        });
 
+        const userRole = user?.roles[0];
+
+        const payload = {
+            sub: user?.southAfricanId,
+            role: userRole,
+            iat: Math.round(Date.now() / 1000)
+        };
+
+        const userAccessToken = jwt.sign(payload, 
+            process.env.ACCESS_TOKEN_SECRET!, {expiresIn: "15m"});
+        const userRefreshToken = jwt.sign(payload, 
+            process.env.REFRESH_TOKEN_SECRET!);
+
+        if(user)
+            user.refreshToken = userRefreshToken;
+
+        const resObj = {
+            accessToken: userAccessToken,
+            refreshToken: userRefreshToken,
+            role: userRole,
+        }
+
+        res.status(200).json(resObj);
     }
     else{
-        
+        res.status(401).json({
+            message: "OTP was either incorrect or expired"
+        })
     }
 
     
