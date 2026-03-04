@@ -2,7 +2,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Home } from "lucide-react";
-import { ComponentType } from "react";
+import { ComponentType, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useSearchParams } from "next/navigation";
 import { FaTruck, FaShuttleVan, FaTractor } from "react-icons/fa";
@@ -34,13 +34,27 @@ const VEHICLE_ITEMS: VehicleItem[] = [
   { id: 12, name: "Van F",     type: "Service Van", icon: FaShuttleVan, inUse: false },
 ];
 
+// When API is connected this comes from the backend
+const EQUIPMENT_NAMES: Record<number, string> = {
+  1: "Drill A", 2: "Screwdriver A", 3: "Drill B", 4: "Wrench A",
+  5: "Drill C", 6: "Hammer A",      7: "Wrench B", 8: "Drill D",
+  9: "Hammer B", 10: "Safety Gloves", 11: "Boots A", 12: "Boots B",
+};
+
 export default function SelectVehiclesPage() {
   const router       = useRouter();
   const searchParams = useSearchParams();
+  const modalRef     = useRef<HTMLDialogElement>(null);
 
   const [search, setSearch]           = useState("");
   const [type, setType]               = useState<VehicleType>("All");
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
+
+  // Parse equipment IDs that were passed from the equipment page
+  const equipmentParam = searchParams.get("equipment") ?? "";
+  const selectedEquipmentIds = equipmentParam
+    ? equipmentParam.split(",").map(Number).filter(Boolean)
+    : [];
 
   const filtered = VEHICLE_ITEMS.filter((item) => {
     const matchSearch = item.name.toLowerCase().includes(search.toLowerCase()) ||
@@ -54,18 +68,21 @@ export default function SelectVehiclesPage() {
       prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id]
     );
 
-  const handleFinish = () => {
+  const handleFinish = () => modalRef.current?.showModal();
+  const handleSkip   = () => modalRef.current?.showModal();
 
-    const equipmentParam = searchParams.get("equipment") ?? "";
-
-    router.push(`/fieldops/confirmation?equipment=${equipmentParam}&vehicles=${selectedIds.join(",")}`);
+  const handleConfirm = () => {
+    modalRef.current?.close();
+    router.push("/fieldops/work-orders");
   };
 
-  const handleSkip = () => {
-    const equipmentParam = searchParams.get("equipment") ?? "";
+  const selectedVehicleNames = VEHICLE_ITEMS
+    .filter((v) => selectedIds.includes(v.id))
+    .map((v) => v.name);
 
-    router.push(`/fieldops/confirmation?equipment=${equipmentParam}&vehicles=`);
-  };
+  const selectedEquipmentNames = selectedEquipmentIds
+    .map((id) => EQUIPMENT_NAMES[id])
+    .filter(Boolean);
 
   return (
     <div className="bg-base-200 min-h-screen pb-6">
@@ -148,12 +165,12 @@ export default function SelectVehiclesPage() {
         })}
       </div>
 
-      {/* Shows them the selected tool count*/ }
+      {/* Selected count */}
       <p className="text-sm text-base-content opacity-60 text-center mt-8">
         {selectedIds.length} vehicle{selectedIds.length !== 1 ? "s" : ""} selected
       </p>
 
-      {/* Finish Button — disabled until at least one item is selected */}
+      {/* Finish / Skip */}
       <div className="flex justify-center items-center mt-4 gap-4">
         <button
           onClick={handleFinish}
@@ -162,16 +179,76 @@ export default function SelectVehiclesPage() {
         >
           Finish
         </button>
-        {/* Skip — Should they not need a vehicle*/}
         {selectedIds.length === 0 && (
           <button
             onClick={handleSkip}
-              className="btn btn-ghost btn-sm rounded-2xl text-base-content opacity-60"
+            className="btn btn-ghost btn-sm rounded-2xl text-base-content opacity-60"
           >
             Skip — no vehicle needed
           </button>
         )}
       </div>
+
+      {/* ── Confirmation Modal ── */}
+      <dialog ref={modalRef} className="modal">
+        <div className="modal-box space-y-4">
+
+          <h3 className="font-bold text-xl text-base-content">Confirm Selection</h3>
+          <p className="text-sm text-base-content opacity-60">
+            Please review your selections before starting the job.
+          </p>
+
+          {/* Equipment summary */}
+          <div className="bg-base-200 rounded-2xl p-4 space-y-2">
+            <p className="font-semibold text-base-content">Equipment</p>
+            {selectedEquipmentNames.length > 0 ? (
+              <div className="flex flex-wrap gap-2">
+                {selectedEquipmentNames.map((name) => (
+                  <span key={name} className="badge badge-outline">{name}</span>
+                ))}
+              </div>
+            ) : (
+              <p className="text-sm text-base-content opacity-50">None selected</p>
+            )}
+          </div>
+
+          {/* Vehicles summary */}
+          <div className="bg-base-200 rounded-2xl p-4 space-y-2">
+            <p className="font-semibold text-base-content">Vehicles</p>
+            {selectedVehicleNames.length > 0 ? (
+              <div className="flex flex-wrap gap-2">
+                {selectedVehicleNames.map((name) => (
+                  <span key={name} className="badge badge-outline">{name}</span>
+                ))}
+              </div>
+            ) : (
+              <p className="text-sm text-base-content opacity-50">None selected</p>
+            )}
+          </div>
+
+          {/* Actions */}
+          <div className="modal-action">
+            <button
+              className="btn btn-ghost"
+              onClick={() => modalRef.current?.close()}
+            >
+              Go Back
+            </button>
+            <button
+              className="btn btn-neutral rounded-xl"
+              onClick={handleConfirm}
+            >
+              Confirm & Start Job
+            </button>
+          </div>
+
+        </div>
+
+        {/* Click outside to close */}
+        <form method="dialog" className="modal-backdrop">
+          <button>close</button>
+        </form>
+      </dialog>
 
     </div>
   );
