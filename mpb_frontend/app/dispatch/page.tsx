@@ -70,7 +70,7 @@ export default function DispatchDashboard() {
 
    return (
     <div className="max-h-[150vh] bg-gray-100 overflow-y-auto p-10 w-full">
-        <h1 className="text-5xl text-black font-bold mb-8">Dispatch Dashboard</h1>
+        <h1 className="text-3xl text-black font-bold mb-8">Dispatch Dashboard</h1>
 
         <div className="flex flex-col gap-6">
             <div className="flex justify-between items-center">
