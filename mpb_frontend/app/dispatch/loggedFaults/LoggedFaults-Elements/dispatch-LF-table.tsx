@@ -194,6 +194,7 @@ export default function LoggedFaultsTable() {
                     <thead>
                         <tr>
                             <LFTableHeader />
+                            <HeadingTD></HeadingTD>
                             <HeadingTD>Fault ID</HeadingTD>
                             <HeadingTD>Date & Time</HeadingTD>
                             <HeadingTD>Category</HeadingTD>
@@ -218,7 +219,7 @@ export default function LoggedFaultsTable() {
                         ))}
                         
                         {rowCount.map((_, index) => (
-                            <LFData key={index} rowNumber={index + 1} />
+                            <LFData key={`empty-${index}`} rowNumber={filteredFaults.length + index + 1} />
                         ))}
 
                     </tbody>
