@@ -1,7 +1,11 @@
 "use client"
 import { useState } from "react";
+// This will be the dashboard of the dispatch team, page.tsx
+
 import CardContainer, { sizeContainer } from "./Dashboard-Elements/CardContainer";
 import DispatchDashboardCard, { Size } from "./Dashboard-Elements/DashboardCard";
+import DispatchChartCard from "./Dashboard-Elements/DispatchChartCard";
+import type { DispatchedUnit } from "./Dashboard-Elements/DispatchChartCard";
 
 const mockData = {
     all: {
@@ -29,6 +33,16 @@ const mockData = {
 };
 
 
+// ─── Mock Data ────────────────────────────────────────────────────────────────
+
+const MOCK_UNITS: DispatchedUnit[] = [
+  { id: "1", teamName: "Team Alpha",   department: "Water",       location: "Zone A", status: "On Site"  },
+  { id: "2", teamName: "Team Bravo",   department: "Electricity", location: "Zone B", status: "En Route" },
+  { id: "3", teamName: "Team Charlie", department: "Roads",       location: "Zone A", status: "Active"   },
+  { id: "4", teamName: "Team Delta",   department: "Sanitation",  location: "Zone C", status: "Returning"},
+  { id: "5", teamName: "Team Echo",    department: "Water",       location: "Zone B", status: "On Site"  },
+  { id: "6", teamName: "Team Foxtrot", department: "Electricity", location: "Zone D", status: "Active"   },
+];
 
 
 // Top level cards [ Total Open Faults, Unassigned Faults, Critical Tasks , Active Teams (TBC) ] ,
@@ -51,8 +65,12 @@ export default function DispatchDashboard() {
     ].sort((a, b) => sortOrder === "highest" ? b.value - a.value : a.value - b.value);
 
     return (
-        <div className="min-h-screen  bg-gray-200 text-center overflow-y-auto p-10 w-full">
-            <h1 className="text-5xl text-black mb-4">Dispatch Dashboard</h1>
+        <div className="h-screen   bg-gray-200 text-center overflow-y-hidden p-10  w-full">
+            <h1 className="text-5xl text-black">Dispatch Dashboard</h1>
+    
+            <CardContainer size={sizeContainer.small}>
+                <DispatchDashboardCard placeHolderText="Total Open Faults" size={Size.small} >
+                </DispatchDashboardCard>
 
             <div className="flex justify-between items-center mb-2 px-8">
                 {/* Filter*/}
@@ -96,19 +114,28 @@ export default function DispatchDashboard() {
 
             {/*medium level*/}
             <CardContainer size={sizeContainer.large}>
-                <DispatchDashboardCard placeHolderText="Teams dispatched" size={Size.large}>
-                </DispatchDashboardCard>
+                <DispatchChartCard
+                    title="Teams Dispatched"
+                    data={MOCK_UNITS}
+                    filterBy="none"
+                    size={Size.large}
+                />
             </CardContainer>
 
             {/*top level*/}
 
-            <CardContainer size={sizeContainer.medium}>
-                <DispatchDashboardCard placeHolderText="Dispatched units by department" size={Size.medium}>
-                </DispatchDashboardCard>
-
-
-                <DispatchDashboardCard placeHolderText="Dispatched units by location" size={Size.medium}>
-                </DispatchDashboardCard>
+                <DispatchChartCard
+                    title="Dispatched Units by Department"
+                    data={MOCK_UNITS}
+                    filterBy="department"
+                    size={Size.medium}
+                />
+                <DispatchChartCard
+                    title="Dispatched Units by Location"
+                    data={MOCK_UNITS}
+                    filterBy="location"
+                    size={Size.medium}
+                />
 
 
             </CardContainer>
