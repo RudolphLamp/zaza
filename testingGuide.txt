@@ -33,4 +33,10 @@ npm run dev (terminal 1 )
 npm run cypress:open(terminal 2 )
 
 
+ config files(already in)
+ mpb_backend/jest.config.js
+ mpb_frontend/jest.config.js
+ mpb_frontend/jest.setup.ts
+ mpb_frontend/cypress.config.ts
+
 
