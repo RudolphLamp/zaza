@@ -2,7 +2,7 @@
 import { useState } from "react";
 
 const availableWorkers = [
-    "ALice Johnson",
+    "Alice Johnson",
     "Benedict Smith",
     "Charlie Zondo",
     "Bob Smith",
@@ -41,6 +41,10 @@ export default function AssignedWorkers({ names }: workerProp) {
         setAssignedWorkers(assignedWorkers.filter((w) => w !== name));
     };
 
+    const remainingWorkers = availableWorkers.filter(
+        (w) => !assignedWorkers.includes(w)
+    );
+
 
     return (
         <div className="flex flex-col gap-3 p-2 w-full items-center">
@@ -67,9 +71,12 @@ export default function AssignedWorkers({ names }: workerProp) {
             ))}
 
             {/*Divider */}
-            <div className="divider w-full">Add Worker</div>
+            <div className="divider w-full">Assign worker to work order </div>
 
-            {/* Dropdown for selecting worker*/}
+            {/* Dropdown for selecting worker: dropdown and button only show if there are workers left*/}
+            
+            {remainingWorkers.length > 0 ? (
+                <>
             <select
             className="select select-bordered w-1/2"
             value={selectedWorker}
@@ -99,6 +106,17 @@ export default function AssignedWorkers({ names }: workerProp) {
             >
                 + Add Worker
             </button>
+
+            </>
+
+                ) : (
+                    <p className="text-sm text-gray-400">
+                        All available workers have been assigned.
+                    </p>
+                )}
+                
+                
+
 
         </div>
     );
