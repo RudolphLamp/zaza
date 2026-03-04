@@ -21,12 +21,6 @@ export default function FileInput() {
 
         if (!file) return
 
-        if (file.size > MAX_SIZE_MB * 1024 * 1024) {
-            setError(`File is too large. Max size is ${MAX_SIZE_MB}MB.`)
-            if (inputRef.current) inputRef.current.value = ""
-            return
-        }
-
         setFileName(file.name)
         setPreviewUrl(URL.createObjectURL(file))
     }
