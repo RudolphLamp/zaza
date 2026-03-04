@@ -1,3 +1,9 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
 generator client {
   provider = "prisma-client"
 }
@@ -13,6 +19,13 @@ enum Priority {
   critical
 }
 
+enum Status {
+  pending
+  inProgress
+  qualityReview
+  resolved
+}
+
 enum Department {
   electrical
   plumbing
@@ -24,7 +37,7 @@ model work_order {
   work_order_id    Int               @id @default(autoincrement())
   priority         Priority
   created_at       DateTime          @default(now())
-  status           String            @default("Pending")
+  status           Status            @default(pending)
   fault_id         Int      //fk for faults
   category_id      Int      //fk for fault_categories
   group_id        Int
@@ -35,6 +48,7 @@ model work_order {
   work_group       work_group        @relation("work_order_group",fields:[group_id],references:[group_id])
 }
 
+//services tables
 model fault_categories{
   parent_category           String
   subcategory_name          String

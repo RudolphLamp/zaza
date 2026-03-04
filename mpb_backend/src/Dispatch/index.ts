@@ -3,8 +3,10 @@ import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient, Prisma } from "../generated/prisma/client";
 
 const VALID_PRIORITIES = ["low", "medium", "high", "critical"] as const;
+const VALID_STATUSES = ["pending", "inProgress", "qualityCheck", "resolved"] as const;
 
 type Priority = typeof VALID_PRIORITIES[number];
+type Status = typeof VALID_STATUSES[number];
 
 const router = Router();
 const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL! });
@@ -22,6 +24,13 @@ router.post("/createWorkOrder", async (req, res) => {
     if (!VALID_PRIORITIES.includes(priority as Priority)) {
       res.status(400).json({
         error: `Invalid priority "${priority}". Must be one of: ${VALID_PRIORITIES.join(", ")}.`,
+      });
+      return;
+    }
+
+    if (status && !VALID_STATUSES.includes(status as Status)) {
+      res.status(400).json({
+        error: `Invalid status "${status}". Must be one of: ${VALID_STATUSES.join(", ")}.`,
       });
       return;
     }

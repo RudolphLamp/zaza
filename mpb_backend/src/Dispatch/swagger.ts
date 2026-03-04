@@ -15,8 +15,8 @@ const dispatchSwagger = {
                   category_id: { type: "integer", example: 1 },
                   fault_id: { type: "integer", example: 5 },
                   group_id: { type: "integer", example: 2 },
-                  priority: { type: "string", example: "High" },
-                  status: { type: "string", example: "Pending" }
+                  priority: { type: "string", example: "high" },
+                  status: { type: "string", example: "pending" }
                 },
                 required: ["category_id", "fault_id", "group_id", "priority"]
               }
@@ -35,8 +35,8 @@ const dispatchSwagger = {
                     category_id: { type: "integer", example: 1 },
                     fault_id: { type: "integer", example: 5 },
                     group_id: { type: "integer", example: 2 },
-                    priority: { type: "string", example: "High" },
-                    status: { type: "string", example: "Pending" },
+                    priority: { type: "string", example: "high" },
+                    status: { type: "string", example: "pending" },
                     created_at: { type: "string", format: "date-time" }
                   }
                 }
@@ -44,6 +44,7 @@ const dispatchSwagger = {
             }
           },
           400: { description: "Missing required fields" },
+          409: { description: "Work order already exists" },
           500: { description: "Failed to create work order" }
         }
       }
