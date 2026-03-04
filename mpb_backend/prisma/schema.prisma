@@ -1,21 +1,28 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
-
 generator client {
   provider = "prisma-client"
-  output   = "../src/generated/prisma"
 }
 
 datasource db {
   provider = "postgresql"
 }
 
+enum Priority {
+  low
+  medium
+  high
+  critical
+}
+
+enum Department {
+  electrical
+  plumbing
+  structural
+  general
+}
+
 model work_order {
   work_order_id    Int               @id @default(autoincrement())
-  priority         String
+  priority         Priority
   created_at       DateTime          @default(now())
   status           String            @default("Pending")
   fault_id         Int      //fk for faults
@@ -28,11 +35,10 @@ model work_order {
   work_group       work_group        @relation("work_order_group",fields:[group_id],references:[group_id])
 }
 
-//services tables
 model fault_categories{
   parent_category           String
   subcategory_name          String
-  department_assigned       String
+  department_assigned       Department
   description               String
   default_priority          String
   active_status             Boolean  @default(true)
