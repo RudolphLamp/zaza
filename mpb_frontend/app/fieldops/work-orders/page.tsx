@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowLeft, Home, ChevronRight } from "lucide-react";
 
-function WorkOrderCard({
+export function WorkOrderCard({
   id,
   title,
   location,
