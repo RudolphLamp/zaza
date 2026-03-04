@@ -1,6 +1,5 @@
 "use client";
 import { useState, useEffect } from "react";
-import Header from "../../components/header";
 
 interface Dispute {
   dispute_id: number;
@@ -9,7 +8,7 @@ interface Dispute {
   reason: string;
   description: string;
   status: string;
-  created_at: string;
+  submitted_at: string;
 }
 
 interface DisputeApiResponse {
@@ -115,7 +114,6 @@ export default function Disputes() {
 
   return (
     <div className="min-h-screen bg-[#f4f6f9]">
-      <Header />
 
       <div className="bg-white border-b border-gray-300 px-10 py-6">
         <h1 className="text-3xl font-bold tracking-wide text-[#434E78] text-center">
@@ -227,7 +225,7 @@ export default function Disputes() {
                 ) : (
                   disputes.map((d) => (
                     <tr key={d.dispute_id} className="hover:bg-gray-200">
-                      <td>{new Date(d.created_at).toLocaleDateString()}</td>
+                      <td>{d.submitted_at ? new Date(d.submitted_at).toLocaleDateString() : "N/A"}</td>
                       <td>REF-{d.dispute_id}</td>
                       <td>{d.reason}</td>
                       <td>{d.status}</td>
