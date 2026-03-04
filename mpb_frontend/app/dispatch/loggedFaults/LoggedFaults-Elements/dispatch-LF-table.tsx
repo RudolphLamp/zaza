@@ -188,7 +188,7 @@ export default function LoggedFaultsTable() {
         </div>
 
             
-            <div className=" w-3/4 m-auto h-[90%] overflow-x-auto overflow-y-scroll ">
+            <div className="border-2 border-black w-3/4 m-auto h-[70%] overflow-x-auto overflow-y-scroll ">
 
                 <table className="table   text-black font-bold table-lg table-pin-cols table-pin-rows">
                     <thead>
@@ -229,13 +229,13 @@ export default function LoggedFaultsTable() {
 
             {/* ⬇️ ADD HERE - After the table div, before LFcard */}
             <div className="w-3/4 mx-auto flex justify-end items-center gap-6 py-6">
-                <button className="btn btn-outline border-yellow-500 text-yellow-500 hover:bg-yellow-500 hover:text-white hover:border-yellow-500 px-8 rounded-full">
+                <button className="btn btn-outline bg-white border-yellow-500 text-yellow-500 hover:bg-yellow-500 hover:text-white hover:border-yellow-500 px-8 rounded-full">
                     Mark Duplicate
                 </button>
-                <button className="btn btn-outline border-red-500 text-red-500 hover:bg-red-500 hover:text-white hover:border-red-500 px-8 rounded-full">
+                <button className="btn btn-outline  bg-white border-red-500 text-red-500 hover:bg-red-500 hover:text-white hover:border-red-500 px-8 rounded-full">
                     Reject
                 </button>
-                <button className="btn btn-outline border-green-500 text-green-500 hover:bg-green-500 hover:text-white hover:border-green-500 px-8 rounded-full">
+                <button className="btn btn-outline  bg-white border-green-500 text-green-500 hover:bg-green-500 hover:text-white hover:border-green-500 px-8 rounded-full">
                     Approve
                 </button>
             </div>
