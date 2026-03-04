@@ -17,6 +17,7 @@
     "swagger-ui-express": "latest"
   },
   "devDependencies": {
+    "@prisma/client": "^7.4.1",
     "@types/cors": "latest",
     "@types/express": "latest",
     "@types/jest": "^30.0.0",
