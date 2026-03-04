@@ -5,8 +5,8 @@ import { useDropzone } from "react-dropzone";
 import Image from "next/image";
 import useEmblaCarousel from "embla-carousel-react";
 import { EmblaOptionsType } from "embla-carousel";
-import { PrevButton, NextButton, usePrevNextButtons } from "./EmblaCarouselArrowButtons";
-import { DotButton, useDotButton } from "./EmblaCarouselDotButton";
+import { PrevButton, NextButton, usePrevNextButtons } from "./carouselArrowButtons";
+import { DotButton, useDotButton } from "./carouselDotButton";
 interface ImageUploadDnDProps {
   onImageChange?: (imageUrls: string[]) => void;
   options?: EmblaOptionsType;
