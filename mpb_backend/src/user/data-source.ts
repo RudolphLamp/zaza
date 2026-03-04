@@ -12,7 +12,7 @@ import { Users } from "./entity/Users";
 import { Verification } from "./entity/Verification";
 import { AuthUser } from "./entity/AuthUser";
 
-dotenv.config({path:"./src/user/.env"});
+dotenv.config();
 
 export const AppDataSource = new DataSource({
     type: "postgres",

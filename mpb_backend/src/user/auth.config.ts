@@ -6,7 +6,7 @@ import { AppDataSource } from "./data-source";
 import dotenv from "dotenv";
 import { Users } from "./entity/Users";
 
-dotenv.config({path:"./src/user/.env"});
+dotenv.config();
 
 
 export const auth = betterAuth({
