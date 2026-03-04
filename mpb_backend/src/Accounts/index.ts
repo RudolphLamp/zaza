@@ -1,5 +1,5 @@
 import { Router, Request, Response } from "express";
-import { PrismaClient } from "@prisma/client";
+import { Payment, PrismaClient } from "@prisma/client";
 
 const router = Router();
 const prisma=new PrismaClient();
@@ -249,6 +249,90 @@ router.get("/accounts/:id/payments", async (req: Request, res: Response) => {
 			success: false,
 			error: (error as Error).message
 		});
+	}
+});
+
+//Making a payment (Deducts from arrears first then  interest then rates_taxes_due thenfrom whatever the user specified)
+router.post("/makePayment", async(req:Request, res: Response)=>{
+
+	try{
+
+		const{account_id,amount,payment_method, payment_for}=req.body;
+
+		if (!account_id || !amount || !payment_method){
+
+			return res.status(400).json({
+				success: false,
+				error: "Missing fields: account_id, amount and/or payment_method"
+			});
+		}
+
+		const result=await prisma.$transaction(async (tx)=>{
+
+		 const account=await tx.account.findUnique({
+				where:{
+					account_id: account_id
+				}
+			});
+
+			if(!account){
+				
+				res.status(400).json({success:false, error:"Account could not be found"});
+				throw new Error(`Account ${account_id} could not be found`);
+			}
+
+			let arrears=account.arrears?Number(account.arrears):0;
+			let interest=account.interest?Number(account.interest):0;
+			let rates=account.rates_taxes_due?Number(account.rates_taxes_due):0;
+			let amountRemaining=Number(amount);
+
+			if(arrears>0){
+                const deduction=Math.min(arrears, amountRemaining);
+                arrears-=deduction;
+                amountRemaining-=deduction;
+            }
+
+			 if(interest>0&&amountRemaining>0){
+                const deduction=Math.min(interest, amountRemaining);
+                interest-=deduction;
+                amountRemaining-=deduction;
+            }
+
+			if(rates>0&&amountRemaining>0){
+                const deduction=Math.min(rates, amountRemaining);
+                rates-=deduction;
+                amountRemaining-=deduction;
+            }
+
+			const postAcc=await tx.account.update({
+				where: { account_id: account_id},
+				data:{ 
+					arrears : arrears, 
+					interest:interest,
+					rates_taxes_due: rates,
+					last_payment_date:new Date()
+				}
+			});
+
+			const payment=await tx.payment.create({
+				data:{
+					account_id:account_id,
+					amount:amount,
+					payment_date: new Date(),
+					payment_method:payment_method
+				}
+			});
+
+			return {account:postAcc, payment: payment}
+	
+		});
+
+			res.status(200).json({success:true, data: result});
+		
+
+	}catch(error){
+
+		res.status(500).json({success:false, error: (error as Error).message});
 	}
 });
 
