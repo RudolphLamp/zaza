@@ -38,3 +38,17 @@ export function AddWorker() {
         </div>
     )
 }
+
+//Assignment-Team-Lead
+
+export function AssignTeamLead() {
+    return (
+        <div className="flex items-center gap-3 w-full justify-center">
+            <Link
+                href={"/FieldOps/AssignTeamLead"}
+                className="btn btn-primary text-white">
+                Assign Team Lead
+            </Link>
+        </div>
+    )
+}
