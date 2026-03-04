@@ -2,10 +2,55 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import React from "react";
+import React, { useState } from "react";
 
 export default function LoginPage() {
   const router = useRouter();
+  
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setIsLoading(true);
+
+    try {
+      const res = await fetch("http://localhost:3001/api/users/login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ email, password }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        if (data.error === "OTP_REQUIRED") {
+           // We pass the email to help the user complete verification
+           router.push(`/users/otp?email=${encodeURIComponent(email)}`);
+           return;
+        }
+        throw new Error(data.error || "Login failed");
+      }
+
+      // Success
+      localStorage.setItem("accessToken", data.accessToken);
+      localStorage.setItem("refreshToken", data.refreshToken);
+      localStorage.setItem("user", JSON.stringify(data.user));
+      localStorage.setItem("roles", JSON.stringify(data.roles || []));
+
+      router.push("/dashboard");
+    } catch (err: any) {
+      setError(err.message || "An unexpected error occurred");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   return (
     <div className="auth-wrapper">
       {/* Left Section (Primary Background) */}
@@ -93,7 +138,13 @@ export default function LoginPage() {
             Enter your credentials to access your account.
           </p>
 
-          <form className="space-y-6">
+          <form className="space-y-6" onSubmit={handleLogin}>
+            {error && (
+              <div className="p-3 text-sm text-error bg-error/10 border border-error/20 rounded-lg">
+                {error}
+              </div>
+            )}
+            
             <div className="space-y-2">
               <label className="auth-label">
                 Email Address
@@ -102,6 +153,9 @@ export default function LoginPage() {
                 type="email"
                 placeholder="example@misp.co.za"
                 className="auth-input"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
               />
             </div>
             <div className="space-y-2">
@@ -112,19 +166,18 @@ export default function LoginPage() {
                 type="password"
                 placeholder="••••••••••••"
                 className="auth-input"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
               />
             </div>
 
-
             <button
-              onClick={(e) => {
-                e.preventDefault();
-                router.push("/users/otp");
-              }}
               type="submit"
               className="auth-btn"
+              disabled={isLoading}
             >
-              Sign in
+              {isLoading ? "Signing in..." : "Sign in"}
             </button>
           </form>
 
