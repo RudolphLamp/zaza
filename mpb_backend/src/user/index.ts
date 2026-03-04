@@ -2,6 +2,7 @@ import { Router, Request, Response } from "express";
 import bcrypt from "bcrypt";
 import jwt, { JwtPayload } from "jsonwebtoken";
 import { PoolClient } from "pg";
+import { ServerClient } from "postmark";
 import { pool } from "./db";
 
 const router = Router();
@@ -95,6 +96,52 @@ function normalizePhone(phone: unknown): string | null {
 
 function generateOtp(): string {
   return `${Math.floor(100000 + Math.random() * 900000)}`;
+}
+
+type SendOtpEmailResult =
+  | { sent: true }
+  | { sent: false; reason: "not_configured" | "provider_error" };
+
+// Manual test:
+// 1) Start API with valid POSTMARK_API_TOKEN and POSTMARK_FROM_EMAIL.
+// 2) Call POST /api/users/register with a real email address.
+// 3) Confirm OTP email arrives, then verify with POST /api/users/verify-otp.
+async function sendOtpEmail(
+  toEmail: string,
+  otp: string,
+  expiresMinutes: number
+): Promise<SendOtpEmailResult> {
+  const apiToken = process.env.POSTMARK_API_TOKEN;
+  const fromEmail = process.env.POSTMARK_FROM_EMAIL;
+
+  if (!apiToken || !fromEmail) {
+    return { sent: false, reason: "not_configured" };
+  }
+
+  const client = new ServerClient(apiToken);
+
+  try {
+    await client.sendEmail({
+      From: fromEmail,
+      To: toEmail,
+      Subject: "Your OTP Verification Code",
+      HtmlBody: `
+        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+          <h2 style="color: #333;">OTP Verification</h2>
+          <p>Your one-time password (OTP) is:</p>
+          <h3>${otp}</h3>
+          <p>This code is valid for ${expiresMinutes} minutes.</p>
+          <p><strong>Do not share this code.</strong></p>
+        </div>
+      `,
+      TextBody: `Your one-time password (OTP) is: ${otp}\nThis code is valid for ${expiresMinutes} minutes.\nDo not share this code.`,
+    });
+
+    return { sent: true };
+  } catch (error) {
+    console.error("Failed to send OTP email:", error);
+    return { sent: false, reason: "provider_error" };
+  }
 }
 
 function toPublicUser(row: any): PublicUser {
@@ -193,6 +240,7 @@ export const getUsers = async (_req: Request, res: Response) => {
 };
 
 export const register = async (req: Request, res: Response) => {
+  const isProduction = process.env.NODE_ENV === "production";
   const southAfricanId = sanitizeText(req.body?.south_african_id);
   const firstName = sanitizeText(req.body?.first_name);
   const lastName = sanitizeText(req.body?.last_name);
@@ -301,12 +349,28 @@ export const register = async (req: Request, res: Response) => {
 
     await client.query("COMMIT");
 
+    const emailResult = await sendOtpEmail(email, otp, 10);
+
+    if (!emailResult.sent) {
+      if (emailResult.reason === "not_configured") {
+        if (isProduction) {
+          return res.status(500).json({ error: "Email provider not configured" });
+        }
+
+        console.warn(
+          "OTP email provider not configured. Set POSTMARK_API_TOKEN and POSTMARK_FROM_EMAIL."
+        );
+      } else {
+        return res.status(502).json({ error: "Failed to send OTP email" });
+      }
+    }
+
     const response: Record<string, unknown> = {
       message: "User registered successfully. OTP verification is required.",
       user: toPublicUser(userResult.rows[0]),
     };
 
-    if (process.env.NODE_ENV !== "production") {
+    if (!isProduction) {
       response.demoOtp = otp;
     }
 

@@ -50,9 +50,34 @@ const userSwagger = {
           },
         },
         responses: {
-          201: { description: "User registered; OTP generated" },
+          201: {
+            description:
+              "User registered; OTP generated and email send attempted. demoOtp is included only when NODE_ENV is not production.",
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: {
+                    message: {
+                      type: "string",
+                      example: "User registered successfully. OTP verification is required.",
+                    },
+                    user: { $ref: "#/components/schemas/PublicUser" },
+                    demoOtp: {
+                      type: "string",
+                      example: "123456",
+                      description:
+                        "Present only in non-production environments for local testing.",
+                    },
+                  },
+                },
+              },
+            },
+          },
           400: { description: "Invalid input" },
           409: { description: "User already exists" },
+          500: { description: "Email provider not configured" },
+          502: { description: "Failed to send OTP email" },
         },
       },
     },
