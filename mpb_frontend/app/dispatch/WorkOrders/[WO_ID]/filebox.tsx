@@ -27,6 +27,14 @@ export default function FileInput() {
         setFileName(file.name)
         setPreviewUrl(URL.createObjectURL(file))
     }
+
+    function handleRemove() {
+        setPreviewUrl(null)
+        setFileName(null)
+        setError(null)
+        if (inputRef.current) inputRef.current.value = ""
+    }
+
     return (
         <fieldset className="fieldset px-4 ">
             <legend className="fieldset-legend text-black text-left ">Upload an image</legend>
