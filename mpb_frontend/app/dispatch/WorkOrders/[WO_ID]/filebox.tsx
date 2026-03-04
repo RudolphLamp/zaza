@@ -40,7 +40,7 @@ export default function FileInput() {
         <fieldset className="fieldset px-4">
             <legend className="fieldset-legend text-black text-left">Upload an image</legend>
 
-            {/* File input — restricted to image files only */}
+       
             <input
                 ref={inputRef}
                 type="file"
@@ -50,12 +50,11 @@ export default function FileInput() {
             />
             <label className="label text-xs text-gray-500">Max size 2Mb</label>
 
-            {/* Validation error — shown when file exceeds size limit */}
             {error && (
                 <p className="text-red-500 text-xs mt-1 px-1">{error}</p>
             )}
 
-            {/* Image preview — only shown after a valid file is selected */}
+       
             {previewUrl && (
                 <div className="mt-3 px-1 flex flex-col gap-2">
                     <img
@@ -63,7 +62,7 @@ export default function FileInput() {
                         alt={fileName ?? "uploaded image"}
                         className="w-full max-h-48 object-cover rounded-lg border-2 border-gray-800"
                     />
-                    {/* Remove button — clears the preview and resets the input */}
+                    
                     <button
                         onClick={handleRemove}
                         className="btn btn-xs btn-outline btn-error self-start"
