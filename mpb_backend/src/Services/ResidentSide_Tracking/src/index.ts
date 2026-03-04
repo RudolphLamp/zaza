@@ -6,7 +6,7 @@ import faultsRoutes from "./routes/fault.routes"
 const app = express()
 app.use(express.json()) 
 
-app.use("/faults", faultsRoutes); //becomes /faults/generate
+app.use("/api/services", faultsRoutes); //becomes /api/services/xxx
 
 
 AppDataSource.initialize()
