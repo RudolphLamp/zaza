@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 
 //these will be the types of API responses
 interface Payment {
@@ -38,6 +39,8 @@ interface PaymentsApiResponse {
 }
 
 export default function Balances() {
+  const router = useRouter();
+
   const accountId = 1; // temporary placeholder
 
   const [account, setAccount] = useState<AccountWithBalance | null>(null);
@@ -193,10 +196,14 @@ export default function Balances() {
             </div>
 
             <div className="p-8 space-y-6">
-              <button className="w-full py-3 rounded-lg font-semibold text-black bg-[#E97F4A] hover:opacity-90 transition">
+              <button
+                onClick={() => router.push("/accounts/payments")}
+                className="w-full py-3 rounded-lg font-semibold text-black bg-[#E97F4A] hover:opacity-90 transition">
                 Pay Now
               </button>
-              <button className="w-full py-3 rounded-lg font-semibold text-[#434E78] border border-[#434E78] hover:bg-[#434E78] hover:text-white transition">
+              <button 
+                onClick={() => router.push("/accounts/disputes")}
+                className="w-full py-3 rounded-lg font-semibold text-[#434E78] border border-[#434E78] hover:bg-[#434E78] hover:text-white transition">
                 Log Dispute
               </button>
             </div>
