@@ -1,4 +1,5 @@
-import { Link, Package, Truck } from "lucide-react";
+import Link from "next/link";
+import {Package, Truck } from "lucide-react";
 import type { WorkOrder } from "../_data/workOrdersData";
 import WorkOrderShared from "./WorkOrderShared";
 

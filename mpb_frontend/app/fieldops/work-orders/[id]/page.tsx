@@ -9,9 +9,10 @@ export default async function WorkOrderDetailPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams?: { role?: string };
+  searchParams?:Promise<{ role?: string }>;//changed it to a promise 
 }) {
   const { id } = await params;
+  const resolvedSearchParams = await searchParams; // resolve the searchParams promise
   const workOrder = workOrdersData[id as WorkOrderId];
 
   if (!workOrder) {
@@ -32,9 +33,9 @@ export default async function WorkOrderDetailPage({
   }
 
   // TEMP until backend/auth role exists
-  const role = searchParams?.role === "lead" ? "lead" : "worker";
+  const role = resolvedSearchParams?.role === "worker" ? "worker" : "lead";
 
-  return role === "worker" ? (
+  return role === "lead" ? (
     <LeadView workOrder={workOrder} />
   ) : (
     <WorkerView workOrder={workOrder} />
