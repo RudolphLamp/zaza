@@ -26,8 +26,6 @@ export default async function WorkOrderManagement({ params }: WO_Prop) {
           <AddWorker />
           <br />
 
-          <AssignTeamLead/>
-          <br/>
           <DescriptionBox legend="Pending State Information" />
           <FileInput />
 
