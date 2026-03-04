@@ -6,7 +6,10 @@
     "dev": "ts-node-dev --respawn --transpile-only src/index.ts",
     "build": "tsc",
     "start": "node dist/index.js",
-    "test": "jest --passWithNoTests"
+    "test": "jest --passWithNoTests",
+    "db:deploy": "prisma migrate deploy --config=src/prisma.config.ts",
+    "db:status": "prisma migrate status --config=src/prisma.config.ts",
+    "studio": "prisma studio --config=src/prisma.config.ts"
   },
   "dependencies": {
     "@prisma/client": "^7.4.2",
