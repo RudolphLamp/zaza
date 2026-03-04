@@ -1,3 +1,4 @@
+"use client";
 export default function StatementsOverview() {
   const mockOverview = {
     accountNumber: "ACC-1001",
@@ -56,6 +57,14 @@ export default function StatementsOverview() {
               </p>
             </div>
           </div>
+        </div>
+         <div className="flex justify-end">
+          <button
+            onClick={() => alert("PDF download coming soon!")}
+            className="px-6 py-3 bg-[#434E78] text-white font-semibold rounded-lg hover:opacity-90 transition flex items-center gap-2"
+          >
+            Download Statement (PDF)
+          </button>
         </div>
       </div>
     </div>
