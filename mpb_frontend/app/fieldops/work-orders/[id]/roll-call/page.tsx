@@ -115,7 +115,9 @@ export default function RollCallPage() {
 
       {/* Start Button */}
       <Link
-        href={`/fieldops/work-orders/${workOrderId}/in-progress`}
+      //Static ID for now purely for navigation
+        href={`/fieldops/work-orders/1/upload-evidence`}
+        // href={`/fieldops/work-orders/${workOrderId}/in-progress`}
         className="btn btn-primary w-full"
       >
         START WORK ({presentCount} workers present)
