@@ -28,6 +28,15 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
+  // ! FOR DEMO 1 (api call functionality does not work)
+  const [showReceiptModal, setShowReceiptModal] = useState(false);
+
+  // ! FOR DEMO 1 (api call functionality does not work)
+  const [isProcessingPayment, setIsProcessingPayment] = useState(false);
+
+  // ! FOR DEMO 1 (api call functionality does not work)
+  const [demoReceiptNumber, setDemoReceiptNumber] = useState<number | null>(null);
+
   useEffect(() => {
     async function fetchAccount(): Promise<void> {
       try {
@@ -67,6 +76,17 @@ export default function DashboardPage() {
     fetchAccount();
   }, [accountId]);
 
+  // ! FOR DEMO 1 (api call functionality does not work)
+  const handleDemoPrintReceipt = () => {
+    setShowReceiptModal(true);
+    setIsProcessingPayment(true);
+
+    setTimeout(() => {
+      setIsProcessingPayment(false);
+      setDemoReceiptNumber(Math.floor(Math.random() * 1000000));
+    }, 2000);
+  };
+
   if (loading) {
     return (
       <div className="flex h-screen items-center justify-center bg-[#b5cbe3]">
@@ -85,7 +105,6 @@ export default function DashboardPage() {
 
   return (
     <div className="flex h-screen">
-
       <div className="flex-1 p-8 bg-[#b5cbe3] overflow-y-auto">
         <h1 className="text-4xl font-bold text-gray-800 text-center mb-8 tracking-tight">
           Payment Summary:
@@ -94,6 +113,7 @@ export default function DashboardPage() {
         <div className="flex flex-row gap-8 justify-center items-start flex-wrap">
           <div className="bg-white/40 backdrop-blur rounded-lg p-8 border border-white/30 shadow-[0_0_20px_rgba(255,255,255,0.6)] min-h-[500px] w-[900px]">
             <div className="bg-white/40 backdrop-blur rounded-lg p-8 border border-white/30 shadow-[0_0_20px_rgba(255,255,255,0.6)] min-h-[400px] w-[830px]">
+
               {/* Payment For Account Section */}
               <div className="mb-8">
                 <p className="text-sm text-gray-600 mb-2">Payment For Account</p>
@@ -154,7 +174,7 @@ export default function DashboardPage() {
                 <input
                   type="text"
                   placeholder="Enter card holder name"
-                  className="w-full px-4 py-3 rounded-lg border border-gray-300 bg-white focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent"
+                  className="w-full px-4 py-3 rounded-lg border border-gray-300 bg-white text-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent"
                 />
               </div>
 
@@ -163,17 +183,79 @@ export default function DashboardPage() {
                 <input
                   type="text"
                   placeholder="Enter the CVV number"
-                  className="w-full px-4 py-3 rounded-lg border border-gray-300 bg-white focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent"
+                  className="w-full px-4 py-3 rounded-lg border border-gray-300 bg-white text-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent"
                 />
               </div>
 
-              <button className="w-full bg-blue-600 text-white py-4 rounded-lg font-semibold text-lg hover:bg-blue-700 transition-colors shadow-md">
+              <button
+                onClick={handleDemoPrintReceipt}
+                // ! FOR DEMO 1 (api call functionality does not work)
+                className="w-full bg-blue-600 text-white py-4 rounded-lg font-semibold text-lg hover:bg-blue-700 transition-colors shadow-md"
+              >
                 Print Receipt
               </button>
+
             </div>
           </div>
         </div>
       </div>
+
+      {/* RECEIPT MODAL */}
+      {showReceiptModal && (
+        // ! FOR DEMO 1 (api call functionality does not work)
+        <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50">
+
+          <div className="bg-white w-[550px] rounded-2xl shadow-2xl overflow-hidden">
+
+            {isProcessingPayment ? (
+              <div className="flex flex-col items-center justify-center p-12 bg-blue-50">
+                <div className="w-14 h-14 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mb-6"></div>
+                <p className="text-lg font-semibold text-blue-700">
+                  Processing Payment...
+                </p>
+              </div>
+            ) : (
+              <>
+                <div className="bg-blue-600 text-white p-6">
+                  <h2 className="text-2xl font-bold text-center">
+                    Municipal Payment Receipt
+                  </h2>
+                </div>
+
+                <div className="p-8 space-y-4 text-gray-800 bg-blue-50">
+                  <p><strong>Receipt No:</strong> {demoReceiptNumber}</p>
+                  <p><strong>Account Number:</strong> {account?.account_number}</p>
+                  <p><strong>Account Holder:</strong> Bob</p> 
+                  <p><strong>Amount Paid:</strong> R {account?.balance.toFixed(2)}</p>
+                  <p><strong>Date:</strong> {new Date().toLocaleDateString()}</p>
+                  <p className="text-blue-700 font-bold pt-2">
+                    STATUS: SUCCESS
+                  </p>
+
+                  <button
+                    onClick={() => window.print()}
+                    // ! FOR DEMO 1 (api call functionality does not work)
+                    className="mt-6 w-full bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700 transition"
+                  >
+                    Download PDF
+                  </button>
+
+                  <button
+                    onClick={() => setShowReceiptModal(false)}
+                    // ! FOR DEMO 1 (api call functionality does not work)
+                    className="mt-3 w-full border border-blue-600 text-blue-600 py-3 rounded-lg font-semibold hover:bg-blue-100 transition"
+                  >
+                    Close
+                  </button>
+
+                </div>
+              </>
+            )}
+
+          </div>
+        </div>
+      )}
+
     </div>
   );
 }
