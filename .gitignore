@@ -54,3 +54,5 @@ mpb_backend/dist/
 mpb_frontend/node_modules/
 mpb_frontend/.next/
 mpb_frontend/out/
+
+generatedPrisma

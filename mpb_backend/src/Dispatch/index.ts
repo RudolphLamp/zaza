@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { PrismaPg } from "@prisma/adapter-pg";
-import { PrismaClient, Prisma } from "../generated/prisma/client";
+import { PrismaClient, Prisma } from "../generatedPrisma/client";
 
 const VALID_PRIORITIES = ["low", "medium", "high", "critical"] as const;
 const VALID_STATUSES = ["pending", "inProgress", "qualityCheck", "resolved"] as const;
@@ -53,11 +53,11 @@ router.post("/createWorkOrder", async (req, res) => {
       if (error.code === "P2003") {
         const field = (error.meta?.fieldName as string) ?? "";
         let message = "Foreign key constraint failed.";
-        if (field.includes("fault_id")) 
+        if (field.includes("fault_id"))
           message = `fault_id ${req.body.fault_id} does not exist in the faults table.`;
-        else if (field.includes("group_id")) 
+        else if (field.includes("group_id"))
           message = `group_id ${req.body.group_id} does not exist in the work_group table.`;
-        else if (field.includes("category_id")) 
+        else if (field.includes("category_id"))
           message = `category_id ${req.body.category_id} does not exist in the fault_categories table.`;
         res.status(400).json({ error: message });
         return;
