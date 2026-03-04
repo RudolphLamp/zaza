@@ -1,4 +1,4 @@
-import { Package, Truck } from "lucide-react";
+import { Link, Package, Truck } from "lucide-react";
 import type { WorkOrder } from "../_data/workOrdersData";
 import WorkOrderShared from "./WorkOrderShared";
 
@@ -49,8 +49,13 @@ export default function LeadView({ workOrder }: { workOrder: WorkOrder }) {
         <button className="btn btn-outline w-full">+ Add Vehicle</button>
       </div>
 
-      {/* Action */}
-      <button className="btn btn-primary w-full">Start Work</button>
+      {/* Action - this is now no longer an action , when the team leader clicks the start work button it will then take them to the roll call page */}
+      <Link
+        href = {`/fieldops/work-orders/${workOrder.id}/roll-call`}
+        className ="btn btn-primary w-full"
+        >
+        Start Work
+        </Link>
     </WorkOrderShared>
   );
 }
