@@ -17,9 +17,7 @@
     "nodemailer": "^8.0.1",
     "pg": "^8.19.0",
     "postmark": "^4.0.7",
-    "reflect-metadata": "^0.2.2",
-    "swagger-ui-express": "latest",
-    "typeorm": "^0.3.28"
+    "swagger-ui-express": "latest"
   },
   "devDependencies": {
     "@types/bcrypt": "^6.0.0",
