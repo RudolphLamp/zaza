@@ -4,7 +4,7 @@ import { gen_unique_ref_num } from "../utils/generate_Ref_Num"
 
 // POST /api/services/faults - creates a new fault, auto-creates a gps_location row if no gps_id provided
 export const create_fault = async (req: Request, res: Response) => {
-    const { user_id, parent_category, subcategory_name, title, description, priority, gps_id, latitude, longitude, address } = req.body
+    const { user_id, parent_category, subcategory_name, title, description, gps_id, latitude, longitude, address } = req.body
 
     if (!gps_id && !address && !(latitude && longitude)) {
         res.status(400).json({ response: "A fault must have a gps_id or location data (address and/or coordinates)" })
@@ -12,6 +12,16 @@ export const create_fault = async (req: Request, res: Response) => {
     }
 
     try {
+        const category = await AppDataSource.query(
+            `SELECT default_priority FROM fault_categories WHERE parent_category = $1::parent_category_enum AND subcategory_name = $2 AND active_status = true`,
+            [parent_category, subcategory_name]
+        )
+        if (category.length === 0) {
+            res.status(404).json({ response: "Fault category not found or inactive" })
+            return
+        }
+        const priority = category[0].default_priority
+
         let locationId = gps_id
 
         if (!locationId) {
@@ -27,7 +37,7 @@ export const create_fault = async (req: Request, res: Response) => {
             `INSERT INTO faults (ref_num, user_id, parent_category, subcategory_name, title, description, priority, gps_id)
              VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
              RETURNING *`,
-            [ref_num, user_id, parent_category, subcategory_name, title, description, priority || "LOW", locationId]
+            [ref_num, user_id, parent_category, subcategory_name, title, description, priority, locationId]
         )
         res.status(201).json({ response: result[0] })
     } catch (error) {
