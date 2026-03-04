@@ -5,8 +5,8 @@ const router = Router()
 
 router.post("/", create_fault)
 router.get("/", get_all_faults)
-router.get("/:id", get_fault_by_id)
-router.put("/:id", update_fault)
-router.delete("/:id", delete_fault)
+router.get("/:id(\\d+)", get_fault_by_id)
+router.put("/:id(\\d+)", update_fault)
+router.delete("/:id(\\d+)", delete_fault)
 
 export default router
