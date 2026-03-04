@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ArrowLeft, Home } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useSearchParams } from "next/navigation";
-import { ComponentType } from "react";
+import { useRef, ComponentType } from "react";
 import { GiScrewdriver, GiDrill, GiHammerNails, GiGloves, GiBoots } from "react-icons/gi";
 import { FaWrench } from "react-icons/fa";
 
@@ -38,13 +38,14 @@ const EQUIPMENT_ITEMS: EquipmentItem[] = [
 export default function SelectEquipmentPage() {
   const router       = useRouter();
   const searchParams = useSearchParams();
+  const modalRef     = useRef<HTMLDialogElement>(null);
 
   const [equipmentItems, setEquipmentItems] = useState<EquipmentItem[]>(EQUIPMENT_ITEMS);
   const [search, setSearch]                 = useState("");
   const [category, setCategory]             = useState<Category>("All");
   const [selectedIds, setSelectedIds]       = useState<number[]>([]);
 
-  // If returnTo is set, this page was opened from a work order, go back there on Finish
+  // If returnTo is set, this page was opened from a work order
   const returnTo = searchParams.get("returnTo");
 
   const filtered = equipmentItems.filter((item) => {
@@ -60,16 +61,19 @@ export default function SelectEquipmentPage() {
 
   const handleFinish = () => {
     if (selectedIds.length === 0) return;
+
+    // Mark selected items as inUse
     setEquipmentItems((prev) =>
       prev.map((item) =>
         selectedIds.includes(item.id) ? { ...item, inUse: true } : item
       )
     );
+
     if (returnTo) {
-      // Return to the work order with selected equipment as query params
-      router.push(`/fieldops/work-orders/${returnTo}?equipment=${selectedIds.join(",")}`);
+      // Came from a work order — ask if they want to also select a vehicle or go back
+      modalRef.current?.showModal();
     } else {
-      // otherwise, continue to vehicles page
+      // Normal happy path — continue to vehicles
       router.push(`/fieldops/vehicles?equipment=${selectedIds.join(",")}`);
     }
   };
@@ -80,6 +84,17 @@ export default function SelectEquipmentPage() {
     } else {
       router.push("/fieldops/vehicles?equipment=");
     }
+  };
+
+  const handleGoToVehicles = () => {
+    modalRef.current?.close();
+
+    router.push(`/fieldops/vehicles?equipment=${selectedIds.join(",")}&returnTo=${returnTo}`);
+  };
+
+  const handleGoBackToWorkOrder = () => {
+    modalRef.current?.close();
+    router.push(`/fieldops/work-orders/${returnTo}?equipment=${selectedIds.join(",")}`);
   };
 
   return (
@@ -185,6 +200,41 @@ export default function SelectEquipmentPage() {
           </button>
         )}
       </div>
+
+      {/* Modal — only shown when coming from a work order (returnTo is set) */}
+      <dialog ref={modalRef} className="modal">
+        <div className="modal-box space-y-4">
+
+          <h3 className="font-bold text-xl text-base-content">What would you like to do next?</h3>
+          <p className="text-sm text-base-content opacity-60">
+            Your equipment selection has been saved. Would you like to also select a vehicle, or go back to the work order?
+          </p>
+
+          <div className="modal-action flex-col gap-3">
+            {/* Primary action - continue to vehicles */}
+            <button
+              className="btn btn-neutral w-full rounded-xl"
+              onClick={handleGoToVehicles}
+            >
+              Also Select a Vehicle
+            </button>
+
+            {/* Secondary action - return to work order */}
+            <button
+              className="btn btn-outline w-full rounded-xl"
+              onClick={handleGoBackToWorkOrder}
+            >
+              Go Back to Work Order
+            </button>
+          </div>
+
+        </div>
+
+        {/* Click outside to close */}
+        <form method="dialog" className="modal-backdrop">
+          <button>close</button>
+        </form>
+      </dialog>
 
     </div>
   );

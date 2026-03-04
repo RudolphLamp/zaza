@@ -84,11 +84,12 @@ export default function SelectVehiclesPage() {
   const handleConfirm = () => {
     modalRef.current?.close();
     if (returnTo) {
-      // return to work order with selected vehicles as query params
-      router.push(`/fieldops/work-orders/${returnTo}?vehicles=${selectedIds.join(",")}`);
+    // Carry equipment param forward so LeadView gets both
+    router.push(
+      `/fieldops/work-orders/${returnTo}?equipment=${equipmentParam}&vehicles=${selectedIds.join(",")}`
+    );
     } else {
-      // go to work orders
-      router.push("/fieldops/work-orders");
+    router.push("/fieldops/work-orders");
     }
   };
 
