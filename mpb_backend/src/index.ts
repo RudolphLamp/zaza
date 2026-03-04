@@ -7,8 +7,6 @@ import accountsRoutes from "./Accounts";
 import servicesRoutes from "./Services";
 import dispatchRoutes from "./Dispatch";
 import fieldOpsRoutes from "./FieldOps";
-import { auth } from "./user/auth.config";
-import { toNodeHandler } from "better-auth/node";
 import "reflect-metadata";
 import dotenv from "dotenv";
 import { initORM } from "./user/ORMinit";
@@ -18,8 +16,6 @@ const app = express();
 const PORT = process.env.PORT || 3001;
 
 app.use(cors());
-
-app.all("/api/auth/*splat", toNodeHandler(auth))
 app.use(express.json());
 
 // Example route
