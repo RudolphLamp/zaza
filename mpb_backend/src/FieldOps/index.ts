@@ -234,6 +234,8 @@ router.get("/work-orders/:workOrderId/vehicles", (req, res) => {
 
 /*
 * API Endpoint outline
+* Retrives group membership details for one or more workers by their SA ID numbers, with optional filtering by group ID.
+* Can optionally filter to members of a specific group if group_id is provided.
 * Details for below endpoints need to be filled in, but this is the general idea of what we need to support for the MVP.
 */
 router.post("/get-group-members", (req: Request, res: Response) => {
@@ -253,13 +255,21 @@ router.post("/get-group-members", (req: Request, res: Response) => {
   return res.status(400).json({ status: "error", data: null, error: "Not implemented yet" });
 });
 
+/**
+ * Post /get-work-group
+ * Fetches complete details of a work group, including:
+ * - the assigned work order
+ * - current group members
+ * - assigned equipment
+ * - assigned vehicles
+ * - any submitted evidence docs
+*/
 router.post("/get-work-group", (req: Request, res: Response) => {
   /*
     Expected body:
     {
       group_id: number //ID of the work group to fetch details for
     }
-    Will implicitly fetch work order, group members, assigned equipment and vehicles, and any evidence docs for this group.
     Expected response:
     {
       status: "success" | "error",
@@ -270,6 +280,10 @@ router.post("/get-work-group", (req: Request, res: Response) => {
   return res.status(400).json({ status: "error", data: null, error: "Not implemented yet" });
 });
 
+/**
+ * POST /update-worker-availability
+ * Updates the availability status of a single worker
+*/
 router.post("/update-worker-availability", (req: Request, res: Response) => {
   /*
     Expected body:
@@ -286,6 +300,14 @@ router.post("/update-worker-availability", (req: Request, res: Response) => {
   return res.status(400).json({ status: "error", error: "Not implemented yet" });
 });
 
+/**
+ * POST /assign-unassign-equipment
+ * Toggles assignment of a piece of equipment to/from a work group.
+ * Rules:
+ *  - Only team leaders can assign/unassign
+ *  - Equipment already assigned to another group cannot be taken 
+ *  - Calling on already assigned equipment -> unassigns it (toggle)
+*/
 router.post("/assign-unassign-equipment", (req: Request, res: Response) => {
   /*
     Expected body:
@@ -307,6 +329,14 @@ router.post("/assign-unassign-equipment", (req: Request, res: Response) => {
   return res.status(400).json({ status: "error", error: "Not implemented yet" });
 });
 
+/**
+ * POST /assign-unassign-vehicle
+ * Toggles assignment of a vehicle to/from a work group.
+ * Rules:
+ *  - Only team leaders can assign/unassign
+ *  - Vehicles already assigned to another group cannot be taken 
+ *  - Calling on already assigned vehicle -> unassigns it (toggle)
+*/
 router.post("/assign-unassign-vehicle", (req: Request, res: Response) => {
   /*
     Expected body:
@@ -328,6 +358,11 @@ router.post("/assign-unassign-vehicle", (req: Request, res: Response) => {
   return res.status(400).json({ status: "error", error: "Not implemented yet" });
 });
 
+/**
+ * POST /submit-evidence
+ * Allows a team leader to submit completion evidence for their work group.
+ * Updates group evidence docs and moves the associated work order to PENDING_QC.
+*/
 router.post("/submit-evidence", (req: Request, res: Response) => {
   /*
     Expected body:
