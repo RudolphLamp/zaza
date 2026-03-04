@@ -39,12 +39,6 @@ CREATE TABLE permissions (
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
--- Place Holder Municipal Accounts Entity
-CREATE TABLE place_holder_municipal_accounts (
-    municipal_account_id SERIAL PRIMARY KEY,
-    home_address TEXT
-);
-
 -------------------------------------------------------------------------------
 -- 2. RELATIONSHIPS & ASSOCIATIVE ENTITIES
 -------------------------------------------------------------------------------
@@ -63,11 +57,11 @@ CREATE TABLE role_permissions (
     PRIMARY KEY (role_id, permission_id)
 );
 
--- Associative Entity: AccountLinks (M:N between User and Place Holder)
+-- Associative Entity: AccountLinks (between User and municipal account id)
 CREATE TABLE account_links (
     id SERIAL PRIMARY KEY,
     south_african_id VARCHAR(13) REFERENCES users(south_african_id) ON DELETE CASCADE,
-    municipal_account_id INTEGER REFERENCES place_holder_municipal_accounts(municipal_account_id) ON DELETE CASCADE,
+    municipal_account_id INTEGER NOT NULL,
     is_active BOOLEAN DEFAULT TRUE,
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
