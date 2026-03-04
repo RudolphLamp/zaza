@@ -227,8 +227,8 @@ export default function LoggedFaultsTable() {
             </div>
 
             {/* ⬇️ ADD HERE - After the table div, before LFcard */}
-            <div className="w-3/4 mx-auto flex justify-center items-center gap-6 py-6">
-                <button className="btn btn-outline border-red-500 text-red-500 hover:bg-red-500 hover:text-white hover:border-red-500 px-8 rounded-full">
+            <div className="w-3/4 mx-auto flex justify-end items-center gap-6 py-6">
+                <button className="btn btn-outline border-yellow-500 text-yellow-500 hover:bg-yellow-500 hover:text-white hover:border-yellow-500 px-8 rounded-full">
                     Mark Duplicate
                 </button>
                 <button className="btn btn-outline border-red-500 text-red-500 hover:bg-red-500 hover:text-white hover:border-red-500 px-8 rounded-full">
