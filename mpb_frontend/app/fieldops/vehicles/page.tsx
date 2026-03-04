@@ -2,33 +2,46 @@
 import { useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Home } from "lucide-react";
-import { FaTruck }        from "react-icons/fa";
-import { FaShuttleVan }   from "react-icons/fa";
+import { ComponentType } from "react";
+import { FaTruck, FaShuttleVan, FaTractor } from "react-icons/fa";
+
+type VehicleType = "All" | "Tow Truck" | "Service Van" | "Tractor";
 
 interface VehicleItem {
   id: number;
   name: string;
-  type: string;
+  type: VehicleType;
   icon: ComponentType<{ size?: number; className?: string }>;
+  inUse: boolean;
 }
 
+const VEHICLE_TYPES: VehicleType[] = ["All", "Tow Truck", "Service Van", "Tractor"];
+
 const VEHICLE_ITEMS: VehicleItem[] = [
-  { id: 1, name: "Truck A", type: "Tow Truck", icon:FaTruck },
-  { id: 2, name: "Truck B", type: "Tow Truck", icon:FaTruck },
-  { id: 3, name: "Truck C", type: "Tow Truck", icon:FaTruck },
-  { id: 4, name: "Van A",   type: "Service Van", icon:FaShuttleVan },
-  { id: 5, name: "Van B",   type: "Service Van", icon:FaShuttleVan },
-  { id: 6, name: "Van C",   type: "Service Van", icon:FaShuttleVan },
+  { id: 1, name: "Truck A", type: "Tow Truck",   icon: FaTruck,      inUse: false },
+  { id: 2, name: "Truck B", type: "Tow Truck",   icon: FaTruck,      inUse: true  },
+  { id: 3, name: "Truck C", type: "Tow Truck",   icon: FaTruck,      inUse: false },
+  { id: 4, name: "Van A",   type: "Service Van", icon: FaShuttleVan, inUse: false },
+  { id: 5, name: "Van B",   type: "Service Van", icon: FaShuttleVan, inUse: false  },
+  { id: 6, name: "Van C",   type: "Service Van", icon: FaShuttleVan, inUse: false },
+  { id: 7, name: "Tractor A", type: "Tractor",   icon: FaTractor,      inUse: false },
+  { id: 8, name: "Tractor B", type: "Tractor",   icon: FaTractor,      inUse: true  },
+  { id: 9, name: "Tractor C", type: "Tractor",   icon: FaTractor,      inUse: false },
+  { id: 10, name: "Van D",   type: "Service Van", icon: FaShuttleVan, inUse: false },
+  { id: 11, name: "Van E",   type: "Service Van", icon: FaShuttleVan, inUse: false  },
+  { id: 12, name: "Van F",   type: "Service Van", icon: FaShuttleVan, inUse: false },
 ];
 
 export default function SelectVehiclesPage() {
-  const [search, setSearch] = useState("");
+  const [search, setSearch]         = useState("");
+  const [type, setType]             = useState<VehicleType>("All");
 
-  const filtered = VEHICLE_ITEMS.filter(
-    (item) =>
-      item.name.toLowerCase().includes(search.toLowerCase()) ||
-      item.type.toLowerCase().includes(search.toLowerCase())
-  );
+  const filtered = VEHICLE_ITEMS.filter((item) => {
+    const matchSearch = item.name.toLowerCase().includes(search.toLowerCase()) ||
+                        item.type.toLowerCase().includes(search.toLowerCase());
+    const matchType   = type === "All" || item.type === type;
+    return matchSearch && matchType;
+  });
 
   return (
     <div className="bg-base-200 min-h-screen pb-6">
@@ -54,8 +67,8 @@ export default function SelectVehiclesPage() {
         Select Vehicles
       </h1>
 
-      {/* Search */}
-      <div className="px-4 mb-4">
+      {/* Search & Filter */}
+      <div className="px-4 space-y-3 mb-4">
         <input
           type="text"
           placeholder="Search ..."
@@ -63,9 +76,45 @@ export default function SelectVehiclesPage() {
           onChange={(e) => setSearch(e.target.value)}
           className="input input-bordered w-full rounded-full"
         />
+        <select
+          value={type}
+          onChange={(e) => setType(e.target.value as VehicleType)}
+          className="select select-bordered rounded-full w-auto"
+        >
+          {VEHICLE_TYPES.map((t) => (
+            <option key={t} value={t}>{t}</option>
+          ))}
+        </select>
       </div>
 
       {/* Vehicles Grid */}
+      <div className="grid grid-cols-3 gap-12 px-4">
+        {filtered.map((item) => {
+          const Icon = item.icon;
+          return (
+            <div
+              key={item.id}
+              className={`flex flex-col items-center gap-8 ${
+                item.inUse ? "opacity-40 pointer-events-none" : ""
+              }`}
+            >
+              <div className="w-75 aspect-square rounded-full bg-base-300 flex items-center justify-center overflow-hidden">
+                <Icon size={48} className="text-base-content" />
+              </div>
+
+              <p className="text-sm font-medium text-base-content text-center">
+                {item.name}
+              </p>
+
+              {item.inUse ? (
+                <span className="badge badge-ghost text-xs">In Use</span>
+              ) : (
+                <div className="h-8" />
+              )}
+            </div>
+          );
+        })}
+      </div>
 
     </div>
   );
