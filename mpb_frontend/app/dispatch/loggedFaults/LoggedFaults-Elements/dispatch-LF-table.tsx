@@ -226,6 +226,19 @@ export default function LoggedFaultsTable() {
 
             </div>
 
+            {/* ⬇️ ADD HERE - After the table div, before LFcard */}
+            <div className="w-3/4 mx-auto flex justify-center items-center gap-6 py-6">
+                <button className="btn btn-outline border-red-500 text-red-500 hover:bg-red-500 hover:text-white hover:border-red-500 px-8 rounded-full">
+                    Mark Duplicate
+                </button>
+                <button className="btn btn-outline border-red-500 text-red-500 hover:bg-red-500 hover:text-white hover:border-red-500 px-8 rounded-full">
+                    Reject
+                </button>
+                <button className="btn btn-outline border-green-500 text-green-500 hover:bg-green-500 hover:text-white hover:border-green-500 px-8 rounded-full">
+                    Approve
+                </button>
+            </div>
+
             <LFcard modalId="work_order_modal" details={mockData} />
 
         </div>
