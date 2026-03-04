@@ -132,7 +132,7 @@ export default function Disputes() {
             <div className="grid md:grid-cols-2 gap-12">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">Select Account:</label>
-                <select className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#607B8F]">
+                <select className="w-full px-4 py-3 border-2 border-[#607B8F] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#434E78] text-[#434E78] font-medium bg-white">
                   <option>Account #{accountId}</option>
                 </select>
               </div>
@@ -142,7 +142,7 @@ export default function Disputes() {
                   type="date"
                   value={month}
                   onChange={(e) => setMonth(e.target.value)}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#607B8F]"
+                  className="w-full px-4 py-3 border-2 border-[#607B8F] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#434E78] text-[#434E78] font-medium bg-white"
                 />
               </div>
             </div>
