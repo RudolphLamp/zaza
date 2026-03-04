@@ -1,7 +1,6 @@
 //Created by Josua Louw u24569772
 //Global file to handle all API calls for the field operations module
 import * as interfaces from "./interfaces";
-require("dotenv").config();
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
 
