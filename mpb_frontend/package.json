@@ -12,8 +12,11 @@
   },
   "dependencies": {
     "daisyui": "^5.5.19",
+    "embla-carousel-react": "^8.6.0",
     "leaflet": "^1.9.4",
     "leaflet-defaulticon-compatibility": "^0.1.2",
+    "lucide": "^0.576.0",
+    "lucide-react": "^0.576.0",
     "next": "16.1.6",
     "react": "19.2.3",
     "react-dom": "19.2.3",
