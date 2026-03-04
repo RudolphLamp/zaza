@@ -1,5 +1,8 @@
 "use client"
-import {useState, useRef} from "react"
+import { useState, useRef } from "react"
+
+// ─── Constants ────────────────────────────────────────────────────────────────
+
 const MAX_SIZE_MB = 2
 
 export default function FileInput() {
@@ -8,10 +11,10 @@ export default function FileInput() {
     const [error, setError] = useState<string | null>(null)
     const inputRef = useRef<HTMLInputElement>(null)
 
-    //Handlers
+    // ── Handlers ──────────────────────────────────────────────────────────────
+
     function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
         const file = e.target.files?.[0] ?? null
-
         setError(null)
         setPreviewUrl(null)
         setFileName(null)
@@ -35,12 +38,11 @@ export default function FileInput() {
         if (inputRef.current) inputRef.current.value = ""
     }
 
-    //render
-   return (
+    // ── Render ────────────────────────────────────────────────────────────────
+
+    return (
         <fieldset className="fieldset px-4">
             <legend className="fieldset-legend text-black text-left">Upload an image</legend>
-
-       
             <input
                 ref={inputRef}
                 type="file"
@@ -49,12 +51,10 @@ export default function FileInput() {
                 onChange={handleFileChange}
             />
             <label className="label text-xs text-gray-500">Max size 2Mb</label>
-
             {error && (
                 <p className="text-red-500 text-xs mt-1 px-1">{error}</p>
             )}
 
-       
             {previewUrl && (
                 <div className="mt-3 px-1 flex flex-col gap-2">
                     <img
@@ -62,7 +62,7 @@ export default function FileInput() {
                         alt={fileName ?? "uploaded image"}
                         className="w-full max-h-48 object-cover rounded-lg border-2 border-gray-800"
                     />
-                    
+
                     <button
                         onClick={handleRemove}
                         className="btn btn-xs btn-outline btn-error self-start"
