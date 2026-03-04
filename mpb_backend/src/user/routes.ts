@@ -1,9 +1,11 @@
 import { Router } from "express";
-import { auth } from "./auth.config";
+import { register } from "./register";
 
 const router = Router();
 
-// Mount Better Auth under /api/auth
-router.use("/auth", auth.handler);
+/**
+ * POST /api/auth/register
+ */
+router.post("/register", register);
 
 export default router;
