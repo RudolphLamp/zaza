@@ -10,9 +10,43 @@ router.get("/", (req, res) => {
 });
 
 // Example: POST /users
-router.post("/", (req, res) => {
-  const newUser = req.body;
-  res.status(201).json({ message: "User created", user: newUser });
+router.post("/login", async (req, res) => {
+    const login = await auth.api.signInEmail({
+        body:{
+            email: req.body.email,
+            password: req.body.password
+        },
+        asResponse: true
+    });
+
+    if(!login.ok){
+        const errData = await login.json();
+        res.status(login.status).json(errData);
+    }
+
+    // const userData = await login.json();
+    
+    // send OTP
+    const sendOTP = await auth.api.sendVerificationOTP({
+        body:{
+            type: "sign-in",
+            email: req.body.email,
+        }
+    });
+
+    if(sendOTP.success){
+        res.status(200).json({
+            message: "OTP has been sent to email",
+        });
+    }
+    else{
+        res.status(401).json({
+            message: "Failure during login. Please make sure the email is correct"
+        });
+    }
+
+
+    
 });
 
 router.post("/verify-otp", async (req, res) => {
