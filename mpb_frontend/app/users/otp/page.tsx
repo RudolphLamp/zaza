@@ -1,11 +1,33 @@
 "use client";
 
 import Link from "next/link";
-import React, { useRef, useState } from "react";
+import React, { useRef, useState, useEffect } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 
 export default function OTPPage() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  
   const [otp, setOtp] = useState(["", "", "", "", "", ""]);
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
+  
+  const [southAfricanId, setSouthAfricanId] = useState("");
+  const [email, setEmail] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+
+  useEffect(() => {
+    const idParam = searchParams.get("id");
+    const emailParam = searchParams.get("email");
+    const demoOtpParam = searchParams.get("demoOtp");
+    
+    if (idParam) setSouthAfricanId(idParam);
+    if (emailParam) setEmail(emailParam);
+    
+    if (demoOtpParam && demoOtpParam.length === 6) {
+        setOtp(demoOtpParam.split(""));
+    }
+  }, [searchParams]);
 
   const handleChange = (index: number, value: string) => {
     // Only allow numbers
@@ -31,6 +53,50 @@ export default function OTPPage() {
   // Helper to attach ref securely
   const assignRef = (el: HTMLInputElement | null, index: number) => {
     inputRefs.current[index] = el;
+  };
+
+  const handleVerify = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const otpCode = otp.join("");
+    
+    if (otpCode.length !== 6) {
+      setError("Please enter the complete 6-digit code.");
+      return;
+    }
+    
+    if (!southAfricanId) {
+      setError("Missing User ID. Please restart the registration or login process.");
+      return;
+    }
+
+    setError(null);
+    setIsLoading(true);
+
+    try {
+      const res = await fetch("http://localhost:3001/api/users/verify-otp", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          south_african_id: southAfricanId,
+          otp: otpCode,
+        }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        throw new Error(data.error || "Verification failed");
+      }
+
+      // Success
+      router.push("/users/login");
+    } catch (err: any) {
+      setError(err.message || "An unexpected error occurred");
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -116,10 +182,16 @@ export default function OTPPage() {
             Check Your Email
           </h2>
           <p className="auth-subheading leading-snug">
-            We've sent a 6-digit verification code to your email address.
+            We've sent a 6-digit verification code to your email address{email ? ` at ${email}` : ""}.
           </p>
 
-          <form className="space-y-8">
+          <form className="space-y-8" onSubmit={handleVerify}>
+            {error && (
+              <div className="p-3 text-sm text-error bg-error/10 border border-error/20 rounded-lg">
+                {error}
+              </div>
+            )}
+            
             {/* OTP Inputs */}
             <div className="flex justify-between gap-2">
               {otp.map((data, i) => (
@@ -138,13 +210,11 @@ export default function OTPPage() {
             </div>
 
             <button
-              type="button"
-              onClick={() => {
-                alert(`Verifying OTP: ${otp.join("")}`);
-              }}
+              type="submit"
               className="auth-btn"
+              disabled={isLoading || otp.join("").length !== 6}
             >
-              Verify Code
+              {isLoading ? "Verifying..." : "Verify Code"}
             </button>
           </form>
 

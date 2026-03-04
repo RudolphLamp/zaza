@@ -7,6 +7,59 @@ import React, { useState } from "react";
 export default function RegisterPage() {
   const router = useRouter();
   const [step, setStep] = useState(1);
+  
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [email, setEmail] = useState("");
+  const [phoneNumber, setPhoneNumber] = useState("");
+  const [homeAddress, setHomeAddress] = useState("");
+  const [southAfricanId, setSouthAfricanId] = useState("");
+  const [password, setPassword] = useState("");
+  
+  const [error, setError] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+
+  const handleRegister = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setIsLoading(true);
+
+    try {
+      const res = await fetch("http://localhost:3001/api/users/register", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          south_african_id: southAfricanId,
+          first_name: firstName,
+          last_name: lastName,
+          email,
+          password,
+          phone_number: phoneNumber,
+          home_address: homeAddress,
+        }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        throw new Error(data.error || "Registration failed");
+      }
+
+      // Success - Redirect to OTP with ID and Email
+      let redirectUrl = `/users/otp?id=${encodeURIComponent(southAfricanId)}&email=${encodeURIComponent(email)}`;
+      if (data.demoOtp) {
+          redirectUrl += `&demoOtp=${encodeURIComponent(data.demoOtp)}`;
+      }
+      
+      router.push(redirectUrl);
+    } catch (err: any) {
+      setError(err.message || "An unexpected error occurred");
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   return (
     <div className="auth-wrapper">
@@ -97,7 +150,13 @@ export default function RegisterPage() {
               : "Create a password and verify your ID."}
           </p>
 
-          <form className="space-y-6">
+          <form className="space-y-6" onSubmit={step === 2 ? handleRegister : (e) => e.preventDefault()}>
+            {error && (
+              <div className="p-3 text-sm text-error bg-error/10 border border-error/20 rounded-lg">
+                {error}
+              </div>
+            )}
+            
             {step === 1 && (
               <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
                 <div className="grid grid-cols-2 gap-4 mb-6">
@@ -109,6 +168,9 @@ export default function RegisterPage() {
                       type="text"
                       placeholder="Alice"
                       className="auth-input"
+                      value={firstName}
+                      onChange={(e) => setFirstName(e.target.value)}
+                      required
                     />
                   </div>
                   <div className="space-y-2">
@@ -119,6 +181,9 @@ export default function RegisterPage() {
                       type="text"
                       placeholder="Bob"
                       className="auth-input"
+                      value={lastName}
+                      onChange={(e) => setLastName(e.target.value)}
+                      required
                     />
                   </div>
                 </div>
@@ -131,6 +196,23 @@ export default function RegisterPage() {
                     type="email"
                     placeholder="example@misp.co.za"
                     className="auth-input"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    required
+                  />
+                </div>
+
+                <div className="space-y-2 mb-6">
+                  <label className="auth-label">
+                    Home Address
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="123 Silver Lakes, Pretoria"
+                    className="auth-input"
+                    value={homeAddress}
+                    onChange={(e) => setHomeAddress(e.target.value)}
+                    required
                   />
                 </div>
 
@@ -142,13 +224,22 @@ export default function RegisterPage() {
                     type="tel"
                     placeholder="082 123 4567"
                     className="auth-input"
+                    value={phoneNumber}
+                    onChange={(e) => setPhoneNumber(e.target.value)}
+                    required
                   />
                 </div>
 
                 <button
-                  onClick={(e) => {
-                    e.preventDefault();
-                    setStep(2);
+                  type="button"
+                  onClick={() => {
+                    // Basic validation before going to step 2
+                    if (firstName && lastName && email && homeAddress && phoneNumber) {
+                      setStep(2);
+                      setError(null);
+                    } else {
+                      setError("Please fill out all fields before continuing.");
+                    }
                   }}
                   className="auth-btn"
                 >
@@ -166,7 +257,11 @@ export default function RegisterPage() {
                   <input
                     type="text"
                     placeholder="ID Number"
+                    maxLength={13}
                     className="auth-input"
+                    value={southAfricanId}
+                    onChange={(e) => setSouthAfricanId(e.target.value)}
+                    required
                   />
                 </div>
 
@@ -178,28 +273,30 @@ export default function RegisterPage() {
                     type="password"
                     placeholder="••••••••••••"
                     className="auth-input"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    required
                   />
                 </div>
 
                 <div className="flex gap-4">
                   <button
-                    onClick={(e) => {
-                      e.preventDefault();
+                    type="button"
+                    onClick={() => {
                       setStep(1);
+                      setError(null);
                     }}
                     className="btn btn-outline border-2 border-base-300 text-base-content hover:bg-base-200 rounded-full flex-1 h-14 text-lg font-bold"
+                    disabled={isLoading}
                   >
                     Back
                   </button>
                   <button
-                    onClick={(e) => {
-                      e.preventDefault();
-                      router.push("/users/otp");
-                    }}
                     type="submit"
                     className="auth-btn flex-1"
+                    disabled={isLoading}
                   >
-                    Sign up
+                    {isLoading ? "Signing up..." : "Sign up"}
                   </button>
                 </div>
               </div>
