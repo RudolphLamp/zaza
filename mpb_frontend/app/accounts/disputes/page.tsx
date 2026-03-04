@@ -1,6 +1,5 @@
 "use client";
 import { useState, useEffect } from "react";
-import Header from "../../components/header";
 
 interface Dispute {
   dispute_id: number;
@@ -115,7 +114,6 @@ export default function Disputes() {
 
   return (
     <div className="min-h-screen bg-[#f4f6f9]">
-      <Header />
 
       <div className="bg-white border-b border-gray-300 px-10 py-6">
         <h1 className="text-3xl font-bold tracking-wide text-[#434E78] text-center">
