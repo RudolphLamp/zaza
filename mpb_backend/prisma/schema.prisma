@@ -6,18 +6,39 @@
 
 generator client {
   provider = "prisma-client"
-  output   = "../src/generated/prisma"
+  output = "../src/generatedPrisma"
 }
 
 datasource db {
   provider = "postgresql"
 }
 
+enum Priority {
+  low
+  medium
+  high
+  critical
+}
+
+enum Status {
+  pending
+  inProgress
+  qualityReview
+  resolved
+}
+
+enum Department {
+  electrical
+  plumbing
+  structural
+  general
+}
+
 model work_order {
   work_order_id    Int               @id @default(autoincrement())
-  priority         String
+  priority         Priority
   created_at       DateTime          @default(now())
-  status           String            @default("Pending")
+  status           Status            @default(pending)
   fault_id         Int      //fk for faults
   category_id      Int      //fk for fault_categories
   group_id        Int
@@ -32,7 +53,7 @@ model work_order {
 model fault_categories{
   parent_category           String
   subcategory_name          String
-  department_assigned       String
+  department_assigned       Department
   description               String
   default_priority          String
   active_status             Boolean  @default(true)
