@@ -72,14 +72,14 @@ function TeamList({ units }: { units: DispatchedUnit[] }) {
     return <p className="text-gray-500 text-sm mt-2">No teams to display.</p>;
 
   return (
-    <ul className="mt-3 space-y-2 overflow-y-auto max-h-full pr-1">
+    <ul className="mt-3  space-y-2 overflow-y-auto justify-center justify-items-center  max-h-full pr-1">
       {units.map((unit) => (
         <li
           key={unit.id}
-          className="flex items-center justify-between bg-white/60 rounded-lg px-3 py-2 text-sm"
+          className="flex items-center mt-5 w-full  text-black bg-green-500/70 justify-between rounded-lg px-3  py-3 text-sm"
         >
-          <span className="font-semibold text-gray-800">{unit.teamName}</span>
-          <span className="text-gray-500 text-xs">
+          <span className="font-semibold ">{unit.teamName}</span>
+          <span className=" text-black font-bold text-xs text-center">
             {unit.department} · {unit.location}
           </span>
           <span
@@ -136,7 +136,7 @@ export default function DispatchChartCard({
   children,
 }: DispatchChartCardProps) {
   return (
-    <div className="card h-full bg-gray-300 p-5 text-black w-full transition-all duration-300 ease-in-out shadow-sm hover:shadow-lg hover:scale-[1.02] flex flex-col rounded-xl">
+    <div className="card h-full    p-4 text-black w-full transition-all duration-300 ease-in-out shadow-sm hover:shadow-lg hover:scale-[1.02] flex flex-col rounded-xl">
       <h2 className={`font-bold ${size}`}>{title}</h2>
       <div className="flex-1 overflow-hidden">
         {children ?? (
