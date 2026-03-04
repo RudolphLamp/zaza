@@ -27,7 +27,7 @@ export default function UploadEvidencePage({ params }: { params: { id: string } 
         Upload Evidence
       </h1>
 
-      {/* Container */}
+      
       <div className="max-w-2xl mx-auto px-4 space-y-4">
 
         {/* Upload Area */}
@@ -37,13 +37,27 @@ export default function UploadEvidencePage({ params }: { params: { id: string } 
             Add Evidence
           </h3>
 
-          <div className="bg-base-200 border-2 border-dashed border-base-300 rounded-xl p-8 flex flex-col items-center justify-center min-h-48 space-y-4">
+          <div className="bg-base-200 border-2 border-dashed border-base-300 rounded-xl p-8 flex flex-col items-center justify-center min-h-96 space-y-4">
             <Image size={40} className="opacity-50" />
             <p className="text-sm text-base-content opacity-60 text-center">
               Drag and drop files here or click to browse
             </p>
           </div>
         </div>
+
+        {/* Notes Section */}
+        <div className="bg-base-100 rounded-2xl p-6 shadow-sm space-y-4">
+          <h3 className="font-semibold text-lg">Notes</h3>
+          <textarea
+            placeholder="Add any notes about the work completed..."
+            className="textarea textarea-bordered w-full min-h-32 rounded-xl"
+          />
+        </div>
+
+        {/* Submit Button */}
+        <button className="btn btn-primary w-full">
+          Submit Evidence
+        </button>
 
       </div>
 
