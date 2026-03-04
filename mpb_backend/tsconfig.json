@@ -7,6 +7,15 @@
     "strict": true,
     "esModuleInterop": true,
     "forceConsistentCasingInFileNames": true,
-    "skipLibCheck": true
-  }
+    "skipLibCheck": true,
+    "emitDecoratorMetadata": true,
+    "experimentalDecorators": true
+  },
+  "exclude": [
+    "tests",
+    "**/*.test.ts",
+    "src/user/data-source.ts",
+    "src/user/ORMinit.ts",
+    "src/user/entity/**/*"
+  ]
 }
