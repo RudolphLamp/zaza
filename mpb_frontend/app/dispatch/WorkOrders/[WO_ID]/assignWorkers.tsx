@@ -78,7 +78,7 @@ export default function AssignedWorkers({ names }: workerProp) {
             {remainingWorkers.length > 0 ? (
                 <>
             <select
-            className="select select-bordered w-1/2"
+            className="select select-bordered w-1/2 text-white font-bold"
             value={selectedWorker}
             onChange={(e) => {
                 setSelectedWorker(e.target.value);
