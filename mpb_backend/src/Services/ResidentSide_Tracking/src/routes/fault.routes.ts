@@ -10,9 +10,8 @@ import {
 
     get_location_faults,
 
-    get_fault_by_ref_num,
     get_fault_status,
-    remove_fault,    
+    
 } from "../controllers/fault.controller";
 
 
@@ -22,9 +21,6 @@ const router = Router();
 router.get("/generate" , create_ref_num);
 
 //GET
-// Track by reference number
-router.get("/fault/ref-num/:ref_num", get_fault_by_ref_num);
-
 //status lookup
 router.get("/fault/status/ref/:ref_num", get_fault_status);
 
@@ -42,8 +38,5 @@ router.get("/user/:user_id/fault/count", get_user_fault_count);
 
 // Faults in a GPS area
 router.get("/faults/lon/:longitude/lat/:latitude", get_location_faults)
-
-//DELETE
-router.delete("/fault/remove/:ref_num", remove_fault);
 
 export default router;

@@ -225,35 +225,6 @@ export const get_fault_details = async (req: Request, res: Response) => {
     }
 };
 
-export const get_fault_by_ref_num = async (req: Request, res: Response) => {
-    try {
-
-        const ref_num = req.params.ref_num as string;
-
-        const faultRepo = AppDataSource.getRepository(Fault);
-
-        const fault = await faultRepo.findOne({
-            where: {
-                refNum: ref_num
-            }
-        });
-
-        if (!fault) {
-            return res.status(404).json({
-                response: "Fault not found"
-            });
-        }
-
-        res.status(200).json(fault);
-
-    } catch (error) {
-        res.status(500).json({
-            response: "Failed to retrieve fault",
-            error
-        });
-    }
-};
-
 export const get_fault_status = async (req: Request, res: Response) => {
     try {
 
@@ -313,53 +284,3 @@ export const get_user_fault_count = async (req: Request, res: Response) => {
         });
     }
 };
-
-//DELETE
-export const remove_fault = async(req: Request, res: Response) => {
-    try{
-        const fault_ref = req.params.ref_num as string;
-        // const { fault_ref } = req.params
-
-        if(!fault_ref){
-            res.status(400).json({
-                response: "Please enter a reference number "
-            });
-        }
-
-        const faultRepo = AppDataSource.getRepository(Fault);
-
-        const fault = await faultRepo.findOne({
-            where: {
-                refNum : fault_ref
-            }
-        });
-
-        if(!fault){
-            if(!fault_ref){
-            return res.status(404).json({
-                response: "Fault not found"
-                });
-            }
-        }
-        
-        if (fault!.status !== FaultStatus.LOGGED) {
-            return res.status(403).json(
-            {
-                response: "Cannot delete a fault that is already in progress"
-            });
-        }
-
-        await faultRepo.remove(fault!)
-
-    return  res.status(200).json(
-        { 
-            response: "Fault was successfully deleted" 
-        });
-    }
-    catch(err){
-        res.status(500).json({
-            response:
-            "Error occurred while trying to delete fault"
-        })
-    }
-}
