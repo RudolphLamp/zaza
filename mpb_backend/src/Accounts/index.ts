@@ -283,8 +283,6 @@ router.post("/makePayment", async(req:Request, res: Response)=>{
 			});
 
 			if(!account){
-				
-				res.status(400).json({success:false, error:"Account could not be found"});
 				throw new Error(`Account ${account_id} could not be found`);
 			}
 
@@ -378,7 +376,7 @@ router.post("/makePayment", async(req:Request, res: Response)=>{
 				}
 			});
 
-			return {account:postAcc, payment: payment}
+			return payment
 	
 		});
 
@@ -386,6 +384,11 @@ router.post("/makePayment", async(req:Request, res: Response)=>{
 		
 
 	}catch(error){
+
+		if(error instanceof Error && error.message.includes('could not be found')){
+			return res.status(404).json({success:false, error: error.message
+			});
+		}
 
 		res.status(500).json({success:false, error: (error as Error).message});
 	}

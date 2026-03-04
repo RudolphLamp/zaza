@@ -13,18 +13,13 @@ enum DisputeStatus {
   RESOLVED
 }
 
-enum PaymentStatus {
-  SUCCESS
-  FAILED
-}
-
 model Payment {
   payment_id         Int       @id @default(autoincrement())
   account_id         Int
   amount             Decimal   @db.Decimal(10, 2)
   payment_date       DateTime? @default(now()) @db.Timestamp(6)
   payment_method     String?   @db.VarChar(50)
-  status             PaymentStatus    @default(SUCCESS)
+  status             String?    @default("SUCCESS")
   receipt_number     Int       @unique @default(autoincrement())
   municipal_accounts Account   @relation(fields: [account_id], references: [account_id], onDelete: Cascade, onUpdate: NoAction)
 
