@@ -10,7 +10,6 @@ import accountsRoutes from "./Accounts";
 import servicesRoutes from "./Services";
 import dispatchRoutes from "./Dispatch";
 import fieldOpsRoutes from "./FieldOps";
-import { auth } from "./user/auth.config";
 import { toNodeHandler } from "better-auth/node";
 
 const app = express();
@@ -19,10 +18,7 @@ const PORT = process.env.PORT || 3001;
 app.use(cors());
 app.use(express.json());
 
-/**
- * 🔐 Proper Better Auth + Express integration
- */
-app.use("/api/auth", toNodeHandler(auth));
+
 
 /**
  * Example route
