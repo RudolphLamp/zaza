@@ -1,12 +1,25 @@
 "use client"
 import { useState } from "react";
 
+const availableWorkers = [
+    "ALice Johnson",
+    "Benedict Smith",
+    "Charlie Zondo",
+    "Bob Smith",
+    "Sphiso Prince",
+    "Sophie Baek",
+    "Fatima Reddy",
+
+];
+
 interface workerProp {
     names: string[];
 }
 
 export default function AssignedWorkers({ names }: workerProp) {
     const [assignedWorkers, setAssignedWorkers] = useState<string[]>(names);
+    const [selectedWorker, setSelectedWorker] = useState<string>("");
+
     return (
         <div className="flex flex-col gap-3 p-2 w-full items-center">
             <h1 className=" text-2xl ">Assigned workers</h1>
@@ -26,6 +39,22 @@ export default function AssignedWorkers({ names }: workerProp) {
             {/*Divider */}
             <div className="divider w-full">Add Worker</div>
 
+            {/* Dropdown for selecting worker*/}
+            <select
+            className="select select-bordered w-1/2"
+            value={selectedWorker}
+            onChange={(e) => setSelectedWorker(e.target.value)}
+            >
+                <option value="">Select a worker...</option>
+                {availableWorkers
+                    .filter((w) => !assignedWorkers.includes(w))
+                    .map((worker) =>(
+                        <option key={worker} value={worker}>
+                            {worker}
+                        </option>
+                    ))}
+                
+            </select>
 
         </div>
     );
