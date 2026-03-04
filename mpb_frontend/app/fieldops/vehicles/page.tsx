@@ -3,6 +3,8 @@ import { useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Home } from "lucide-react";
 import { ComponentType } from "react";
+import { useRouter } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { FaTruck, FaShuttleVan, FaTractor } from "react-icons/fa";
 
 type VehicleType = "All" | "Tow Truck" | "Service Van" | "Tractor";
@@ -18,23 +20,27 @@ interface VehicleItem {
 const VEHICLE_TYPES: VehicleType[] = ["All", "Tow Truck", "Service Van", "Tractor"];
 
 const VEHICLE_ITEMS: VehicleItem[] = [
-  { id: 1, name: "Truck A", type: "Tow Truck",   icon: FaTruck,      inUse: false },
-  { id: 2, name: "Truck B", type: "Tow Truck",   icon: FaTruck,      inUse: true  },
-  { id: 3, name: "Truck C", type: "Tow Truck",   icon: FaTruck,      inUse: false },
-  { id: 4, name: "Van A",   type: "Service Van", icon: FaShuttleVan, inUse: false },
-  { id: 5, name: "Van B",   type: "Service Van", icon: FaShuttleVan, inUse: false  },
-  { id: 6, name: "Van C",   type: "Service Van", icon: FaShuttleVan, inUse: false },
-  { id: 7, name: "Tractor A", type: "Tractor",   icon: FaTractor,      inUse: false },
-  { id: 8, name: "Tractor B", type: "Tractor",   icon: FaTractor,      inUse: true  },
-  { id: 9, name: "Tractor C", type: "Tractor",   icon: FaTractor,      inUse: false },
-  { id: 10, name: "Van D",   type: "Service Van", icon: FaShuttleVan, inUse: false },
-  { id: 11, name: "Van E",   type: "Service Van", icon: FaShuttleVan, inUse: false  },
-  { id: 12, name: "Van F",   type: "Service Van", icon: FaShuttleVan, inUse: false },
+  { id: 1,  name: "Truck A",   type: "Tow Truck",   icon: FaTruck,      inUse: false },
+  { id: 2,  name: "Truck B",   type: "Tow Truck",   icon: FaTruck,      inUse: true  },
+  { id: 3,  name: "Truck C",   type: "Tow Truck",   icon: FaTruck,      inUse: false },
+  { id: 4,  name: "Van A",     type: "Service Van", icon: FaShuttleVan, inUse: false },
+  { id: 5,  name: "Van B",     type: "Service Van", icon: FaShuttleVan, inUse: false },
+  { id: 6,  name: "Van C",     type: "Service Van", icon: FaShuttleVan, inUse: false },
+  { id: 7,  name: "Tractor A", type: "Tractor",     icon: FaTractor,    inUse: false },
+  { id: 8,  name: "Tractor B", type: "Tractor",     icon: FaTractor,    inUse: true  },
+  { id: 9,  name: "Tractor C", type: "Tractor",     icon: FaTractor,    inUse: false },
+  { id: 10, name: "Van D",     type: "Service Van", icon: FaShuttleVan, inUse: false },
+  { id: 11, name: "Van E",     type: "Service Van", icon: FaShuttleVan, inUse: false },
+  { id: 12, name: "Van F",     type: "Service Van", icon: FaShuttleVan, inUse: false },
 ];
 
 export default function SelectVehiclesPage() {
-  const [search, setSearch]         = useState("");
-  const [type, setType]             = useState<VehicleType>("All");
+  const router       = useRouter();
+  const searchParams = useSearchParams();
+
+  const [search, setSearch]           = useState("");
+  const [type, setType]               = useState<VehicleType>("All");
+  const [selectedIds, setSelectedIds] = useState<number[]>([]);
 
   const filtered = VEHICLE_ITEMS.filter((item) => {
     const matchSearch = item.name.toLowerCase().includes(search.toLowerCase()) ||
@@ -42,6 +48,11 @@ export default function SelectVehiclesPage() {
     const matchType   = type === "All" || item.type === type;
     return matchSearch && matchType;
   });
+
+  const toggleSelect = (id: number) =>
+    setSelectedIds((prev) =>
+      prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id]
+    );
 
   return (
     <div className="bg-base-200 min-h-screen pb-6">
@@ -91,6 +102,7 @@ export default function SelectVehiclesPage() {
       <div className="grid grid-cols-3 gap-12 px-4">
         {filtered.map((item) => {
           const Icon = item.icon;
+          const isSelected = selectedIds.includes(item.id);
           return (
             <div
               key={item.id}
@@ -109,7 +121,14 @@ export default function SelectVehiclesPage() {
               {item.inUse ? (
                 <span className="badge badge-ghost text-xs">In Use</span>
               ) : (
-                <div className="h-8" />
+                <button
+                  onClick={() => toggleSelect(item.id)}
+                  className={`btn btn-sm rounded-full px-10 ${
+                    isSelected ? "btn-neutral" : "btn-outline"
+                  }`}
+                >
+                  {isSelected ? "✓ Selected" : "Select"}
+                </button>
               )}
             </div>
           );
