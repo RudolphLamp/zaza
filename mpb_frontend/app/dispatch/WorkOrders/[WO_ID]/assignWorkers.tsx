@@ -19,12 +19,22 @@ interface workerProp {
 export default function AssignedWorkers({ names }: workerProp) {
     const [assignedWorkers, setAssignedWorkers] = useState<string[]>(names);
     const [selectedWorker, setSelectedWorker] = useState<string>("");
+    const [error, setError] = useState<string>("");
 
     //adding worker to the assigned list 
     const handleAddWorker = () => {
-        if(!selectedWorker) return;
+        if(!selectedWorker) {
+            setError("Please select a worker first.");
+            return;
+        }
+        if(assignedWorkers.includes(selectedWorker)){
+            setError(`${selectedWorker} is already assigned.`);
+            return;
+        }
+        
         setAssignedWorkers([...assignedWorkers, selectedWorker]);
         setSelectedWorker("");
+        setError("");
     };
 
     const handleRemoveWorker = (name: string) => {
@@ -63,7 +73,10 @@ export default function AssignedWorkers({ names }: workerProp) {
             <select
             className="select select-bordered w-1/2"
             value={selectedWorker}
-            onChange={(e) => setSelectedWorker(e.target.value)}
+            onChange={(e) => {
+                setSelectedWorker(e.target.value);
+                setError("");
+            }}
             >
                 <option value="">Select a worker...</option>
                 {availableWorkers
@@ -75,6 +88,9 @@ export default function AssignedWorkers({ names }: workerProp) {
                     ))}
                 
             </select>
+
+            {/*error message */}
+            {error && <p className="text-red-500 text-sm">{error}</p>}
 
             {/*added button*/}
             <button 
