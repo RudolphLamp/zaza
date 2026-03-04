@@ -1,8 +1,10 @@
 "use client";
 import Link from "next/link";
 import { ArrowLeft, Home, Image, Camera } from "lucide-react";
+import { use } from "react";
 
-export default function UploadEvidencePage({ params }: { params: { id: string } }) {
+export default function UploadEvidencePage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = use(params);
 
   return (
     <div className="bg-base-200 min-h-screen pb-6">
@@ -10,7 +12,7 @@ export default function UploadEvidencePage({ params }: { params: { id: string } 
       {/* Header */}
       <div className="flex items-center justify-between px-4 pt-4 pb-2">
         <Link
-          href={`/fieldops/work-orders/${params.id}`}
+          href={`/fieldops/work-orders/${id}`}
           className="btn btn-sm btn-outline flex items-center gap-1"
         >
           <ArrowLeft size={16} />
