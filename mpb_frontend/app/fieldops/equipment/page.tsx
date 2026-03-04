@@ -12,17 +12,18 @@ interface EquipmentItem {
     name: string;
     category: Category;
     icon: ComponentType<{ size?: number; className?: string }>;
+    inUse: boolean;
 }
 
 const CATEGORIES: Category[] = ["All", "Power Tools", "Hand Tools", "Safety Gear"];
 
 const EQUIPMENT_ITEMS: EquipmentItem[] = [
-        { id: 1, name: "Drill A",     category: "Power Tools", icon: GiDrill},
-        { id: 2, name: "Screwdriver", category: "Hand Tools",  icon: GiScrewdriver},
-        { id: 3, name: "Drill B",     category: "Power Tools", icon: GiDrill},
-        { id: 4, name: "Wrench",      category: "Hand Tools",  icon: FaWrench},
-        { id: 5, name: "Drill C",     category: "Power Tools", icon: GiDrill},
-        { id: 6, name: "Hammer",      category: "Hand Tools",  icon: GiHammerNails},
+        { id: 1, name: "Drill A",     category: "Power Tools", icon: GiDrill, inUse: false},
+        { id: 2, name: "Screwdriver", category: "Hand Tools",  icon: GiScrewdriver, inUse: false},
+        { id: 3, name: "Drill B",     category: "Power Tools", icon: GiDrill, inUse: false},
+        { id: 4, name: "Wrench",      category: "Hand Tools",  icon: FaWrench, inUse: false},
+        { id: 5, name: "Drill C",     category: "Power Tools", icon: GiDrill, inUse: false},
+        { id: 6, name: "Hammer",      category: "Hand Tools",  icon: GiHammerNails, inUse: false},
 ];
 
 export default function SelectEquipmentPage() {
@@ -85,21 +86,24 @@ export default function SelectEquipmentPage() {
         </select>
       </div>
 
-      {/* Equipment Grid */}
-      <div className="grid grid-cols-3 gap-12 px-4">
-        {filtered.map((item) => {
-          const Icon = item.icon;
-          const isSelected = selectedIds.includes(item.id);
-          return (
-            <div key={item.id} className="flex flex-col items-center gap-8">
-              <div className="w-75 aspect-square rounded-full bg-base-300 flex items-center justify-center overflow-hidden">
-                <Icon size={48} className="text-base-content" />
-              </div>
+    {/* Equipment Grid */}
+    <div className="grid grid-cols-3 gap-12 px-4">
+      {filtered.map((item) => {
+        const Icon = item.icon;
+        const isSelected = selectedIds.includes(item.id);
+        return (
+          <div key={item.id} className={`flex flex-col items-center gap-8 ${
+            item.inUse ? "opacity-40" : ""
+          }`}>
+            <div className="w-75 aspect-square rounded-full bg-base-300 flex items-center justify-center overflow-hidden">
+              <Icon size={48} className="text-base-content" />
+            </div>
 
-              <p className="text-sm font-medium text-base-content text-center">{item.name}</p>
+            <p className="text-sm font-medium text-base-content text-center">{item.name}</p>
 
-              {/*Select button */}
-
+            {item.inUse ? (
+              <span className="badge badge-ghost text-xs">In Use</span>
+            ) : (
               <button
                 onClick={() => toggleSelect(item.id)}
                 className={`btn btn-m rounded-full px-20 ${
@@ -108,10 +112,11 @@ export default function SelectEquipmentPage() {
               >
                 {isSelected ? "✓ Selected" : "Select"}
               </button>
-            </div>
-          );
-        })}
-      </div>
+            )}
+          </div>
+        );
+      })}
+    </div>
 
     </div>
   );
