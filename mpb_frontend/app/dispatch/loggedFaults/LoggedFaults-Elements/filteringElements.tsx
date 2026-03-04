@@ -1,4 +1,5 @@
 import { ReactNode } from "react";
+import { ChevronDown } from 'lucide-react';
 
 interface containerProp {
     children: ReactNode;
@@ -6,7 +7,7 @@ interface containerProp {
 
 export default function LFfilterContainer({ children }: containerProp) {
     return (
-        <div className="w-3/4 flex flex-col md:flex-row justify-between items-center gap-4 px-10 mb-1 mx-auto">
+        <div className="w-3/4 flex flex-row justify-between items-center gap-4 mb-1 mx-auto">
             {children}
         </div>
     );
@@ -31,16 +32,18 @@ export function LFsearchBar() {
 }
 export function LFsortBy() {
     return (
-        <div className="  dropdown dropdown-center  text-black px-5">
+        <div className="  dropdown dropdown-end  text-black">
             <div className="flex items-center " >
                 <p className="text-center font-bold ">Sort by:</p>
                 <div tabIndex={0} role="button" className="btn mx-2 m-1 bg-gray-300 text-black">
-                    dropdown {/* add lucide chevron */}
-                </div>
+                    <ChevronDown size={16} />
+                </div>    
             </div>
             <ul tabIndex={-1} className="dropdown-content menu outline outline-black bg-gray-300 rounded-box z-200 w-52 p-2 shadow-sm">
-                <li><a>Item 1</a></li>
-                <li><a>Item 2</a></li>
+                <li><a>None</a></li>
+                <li><a>Location</a></li>
+                <li><a>Priority</a></li>
+                <li><a>Category</a></li>
             </ul>
         </div>
     )

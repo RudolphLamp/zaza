@@ -7,7 +7,7 @@ import LoggedFaultsTable from "./LoggedFaults-Elements/dispatch-LF-table";
 export default function LoggedFaults() {
 
     return (
-        <div className="h-screen bg-gray-200 justify-center content-center w-full text-center overflow-y-hidden ">
+        <div className="h-screen bg-gray-200 justify-center content-center w-full text-center overflow-y-auto ">
             <h1 className="text-4xl text-black">Fault center</h1>
             <div className="h-full p-10">
                 <LoggedFaultsTable />

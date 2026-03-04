@@ -1,6 +1,7 @@
 "use client"
 export interface TRprop {
     rowNumber: number;
+    isSelected?: boolean;
     faultId?: string;
     dateTime?: string;
     category?: string;
@@ -10,13 +11,35 @@ export interface TRprop {
 }
 
 export default function LFData({
-    rowNumber, faultId, dateTime, category, location, priority, status
+    rowNumber, isSelected, faultId, dateTime, category, location, priority, status
 }: TRprop) {
+
+    const getPriorityColor = (priority?: string) => {
+        switch(priority) {
+            case "Critical":
+                return "bg-red-500 text-white";
+            case "High":
+                return "bg-orange-500 text-white";
+            case "Medium":
+                return "bg-yellow-500 text-black";
+            case "Low":
+                return "bg-green-500 text-white";
+            default:
+                return "bg-gray-300 text-black";
+        }
+    };
+
+    
     return (
         <tr className="even:bg-black/5 hover:bg-gray-500/50 group">
             <th className="bg-gray-300 group-hover:bg-gray-500">
                 {rowNumber}
             </th>
+
+
+            <DispatchTD>
+                <input type="checkbox" className="checkbox checkbox-sm border-black-600 bg-gray-400 checked:border-green-500 checked:bg-green-400 checked:text-green-800"></input>
+            </DispatchTD>
 
             <DispatchTD>{faultId || "cell"}</DispatchTD>
             <DispatchTD>{dateTime || "cell"}</DispatchTD>
@@ -25,11 +48,9 @@ export default function LFData({
 
 
             <DispatchTD>
-                {priority === "Critical" ? (
-                    <div className="badge badge-error">{priority}</div>
-                ) : (
-                    <div className="badge badge-info">{priority || "cell"}</div>
-                )}
+                <span className={`px-3 py-0.5 rounded-full text-m font-bold ${getPriorityColor(priority)}`}>
+                    {priority}
+                </span>
             </DispatchTD>
 
             <DispatchTD>{status || "cell"}</DispatchTD>
