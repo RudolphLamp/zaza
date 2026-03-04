@@ -27,6 +27,10 @@ export default function AssignedWorkers({ names }: workerProp) {
         setSelectedWorker("");
     };
 
+    const handleRemoveWorker = (name: string) => {
+        setAssignedWorkers(assignedWorkers.filter((w) => w !== name));
+    };
+
 
     return (
         <div className="flex flex-col gap-3 p-2 w-full items-center">
@@ -41,6 +45,14 @@ export default function AssignedWorkers({ names }: workerProp) {
             {assignedWorkers.map((workerName, index) =>(
                 <div key={index} className="flex items-center justify-between gap-2 w-1/2 bg-gray-50 border border-gray-300 rounded-lg px-4 py-2">
                     <span className="text-sm">{workerName}</span>
+
+                    {/*remove button-cross*/}
+                    <button
+                    onClick={() => handleRemoveWorker(workerName)}
+                    className="btn btn-ghost btn-xs text-red-400 hover:text-red-600"
+                    >
+                        ✕
+                    </button>
                 </div>
             ))}
 
