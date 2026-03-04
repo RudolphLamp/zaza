@@ -9,7 +9,7 @@ interface Dispute {
   reason: string;
   description: string;
   status: string;
-  created_at: string;
+  submitted_at: string;
 }
 
 interface DisputeApiResponse {
@@ -227,7 +227,7 @@ export default function Disputes() {
                 ) : (
                   disputes.map((d) => (
                     <tr key={d.dispute_id} className="hover:bg-gray-200">
-                      <td>{new Date(d.created_at).toLocaleDateString()}</td>
+                      <td>{d.submitted_at ? new Date(d.submitted_at).toLocaleDateString() : "N/A"}</td>
                       <td>REF-{d.dispute_id}</td>
                       <td>{d.reason}</td>
                       <td>{d.status}</td>
