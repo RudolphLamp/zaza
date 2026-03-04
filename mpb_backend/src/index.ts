@@ -10,7 +10,8 @@ import accountsRoutes from "./Accounts";
 import servicesRoutes from "./Services";
 import dispatchRoutes from "./Dispatch";
 import fieldOpsRoutes from "./FieldOps";
-import { toNodeHandler } from "better-auth/node";
+import "reflect-metadata";
+import { initORM } from "./user/ORMinit";
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -48,6 +49,18 @@ app.get("/openapi.json", (req, res) => {
  */
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 
+// method required to initialise datasource for typeORM
+const callORMInit = async () => {
+    try{
+        await initORM();
+    }
+    catch(error){
+        console.error("User Team TypeORM initialisation failed", error);
+        process.exit(1);
+    }
+};
+
+callORMInit();
 app.listen(PORT, () => {
   console.log(`Backend running on http://localhost:${PORT}`);
   console.log(`Swagger docs available at http://localhost:${PORT}/api-docs`);
