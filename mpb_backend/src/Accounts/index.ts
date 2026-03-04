@@ -259,13 +259,20 @@ router.post("/makePayment", async(req:Request, res: Response)=>{
 
 		const{account_id,amount,payment_method, payment_for}=req.body;
 
-		if (!account_id || !amount || !payment_method){
+		if (!account_id || !amount || !payment_method|| !payment_for){
 
 			return res.status(400).json({
 				success: false,
-				error: "Missing fields: account_id, amount and/or payment_method"
+				error: "Missing fields: account_id, amount, payment_method and/or payment_for"
 			});
 		}
+
+		if(payment_for!=="water"&&payment_for!=="electricity"){
+            return res.status(400).json({
+                success: false,
+                error: "payment_for must be either 'water' or 'electricity'"
+            });
+        }
 
 		const result=await prisma.$transaction(async (tx)=>{
 
@@ -285,6 +292,7 @@ router.post("/makePayment", async(req:Request, res: Response)=>{
 			let interest=account.interest?Number(account.interest):0;
 			let rates=account.rates_taxes_due?Number(account.rates_taxes_due):0;
 			let amountRemaining=Number(amount);
+			let adjustments=account.adjustments?Number(account.adjustments):0;
 
 			if(arrears>0){
                 const deduction=Math.min(arrears, amountRemaining);
@@ -304,12 +312,59 @@ router.post("/makePayment", async(req:Request, res: Response)=>{
                 amountRemaining-=deduction;
             }
 
+			let water=account.water_due?Number(account.water_due):0;
+			let electricity=account.electricity_due?Number(account.electricity_due):0;
+
+			if(payment_for==="water"){
+
+				if(water>0&&amountRemaining>0){
+                	const deduction=Math.min(water, amountRemaining);
+					water-=deduction;
+					amountRemaining-=deduction;
+            	}	
+
+				//Applying remaining amount to electricity
+				if(electricity>0&&amountRemaining>0){
+					const deduction=Math.min(electricity, amountRemaining);
+					electricity-=deduction;
+					amountRemaining-=deduction;
+           		}
+
+			}else if(payment_for==="electricity"){
+
+				if(electricity>0&&amountRemaining>0){
+					const deduction=Math.min(electricity, amountRemaining);
+					electricity-=deduction;
+					amountRemaining-=deduction;
+           		}
+
+				//Applying remaining amount to water
+				if(water>0&&amountRemaining>0){
+                	const deduction=Math.min(water, amountRemaining);
+					water-=deduction;
+					amountRemaining-=deduction;
+            	}	
+
+			}
+
+			if(adjustments>0&&amountRemaining>0){
+                const deduction=Math.min(adjustments, amountRemaining);
+                adjustments-=deduction;
+                amountRemaining-=deduction;
+            }
+
+			const newBalance=(arrears+interest+rates+water+electricity+adjustments)-amountRemaining;
+
 			const postAcc=await tx.account.update({
 				where: { account_id: account_id},
 				data:{ 
 					arrears : arrears, 
 					interest:interest,
 					rates_taxes_due: rates,
+					water_due: water,
+					electricity_due:electricity,
+					adjustments:adjustments,
+					balance:newBalance,
 					last_payment_date:new Date()
 				}
 			});
