@@ -9,6 +9,24 @@ export default function FileInput() {
     const inputRef = useRef<HTMLInputElement>(null)
 
     //Handlers
+    function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
+        const file = e.target.files?.[0] ?? null
+
+        setError(null)
+        setPreviewUrl(null)
+        setFileName(null)
+
+        if (!file) return
+
+        if (file.size > MAX_SIZE_MB * 1024 * 1024) {
+            setError(`File is too large. Max size is ${MAX_SIZE_MB}MB.`)
+            if (inputRef.current) inputRef.current.value = ""
+            return
+        }
+
+        setFileName(file.name)
+        setPreviewUrl(URL.createObjectURL(file))
+    }
     return (
         <fieldset className="fieldset px-4 ">
             <legend className="fieldset-legend text-black text-left ">Upload an image</legend>
