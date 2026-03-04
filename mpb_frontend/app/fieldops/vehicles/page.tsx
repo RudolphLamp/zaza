@@ -54,6 +54,19 @@ export default function SelectVehiclesPage() {
       prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id]
     );
 
+  const handleFinish = () => {
+
+    const equipmentParam = searchParams.get("equipment") ?? "";
+
+    router.push(`/fieldops/confirmation?equipment=${equipmentParam}&vehicles=${selectedIds.join(",")}`);
+  };
+
+  const handleSkip = () => {
+    const equipmentParam = searchParams.get("equipment") ?? "";
+
+    router.push(`/fieldops/confirmation?equipment=${equipmentParam}&vehicles=`);
+  };
+
   return (
     <div className="bg-base-200 min-h-screen pb-6">
 
@@ -133,6 +146,31 @@ export default function SelectVehiclesPage() {
             </div>
           );
         })}
+      </div>
+
+      {/* Shows them the selected tool count*/ }
+      <p className="text-sm text-base-content opacity-60 text-center mt-8">
+        {selectedIds.length} vehicle{selectedIds.length !== 1 ? "s" : ""} selected
+      </p>
+
+      {/* Finish Button — disabled until at least one item is selected */}
+      <div className="flex justify-center items-center mt-4 gap-4">
+        <button
+          onClick={handleFinish}
+          disabled={selectedIds.length === 0}
+          className="btn btn-neutral rounded-2xl text-lg disabled:opacity-40 w-80"
+        >
+          Finish
+        </button>
+        {/* Skip — Should they not need a vehicle*/}
+        {selectedIds.length === 0 && (
+          <button
+            onClick={handleSkip}
+              className="btn btn-ghost btn-sm rounded-2xl text-base-content opacity-60"
+          >
+            Skip — no vehicle needed
+          </button>
+        )}
       </div>
 
     </div>
