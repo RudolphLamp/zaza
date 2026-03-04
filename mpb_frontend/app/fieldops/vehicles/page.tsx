@@ -34,7 +34,6 @@ const VEHICLE_ITEMS: VehicleItem[] = [
   { id: 12, name: "Van F",     type: "Service Van", icon: FaShuttleVan, inUse: false },
 ];
 
-// When API is connected this comes from the backend
 const EQUIPMENT_NAMES: Record<number, string> = {
   1: "Drill A", 2: "Screwdriver A", 3: "Drill B", 4: "Wrench A",
   5: "Drill C", 6: "Hammer A",      7: "Wrench B", 8: "Drill D",
@@ -46,17 +45,17 @@ export default function SelectVehiclesPage() {
   const searchParams = useSearchParams();
   const modalRef     = useRef<HTMLDialogElement>(null);
 
-  const [search, setSearch]           = useState("");
-  const [type, setType]               = useState<VehicleType>("All");
-  const [selectedIds, setSelectedIds] = useState<number[]>([]);
+  const [vehicleItems, setVehicleItems]   = useState<VehicleItem[]>(VEHICLE_ITEMS);
+  const [search, setSearch]               = useState("");
+  const [type, setType]                   = useState<VehicleType>("All");
+  const [selectedIds, setSelectedIds]     = useState<number[]>([]);
 
-  // Parse equipment IDs that were passed from the equipment page
   const equipmentParam = searchParams.get("equipment") ?? "";
   const selectedEquipmentIds = equipmentParam
     ? equipmentParam.split(",").map(Number).filter(Boolean)
     : [];
 
-  const filtered = VEHICLE_ITEMS.filter((item) => {
+  const filtered = vehicleItems.filter((item) => {
     const matchSearch = item.name.toLowerCase().includes(search.toLowerCase()) ||
                         item.type.toLowerCase().includes(search.toLowerCase());
     const matchType   = type === "All" || item.type === type;
@@ -68,15 +67,23 @@ export default function SelectVehiclesPage() {
       prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id]
     );
 
-  const handleFinish = () => modalRef.current?.showModal();
-  const handleSkip   = () => modalRef.current?.showModal();
+  const handleFinish = () => {
+    setVehicleItems((prev) =>
+      prev.map((item) =>
+        selectedIds.includes(item.id) ? { ...item, inUse: true } : item
+      )
+    );
+    modalRef.current?.showModal();
+  };
+
+  const handleSkip = () => modalRef.current?.showModal();
 
   const handleConfirm = () => {
     modalRef.current?.close();
     router.push("/fieldops/work-orders");
   };
 
-  const selectedVehicleNames = VEHICLE_ITEMS
+  const selectedVehicleNames = vehicleItems
     .filter((v) => selectedIds.includes(v.id))
     .map((v) => v.name);
 
@@ -93,11 +100,7 @@ export default function SelectVehiclesPage() {
           <ArrowLeft size={16} />
           back
         </Link>
-        <div className="avatar placeholder">
-          <div className="bg-neutral text-neutral-content rounded-full w-9">
-            <span className="text-sm font-bold">G</span>
-          </div>
-        </div>
+
         <Link href="/fieldops" className="btn btn-circle btn-outline">
           <Home size={20} />
         </Link>
@@ -189,7 +192,7 @@ export default function SelectVehiclesPage() {
         )}
       </div>
 
-      {/* ── Confirmation Modal ── */}
+      {/* Confirmation Modal */}
       <dialog ref={modalRef} className="modal">
         <div className="modal-box space-y-4">
 

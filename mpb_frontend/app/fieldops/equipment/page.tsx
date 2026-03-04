@@ -19,28 +19,29 @@ interface EquipmentItem {
 const CATEGORIES: Category[] = ["All", "Power Tools", "Hand Tools", "Safety Gear"];
 
 const EQUIPMENT_ITEMS: EquipmentItem[] = [
-  { id: 1, name: "Drill A",     category: "Power Tools", icon: GiDrill,       inUse: false },
-  { id: 2, name: "Screwdriver A", category: "Hand Tools",  icon: GiScrewdriver, inUse: false  },
-  { id: 3, name: "Drill B",     category: "Power Tools", icon: GiDrill,       inUse: false },
-  { id: 4, name: "Wrench A",      category: "Hand Tools",  icon: FaWrench,      inUse: false },
-  { id: 5, name: "Drill C",     category: "Power Tools", icon: GiDrill,       inUse: false },
-  { id: 6, name: "Hammer A",      category: "Hand Tools",  icon: GiHammerNails, inUse: true },
-  { id: 7, name: "Wrench B",      category: "Hand Tools",  icon: FaWrench,      inUse: false },
-  { id: 8, name: "Drill D",     category: "Power Tools", icon: GiDrill,       inUse: false  },
-  { id: 9, name: "Hammer B",      category: "Hand Tools",  icon: GiHammerNails, inUse: false },
-  { id: 10, name: "Safety Gloves",    category: "Safety Gear",  icon: GiGloves,  inUse: false },
-  { id: 11, name: "Boots",     category: "Safety Gear", icon: GiBoots,     inUse: false  },
-  { id: 12, name: "Boots",      category: "Safety Gear",  icon: GiBoots, inUse: false },
+  { id: 1,  name: "Drill A",        category: "Power Tools", icon: GiDrill,       inUse: false },
+  { id: 2,  name: "Screwdriver A",  category: "Hand Tools",  icon: GiScrewdriver, inUse: false },
+  { id: 3,  name: "Drill B",        category: "Power Tools", icon: GiDrill,       inUse: false },
+  { id: 4,  name: "Wrench A",       category: "Hand Tools",  icon: FaWrench,      inUse: false },
+  { id: 5,  name: "Drill C",        category: "Power Tools", icon: GiDrill,       inUse: false },
+  { id: 6,  name: "Hammer A",       category: "Hand Tools",  icon: GiHammerNails, inUse: true  },
+  { id: 7,  name: "Wrench B",       category: "Hand Tools",  icon: FaWrench,      inUse: false },
+  { id: 8,  name: "Drill D",        category: "Power Tools", icon: GiDrill,       inUse: false },
+  { id: 9,  name: "Hammer B",       category: "Hand Tools",  icon: GiHammerNails, inUse: false },
+  { id: 10, name: "Safety Gloves",  category: "Safety Gear", icon: GiGloves,      inUse: false },
+  { id: 11, name: "Boots",          category: "Safety Gear", icon: GiBoots,       inUse: false },
+  { id: 12, name: "Boots",          category: "Safety Gear", icon: GiBoots,       inUse: false },
 ];
 
 export default function SelectEquipmentPage() {
   const router = useRouter();
 
-  const [search, setSearch]           = useState("");
-  const [category, setCategory]       = useState<Category>("All");
-  const [selectedIds, setSelectedIds] = useState<number[]>([]);
+  const [equipmentItems, setEquipmentItems] = useState<EquipmentItem[]>(EQUIPMENT_ITEMS);
+  const [search, setSearch]                 = useState("");
+  const [category, setCategory]             = useState<Category>("All");
+  const [selectedIds, setSelectedIds]       = useState<number[]>([]);
 
-  const filtered = EQUIPMENT_ITEMS.filter((item) => {
+  const filtered = equipmentItems.filter((item) => {
     const matchSearch   = item.name.toLowerCase().includes(search.toLowerCase());
     const matchCategory = category === "All" || item.category === category;
     return matchSearch && matchCategory;
@@ -53,29 +54,28 @@ export default function SelectEquipmentPage() {
 
   const handleFinish = () => {
     if (selectedIds.length === 0) return;
+    setEquipmentItems((prev) =>
+      prev.map((item) =>
+        selectedIds.includes(item.id) ? { ...item, inUse: true } : item
+      )
+    );
     router.push(`/fieldops/vehicles?equipment=${selectedIds.join(",")}`);
   };
 
   return (
     <div className="bg-base-200 min-h-screen pb-6">
 
-       {/* Header */}
-        <div className="flex items-center justify-between px-4 pt-4 pb-2">
-          <Link href="/fieldops" className="btn btn-sm btn-outline flex items-center gap-1">
-            <ArrowLeft size={16} />
-            back
-          </Link>
+      {/* Header */}
+      <div className="flex items-center justify-between px-4 pt-4 pb-2">
+        <Link href="/fieldops" className="btn btn-sm btn-outline flex items-center gap-1">
+          <ArrowLeft size={16} />
+          back
+        </Link>
 
-          <div className="avatar placeholder">
-            <div className="bg-neutral text-neutral-content rounded-full w-9">
-              <span className="text-sm font-bold">G</span>
-            </div>
-          </div>
-
-          <Link href="/fieldops" className="btn btn-circle btn-outline">
-            <Home size={20} />
-          </Link>
-        </div>
+        <Link href="/fieldops" className="btn btn-circle btn-outline">
+          <Home size={20} />
+        </Link>
+      </div>
 
       {/* Title */}
       <h1 className="text-center text-3xl font-bold text-base-content mt-1 mb-4">
@@ -139,12 +139,12 @@ export default function SelectEquipmentPage() {
         })}
       </div>
 
-      {/* Shows them the selected tool count*/ }
+      {/* Selected count */}
       <p className="text-sm text-base-content opacity-60 text-center mt-8">
         {selectedIds.length} item{selectedIds.length !== 1 ? "s" : ""} selected
       </p>
 
-      {/* Finish Button — disabled until at least one item is selected */}
+      {/* Finish / Skip */}
       <div className="flex justify-center items-center mt-15 gap-2">
         <button
           onClick={handleFinish}
@@ -153,16 +153,14 @@ export default function SelectEquipmentPage() {
         >
           Finish
         </button>
-        {/* Skip — Should they not want equipment*/}
-          {selectedIds.length === 0 && (
-            <button
-              onClick={() => router.push("/fieldops/vehicles?equipment=")}
-              className="btn btn-ghost btn-sm rounded-2xl text-base-content opacity-60"
-            >
-              Skip - no equipment needed
-            </button>
-          )}
-
+        {selectedIds.length === 0 && (
+          <button
+            onClick={() => router.push("/fieldops/vehicles?equipment=")}
+            className="btn btn-ghost btn-sm rounded-2xl text-base-content opacity-60"
+          >
+            Skip - no equipment needed
+          </button>
+        )}
       </div>
 
     </div>
