@@ -32,6 +32,8 @@ cd mpb_frontend
 npm run dev (terminal 1 )
 npm run cypress:open(terminal 2 )
 
+Go to E2E testing and select the file
+
 
  config files(already in)
  mpb_backend/jest.config.js
