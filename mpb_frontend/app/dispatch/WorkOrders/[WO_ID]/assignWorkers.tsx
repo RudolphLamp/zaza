@@ -20,6 +20,14 @@ export default function AssignedWorkers({ names }: workerProp) {
     const [assignedWorkers, setAssignedWorkers] = useState<string[]>(names);
     const [selectedWorker, setSelectedWorker] = useState<string>("");
 
+    //adding worker to the assigned list 
+    const handleAddWorker = () => {
+        if(!selectedWorker) return;
+        setAssignedWorkers([...assignedWorkers, selectedWorker]);
+        setSelectedWorker("");
+    };
+
+
     return (
         <div className="flex flex-col gap-3 p-2 w-full items-center">
             <h1 className=" text-2xl ">Assigned workers</h1>
@@ -55,6 +63,14 @@ export default function AssignedWorkers({ names }: workerProp) {
                     ))}
                 
             </select>
+
+            {/*added button*/}
+            <button 
+                onClick={handleAddWorker}
+                className="btn btn-primary btn-sm w-1/2"
+            >
+                + Add Worker
+            </button>
 
         </div>
     );
