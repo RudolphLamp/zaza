@@ -1,14 +1,19 @@
 "use client"
-import {useState} from "react"
+import { useState } from "react"
+
 interface props {
     legend: string
 }
+
 export default function DescriptionBox({ legend }: props) {
     const [description, setDescription] = useState("")
+
     return (
         <fieldset className="fieldset w-full px-4 text-left">
+           
             <legend className="fieldset-legend text-black">{legend}</legend>
-           <textarea
+
+            <textarea
                 className="textarea h-24 w-full bg-white border-2 border-gray-800"
                 placeholder="details..."
                 value={description}
