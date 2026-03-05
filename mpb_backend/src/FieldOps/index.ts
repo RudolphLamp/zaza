@@ -1,7 +1,14 @@
 import { Router, Request, Response, response } from "express";
 import * as dataTypes from "./interfaces";
 import { workers, group_members, work_orders, work_groups, equipment, notifications, assigned_equipment, vehicles } from "./data";
-import { toInt, findGroupByWorkOrderId, isValidStatus, isValidAvailability } from "./helpers";
+import { 
+  toInt, 
+  findGroupByWorkOrderId, 
+  getEquipmentByGroupId, 
+  getVehiclesByGroupId, 
+  isValidAvailability, 
+  isValidStatus 
+} from "./helpers";
 
 
 
@@ -20,49 +27,32 @@ import { toInt, findGroupByWorkOrderId, isValidStatus, isValidAvailability } fro
 
 const router = Router();
 
-/**
- * TODO: Transform to be a post request to get worker details by a list of sa_id_numbers.
- * SEE: BELOW under api outline -> router.post("/get-group-members", (req: Request, res: Response)
- * 
- * GET /workers?ids=1,2,3
- * Retrieves basic details for one or more workers by their SA ID numbers.
- * Returns empty array if no IDs match.
- */
-router.get("/workers", (req, res) => {
-  return res.status(400).json({ status: "error", data: null, error: "Needs to be updated to a POST endpoint that accepts a list of sa_id_numbers in the body" });
-  const raw = req.query.ids;
-  const ids = typeof raw === "string" ? raw.split(",").map((idString) => String(idString.trim())).filter(Number.isFinite) : [];
-
-  if (!ids.length) {
-    return res.status(400).json({ error: "ids query parameter is required (e.g. ?ids=1,2)" });
+router.post("/get-group-members", (req: Request, res: Response) => {
+  const { sa_id_numbers, group_id } = req.body;
+  if (!Array.isArray(sa_id_numbers)) {
+    return res.status(400).json({ status: "error", error: "sa_id_numbers must be an array" });
   }
 
-  const workerDetails = workers.filter((worker) => ids.includes(worker.sa_id_number));
-  return res.json(workerDetails);
+  let matchingMembers = group_members.filter((member) => sa_id_numbers.includes(member.sa_id_number));
+  if (group_id) {
+    matchingMembers = matchingMembers.filter((member) => member.group_id === group_id);
+  }
+  return res.json({ status: "success", data: matchingMembers });
 });
 
-/**
- * TODO: Transform to be a helper function to get the work order for a work_group.
- * 
- * GET /work-orders/assigned/:workerId
- * Returns all work orders currently assigned to any work group that includes this worker.
- * A worker belongs to only one group at a time in practice.
- */
-router.get("/work-orders/assigned/:workerId", (req, res) => {
-  return res.status(400).json({ status: "error", data: null, error: "Needs to be transformed to a helper function" });
-  const workerId = req.params.workerId;
-  if (workerId === undefined || workerId === null) return res.status(400).json({ error: "workerId must be a string" });
+router.post("/get-work-group", (req: Request, res: Response) => {
+  const { group_id } = req.body;
+  const targetGroup = work_groups.find((group) => group.group_id === group_id);
+  
+  if (!targetGroup) return res.status(404).json({ status: "error", error: "Work group not found" });
 
-  // 1) groups this worker belongs to
-  const groupIds = group_members.filter((groupMember) => groupMember.sa_id_number === workerId).map((groupMember) => groupMember.group_id);
-
-  // 2) work orders linked to those groups
-  const workOrderIds = work_groups.filter((workGroup) => groupIds.includes(workGroup.group_id)).map((workGroup) => workGroup.work_order.work_order_id);
-
-  // 3) full work order records
-  const assigned = work_orders.filter((workOrder) => workOrderIds.includes(workOrder.work_order_id));
-
-  return res.json(assigned);
+  const groupDetails = {
+    ...targetGroup,
+    members: group_members.filter((member) => member.group_id === group_id),
+    equipment: getEquipmentByGroupId(group_id),
+    vehicles: getVehiclesByGroupId(group_id)
+  };
+  return res.json({ status: "success", data: groupDetails });
 });
 
 /**
