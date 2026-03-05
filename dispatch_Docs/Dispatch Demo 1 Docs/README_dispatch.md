@@ -17,41 +17,19 @@ The scope of this project focuses on the **Dispatch Team** module for work order
 ---
 ## Team Members and Roles
 
-- **Wilmar Smit (u24584216)** – Team Lead  
-     - _Profile_: I’m passionate about software engineering, with a strong focus on planning, architecture, and system design. I take pride in building solutions that are clean, well‑structured, and thoughtfully organised. Collaboration with like‑minded teammates inspires me, and I enjoy working together to create software that is both elegant and reliable.  
-       ![Wilmar|200](images/wilmar.png)  
-      - [LinkedIn – Wilmar Smit](https://www.linkedin.com/in/wilmar-smit-3b11842a3/)
 
-- **Edwin Küsel (u24670058)** – Sprint 1 Services Engineer  
-      - _Profile_: I love building software and am always chasing the next thing to learn. For me, coding is a team sport, and I thrive on collaborating to solve problems together. I’m all about growth, good code, and working with great people.  
-      ![Edwin|200](images/Edwin.jpeg)  
-      - [LinkedIn – Edwin Küsel](https://www.linkedin.com/in/edwin-k%C3%BCsel-642b762a2/)
-
-- **Aidan Dawson (u24593542)** – Sprint 1 Testing  
-      - _Profile_: My passion lies in building practical software that solves real-world problems. I enjoy learning new technologies and applying them to create efficient, reliable solutions. I thrive in collaborative teams where ideas and skills come together to tackle complex challenges.  
-      ![Aidan|200](images/aiden.jpeg)  
-      [LinkedIn – Aidan Dawson](https://www.linkedin.com/in/aidan-dawson-3514692ba)
-
-- **Nomzi Phosa** – Frontend Engineer  
-     - _Profile_: I am currently a third-year BSc. Computer Science student from the University of Pretoria. I am an open-minded individual with a practical approach to problem solving. I aspire to be a Software Engineer and an educator in the technology industry. I am interested in software development, system architecture, technical education and the entire product lifecycle, as well as in technical writing and mentorship to help bridge the gap between complex technology and its users.  
-      ![Nomzi|200](images/nomzi.png)  
-     - [LinkedIn – Nomzi Phosa](http://www.linkedin.com/in/nomzi-phosa-361200372)
-
-- **Cleopatra Kwenda** – Services Engineer  
-      ![Cleopatra|200](images/cleo.png)  
-     - [LinkedIn – Cleopatra Kwenda](https://www.linkedin.com/in/cleopatra-kwenda/)
-
-- **Ryan Matthew Lynn (u23541912)** – Sprint 1 UI Designer  
-     - _Profile_: I'm a Computer Science student currently exploring everything from full-stack web development to building custom networking servers. I'm always looking to learn new programming paradigms, tackle collaborative engineering challenges, and build reliable software.  
-      - [LinkedIn – Ryan Lynn](https://www.linkedin.com/in/ryan-lynn-152319286/)
-
-- **Fabio Berrino** – Integration Engineer  
-  
-- **Sabira Karie** – Database Engineer  
-
-- **Lesedi Padi** – Services Engineer  
-
-- **Mbali Thobejane** – Frontend Engineer  
+| Name                          |Sprint one Role              | Image                                      | LinkedIn                                                                 | Profile Summary                                                                 |
+|-------------------------------|-------------------|--------------------------------------------|--------------------------------------------------------------------------|--------------------------------------------------------------------------------|
+| **Wilmar Smit (u24584216)**   | Team Lead         | <img src="images/Wilmar.png" width="120"/> | [Wilmar Smit](https://www.linkedin.com/in/wilmar-smit-3b11842a3/)        | Passionate about planning, architecture, and system design. Focused on clean, reliable solutions and collaborative teamwork. |
+| **Edwin Küsel (u24670058)**   | Services Engineer | <img src="images/Edwin.jpeg" width="120"/> | [Edwin Küsel](https://www.linkedin.com/in/edwin-k%C3%BCsel-642b762a2/)   | Loves building software, thrives on collaboration, and values growth and good code. |
+| **Aidan Dawson (u24593542)**  | Tester            | <img src="images/aiden.jpeg" width="120"/> | [Aidan Dawson](https://www.linkedin.com/in/aidan-dawson-3514692ba)       | Passionate about practical software, efficient solutions, and collaborative problem‑solving. |
+| **Nomzi Phosa**               | Frontend Engineer | <img src="images/Nomzi.png" width="120"/>  | [Nomzi Phosa](http://www.linkedin.com/in/nomzi-phosa-361200372)          | Interested in software development, system architecture, and technical education. Aspires to be a Software Engineer and educator. |
+| **Cleopatra Kwenda**          | Services Engineer | <img src="images/Cleo.png" width="120"/>   | [Cleopatra Kwenda](https://www.linkedin.com/in/cleopatra-kwenda/)        | Focused on backend services and reliable system integration. |
+| **Ryan Matthew Lynn (u23541912)** | UI Designer    |                                            | [Ryan Lynn](https://www.linkedin.com/in/ryan-lynn-152319286/)            | Exploring full‑stack development and networking servers. Interested in collaborative engineering challenges. |
+| **Fabio Berrino**             | Integration Eng.  |                                            |                                                                          | Works on system integration and ensuring smooth communication between modules. |
+| **Sabira Karie**              | Database Engineer |                                            |                                                                          | Responsible for database design, schema management, and data reliability. |
+| **Lesedi Padi**               | Services Engineer |                                            |                                                                          | Focused on backend services and operational workflows. |
+| **Mbali Thobejane**           | Frontend Engineer |                                            |                                                                          | Works on frontend implementation and user interface clarity. |
 
 ---
 
@@ -81,7 +59,7 @@ Here’s the updated **Branching Strategy** section with the naming convention i
 
 The following diagram illustrates the high-level architecture of the Dispatch Team module, showing interactions between the frontend, backend, database, and external services.
 
-![Architecture Diagram|600](images/architecture.drawio.png)
+![Architecture Diagram|600](images/Architecture.drawio.png)
 
 ## Branching Strategy
 We follow the **GitFlow branching strategy**, which provides a clear and structured workflow for collaborative development.  
