@@ -211,3 +211,76 @@ body {
     @apply w-12 h-14 sm:w-14 sm:h-16 text-center text-2xl font-bold rounded-xl md:rounded-2xl border-none focus:outline-none focus:ring-2 focus:ring-primary/50 bg-base-200 dark:bg-base-300 text-base-content shadow-inner block;
   }
 }
+
+/* The main wrapper, hides overflow */
+.embla {
+  overflow: hidden;
+  position: relative;
+  width: 100%;
+}
+
+/* The runner - holds the slides in a row */
+.embla__container {
+  display: flex;
+  backface-visibility: hidden;
+  touch-action: pan-y;
+  margin-left: -1rem; 
+}
+
+/* The individual slide */
+.embla__slide {
+  flex: 0 0 100%; /* Each slide takes up 100% of the width */
+  min-width: 0;
+  padding-left: 1rem; /* The gap between slides */
+  position: relative;
+}
+
+/* Buttons and Controls */
+.embla__controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 1rem;
+}
+
+.embla__buttons {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.embla__button {
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #ccc;
+  cursor: pointer;
+  color: #333;
+}
+
+.embla__button--disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.embla__button__svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.embla__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background-color: #d1d5db; /* gray-300 */
+  border: none;
+  cursor: pointer;
+  margin: 0 4px;
+}
+
+.embla__dot--selected {
+  background-color: #3b82f6; /* blue-500 */
+}
