@@ -124,6 +124,8 @@ router.post("/work-orders/:workOrderId/start", (req, res) => {
  * TODO: check with dispatch team if this functionality is handled by them.
  * 
  * POST /work-orders/:workOrderId/complete
+ * ALSO see below under api outline -> router.post("/submit-evidence", (req: Request, res: Response) for a 
+ * more specific evidence submission endpoint that may be used instead or in conjunction with this one.
  * Submits completion evidence (notes + optional photo) for a work order.
  * Updates the work group with evidence docs and moves work order to PENDING_QC.
  * Accepts { notes?: string | null, image_base64?: string | null }
@@ -152,6 +154,8 @@ router.post("/work-orders/:workOrderId/complete", (req, res) => {
  * PUT /workers/:workerId/status
  * Updates a worker's availability status (FREE, BUSY, ON_BREAK).
  * Also synchronizes the status across all their group_membership records.
+ * TODO: Transform to be a post request to update group member availability by sa_id_number.
+ * SEE: BELOW under api outline -> router.post("/update-worker-availability", (req: Request, res: Response)
  */
 router.put("/workers/:workerId/status", (req, res) => {
   return res.status(400).json({ status: "error", error: "Needs to be updated to a POST endpoint that accepts sa_id_number and availability in the body" });
@@ -179,6 +183,7 @@ router.put("/workers/:workerId/status", (req, res) => {
 /**
  * GET /workers/:workerId/notifications
  * Returns all notifications targeted to this worker (by sa_id_number).
+ * Notifications will be something we can work on later. After 7 March.
  */
 router.get("/workers/:workerId/notifications", (req, res) => {
   return res.status(400).json({ status: "error", data: null, error: "Needs to be updated to a POST endpoint that accepts sa_id_number in the body" });
