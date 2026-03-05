@@ -258,24 +258,27 @@ router.post("/assign-unassign-equipment", (req: Request, res: Response) => {
  *  - Calling on already assigned vehicle -> unassigns it (toggle)
 */
 router.post("/assign-unassign-vehicle", (req: Request, res: Response) => {
-  /*
-    Expected body:
-    {
-      group_id: number, //ID of the work group to assign vehicle to
-      vehicle_reg: string //Registration number of the vehicle to assign to the group
-      sa_id_number: string //ID of the worker making the assignment, used for authorization (only team leader can assign vehicles)
-    }
-    NB: Only team leader should be able to assign vehicles.
-    If a vehicle is already assigned to another group, it should not be able to be assigned until it is unassigned from the previous group.
-    If the vehicle is alread assigned to the same group it should be unassigned (toggle behavior).
-    Expected response:
-    {
-      status: "success" | "error",
-      message?: string, //Optional message to provide more details about the result of the operation (e.g. "Vehicle assigned successfully", "Vehicle unassigned successfully", "Vehicle is currently assigned to another group and cannot be assigned", etc.)
-      error?: string
-    }
-  */
-  return res.status(400).json({ status: "error", error: "Not implemented yet" });
+  const { group_id, vehicle_reg, sa_id_number } = req.body;
+  const requester = group_members.find(m => m.sa_id_number === sa_id_number && m.group_id === group_id);
+
+  if (requester?.role !== "TEAM_LEADER") {
+    return res.status(403).json({ status: "error", error: "Only Team Leaders can manage vehicles" });
+  }
+
+  const vehicle = vehicles.find(v => v.vehicle_reg === vehicle_reg);
+  if (!vehicle) return res.status(404).json({ status: "error", error: "Vehicle not found" });
+
+  if (vehicle.group_id === group_id) {
+    vehicle.group_id = undefined; // Toggle off
+    return res.json({ status: "success", message: "Vehicle unassigned successfully" });
+  } 
+  
+  if (vehicle.group_id) {
+    return res.status(400).json({ status: "error", error: "Vehicle is assigned to another group" });
+  }
+
+  vehicle.group_id = group_id; // Toggle on
+  return res.json({ status: "success", message: "Vehicle assigned successfully" });
 });
 
 /**
