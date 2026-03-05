@@ -37,7 +37,8 @@ jobs:
         working-directory: ./mpb_frontend
         run: |
           yarn install
-          yarn test
+          npm install
+          npm test
           yarn build
 
       # #5 Integration - Documentation mention yarn generate::api expects backend runnning
