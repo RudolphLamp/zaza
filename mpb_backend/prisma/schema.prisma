@@ -1,10 +1,11 @@
 generator client {
-  provider = "prisma-client-js"
+  provider = "prisma-client"
+  output = "../src/generatedPrisma"
 }
+
 
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL")
 }
 
 enum DisputeStatus {
@@ -72,4 +73,112 @@ model BillingDispute {
   municipal_accounts Account   @relation(fields: [account_id], references: [account_id], onDelete: Cascade, onUpdate: NoAction)
 
   @@map("billing_disputes")
+}
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+
+enum Priority {
+  low
+  medium
+  high
+  critical
+}
+
+enum Status {
+  pending
+  inProgress
+  qualityReview
+  resolved
+}
+
+enum Department {
+  electrical
+  plumbing
+  structural
+  general
+}
+
+model work_order {
+  work_order_id    Int               @id @default(autoincrement())
+  priority         Priority
+  created_at       DateTime          @default(now())
+  status           Status            @default(pending)
+  fault_id         Int      //fk for faults
+  category_id      Int      //fk for fault_categories
+  group_id        Int
+
+  audit_trails     audit_trail[]     @relation("work_order_audit_trails")
+  quality_approval quality_approval? @relation("work_order_quality_approval")
+
+  work_group       work_group        @relation("work_order_group",fields:[group_id],references:[group_id])
+}
+
+//services tables
+model fault_categories{
+  parent_category           String
+  subcategory_name          String
+  department_assigned       Department
+  description               String
+  default_priority          String
+  active_status             Boolean  @default(true)
+  estimated_resolution_time Int
+
+  @@id([parent_category, subcategory_name])
+} 
+
+model faults{
+  fault_id Int  @id @default(autoincrement())
+  resolved_at  DateTime?
+  updated_at  DateTime @updatedAt
+  user_id     Int
+  description String
+  title String
+  status String @default("Open")
+  //they have a gps_location entity so im putting location for now
+  location String
+  created_at  DateTime  @default(now())
+}
+
+model audit_trail {
+  log_id        Int        @id @default(autoincrement())
+  action        String
+  timestamp     DateTime   @default(now())
+  performed_by  String
+  evidence_docs String
+  work_order_id Int
+
+  work_order    work_order @relation("work_order_audit_trails",fields: [work_order_id],references: [work_order_id])
+}
+
+model quality_approval {
+  approval_id   Int        @id @default(autoincrement())
+  decision      String
+  reason        String?
+  reviewed_by   String
+  reviewed_at   DateTime   @default(now())
+  work_order_id Int        @unique
+
+  work_order    work_order @relation("work_order_quality_approval",fields: [work_order_id],references: [work_order_id])
+}
+
+model work_group{  
+  group_id Int          @id @default(autoincrement())
+  on_site Boolean           @default(false)
+
+  work_orders   work_order[]     @relation("work_order_group")
+  members       group_members[]  @relation("group_members_relation")
+}
+
+model group_members{
+  sa_id_number String  @id 
+  group_role String 
+  availability Boolean  @default(true)
+  group_id Int 
+  skill_type String
+
+  work_group    work_group @relation("group_members_relation",fields:[group_id],references:[group_id])
 }

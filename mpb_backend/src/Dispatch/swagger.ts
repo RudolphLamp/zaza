@@ -1,9 +1,10 @@
 const dispatchSwagger = {
   paths: {
-    "/api/dispatch": {
+    "/api/dispatch/createWorkOrder": {
       post: {
         tags: ["Dispatch"],
-        summary: "Create a dispatch request",
+        summary: "Create a new work order",
+        description: "Creates a new work order linked to a fault, category, and work group.",
         requestBody: {
           required: true,
           content: {
@@ -11,42 +12,40 @@ const dispatchSwagger = {
               schema: {
                 type: "object",
                 properties: {
-                  details: { type: "string", example: "Urgent delivery to site A" }
+                  category_id: { type: "integer", example: 1 },
+                  fault_id: { type: "integer", example: 5 },
+                  group_id: { type: "integer", example: 2 },
+                  priority: { type: "string", example: "high" },
+                  status: { type: "string", example: "pending" }
                 },
-                required: ["details"]
-              }
-            }
-          }
-        },
-        responses: {
-          201: { description: "Dispatch created" }
-        }
-      }
-    },
-    "/api/dispatch/test_1": {
-      post: {
-        tags: ["Dispatch"],
-        summary: "Example endpoint (test_1)",
-        description: "Template endpoint to show how to add a new API route.",
-        requestBody: {
-          required: true,
-          content: {
-            "application/json": {
-              schema: {
-                type: "object",
-                properties: {
-                  jobName: { type: "string", example: "Night Shift" },
-                  priority: { type: "string", example: "high" }
-                },
-                required: ["jobName", "priority"]
+                required: ["category_id", "fault_id", "group_id", "priority"]
               }
             }
           }
         },
         responses: {
           201: {
-            description: "test_1 created"
-          }
+            description: "Work order created successfully",
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: {
+                    work_order_id: { type: "integer", example: 1 },
+                    category_id: { type: "integer", example: 1 },
+                    fault_id: { type: "integer", example: 5 },
+                    group_id: { type: "integer", example: 2 },
+                    priority: { type: "string", example: "high" },
+                    status: { type: "string", example: "pending" },
+                    created_at: { type: "string", format: "date-time" }
+                  }
+                }
+              }
+            }
+          },
+          400: { description: "Missing required fields" },
+          409: { description: "Work order already exists" },
+          500: { description: "Failed to create work order" }
         }
       }
     }

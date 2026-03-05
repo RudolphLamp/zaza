@@ -1,11 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
   turbopack: {
-    root: "./"
+    root: __dirname // ensures resolution starts in mpb_frontend
   }
-
 };
 
 export default nextConfig;
