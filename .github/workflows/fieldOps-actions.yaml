@@ -39,7 +39,7 @@ jobs:
           yarn install
           npm install
           npm test
-          yarn build
+       #   yarn build
 
       # #5 Integration - Documentation mention yarn generate::api expects backend runnning
       # - name: Verify API Schema

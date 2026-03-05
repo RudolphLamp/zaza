@@ -34,7 +34,7 @@ export async function getGroupMembers(sa_id_numbers: string[], group_id?: number
         return groupMembers;        
     } catch (error) {
         // put back when we have the backend working
-       // console.error("Error fetching group members:", error);
+        console.error("Error fetching group members:", error);
         return [];
     }
 }
