@@ -53,17 +53,19 @@ The Accounts section of the system consists of the following main components
 *These designs were replaced with designs that were made in collaboration with the other teams in the larger MPB project, for the sake of consistency.*
 
 Home page:
-![[wireframes/Home.png|534]]
+![[Home.png|534]]
 
 Disputes page:
-![[wireframes/Disputes.png|579]]
+![[Disputes.png|579]]
 
 Balances page:
-![[wireframes/Balance.png|548]]
+![[Balance.png|548]]
 
 ### Current UI designs
 
-//Insert screenshots here asap//
+![[Pasted image 20260305174802.png]]
+
+![[Pasted image 20260305174609.png]]
 
 The Accounts section of the municipal site will consist of the following main pages:
 1) Dashboard

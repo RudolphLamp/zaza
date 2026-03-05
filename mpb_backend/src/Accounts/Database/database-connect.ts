@@ -5,5 +5,5 @@ export const pool = new Pool({
     host : "localhost",
     database : "database",
     password : "password",
-    port : "port"
+    port : 51212
 });

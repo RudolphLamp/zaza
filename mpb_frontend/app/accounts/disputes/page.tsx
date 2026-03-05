@@ -36,7 +36,7 @@ export default function Disputes() {
       const base = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:51212";
       const response = await fetch(`${base}/api/accounts/${accountId}/disputes`);
 
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);//http 404 error thrown here
 
       const json: DisputeApiResponse = await response.json();
 

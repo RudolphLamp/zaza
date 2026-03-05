@@ -46,7 +46,7 @@ export default function DashboardPage() {
         const response = await fetch(`${base}/api/accounts/account/${accountId}`);
 
         if (!response.ok) {
-          throw new Error(`HTTP ${response.status}`);
+          throw new Error(`HTTP ${response.status}`);//http 404 error thrown here
         }
 
         const json: AccountApiResponse = await response.json();

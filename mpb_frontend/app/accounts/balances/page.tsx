@@ -55,10 +55,10 @@ export default function Balances() {
 
         const [accRes, payRes] = await Promise.all([
           fetch(`${base}/api/accounts/account/${accountId}`),
-          fetch(`${base}/api/accounts/accounts/${accountId}/payments`),
+          fetch(`${base}/api/accounts/accounts/${accountId}/payments`)
         ]);
 
-        if (!accRes.ok) throw new Error(`Account API error: ${accRes.status}`);
+        if (!accRes.ok) throw new Error(`Account API error: ${accRes.status}`);//error 404 thrown here because db empty
         if (!payRes.ok) throw new Error(`Payments API error: ${payRes.status}`);
 
         const accJson: AccountApiResponse = await accRes.json();

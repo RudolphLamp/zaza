@@ -53,12 +53,12 @@
 	1) Dispute submission
 		- Users are able to submit billing disputes to linked accounts
 	2) Dispute Tracking
-		- Systems displays a list of past disputes with relevent information
+		- Systems displays a list of past disputes with relevant information
 	3) Notifications
 		- Users will be sent notifications to confirm submission and alert them of changes to the dispute status
 		- Notifications can be email, sms, popups, or push notifs
 
-### Non-techincal requirements
+### Non-technical requirements
 
 1) Account Management
 	1) Account overview
@@ -116,6 +116,7 @@
 
 ### Use Cases
 
+![[Balances Use case.png|372]]
+![[Disputes Use case.png|414]]
 
-![[Disputes Use case.png|444]]
-![[Balances Use case.png|329]]
+![[Payment History.png|355]]
