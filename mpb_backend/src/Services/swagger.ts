@@ -1,121 +1,159 @@
 const servicesSwagger = {
     paths: {
-        // "/api/services": {
-        //     get: {
-        //         tags: ["Services"],
-        //         summary: "Retrieve all services",
-        //         responses: {
-        //             200: {
-        //                 description: "List of services",
-        //                 content: {
-        //                     "application/json": {
-        //                         schema: {
-        //                             type: "array",
-        //                             items: {
-        //                                 type: "object",
-        //                                 properties: {
-        //                                     id: { type: "string", example: "S-001" },
-        //                                     name: { type: "string", example: "Delivery Service" }
-        //                                 }
-        //                             }
-        //                         }
-        //                     }
-        //                 }
-        //             }
-        //         }
-        //     },
-        //     post: {
-        //         tags: ["Services"],
-        //         summary: "Create a new service",
-        //         requestBody: {
-        //             required: true,
-        //             content: {
-        //                 "application/json": {
-        //                     schema: {
-        //                         type: "object",
-        //                         properties: {
-        //                             name: { type: "string", example: "Express Delivery" }
-        //                         },
-        //                         required: ["name"]
-        //                     }
-        //                 }
-        //             }
-        //         },
-        //         responses: {
-        //             201: { description: "Service created" }
-        //         }
-        //     }
-        // },
-        "/api/faults/generate": {
+        /*
+        *   FAULT HANDLING ENDPOINTS
+        */
+        "/api/services/faults": {
             get: {
                 tags: ["Services"],
-                summary: "Get a new reference number.",
-                description: "Generate a new unique reference number",
-                operationId: "create_ref_num",
+                summary: "Get all faults.",
+                description: "Returns all the faults in the database.",
+                operationId: "get_all_faults",
                 responses: {
-                    200: {
-                        description: "Successfully generated fault reference number."
-                    },
-                    500: {
-                        description: "Failed to generate fault reference number."
-                    }
-                }
-            }
-        },
-        "api/faults/fault/add": {
-            post: {
-                tags: ["Services"],
-                summary: "Adds a new fault record.",
-                description: "Creates a new fault record and generates a unique reference number.",
-                operationId: "add_fault",
-                requestBody: {
-                    required: true,
+                    description: "Successfully returns the faults.",
                     content: {
-                        "application/x-www-form-urlencoded.": {
+                        "application/json": {
                             schema: {
-                                type: "object",
-                                required: [
-                                    "user_id",
-                                    "category_id",
-                                    "title"
-                                ],
-                                properties: {
-                                    user_id: {
-                                        type: "integer",
-                                        example: 1,
-                                    },
-                                    category_id: {
-                                        type: "integer",
-                                        example: 2
-                                    },
-                                    title: {
-                                        type: "string",
-                                        example: "Electrical fault"
-                                    },
-                                    description: {
-                                        type: "string",
-                                        example: "The pipe on the North West corner of the property burst and needs to be repaired."
-                                    },
-                                    priority: {
-                                        type: "string",
-                                        example: "HIGH"
-                                    },
-                                    gps_id: {
-                                        type: "integer",
-                                        example: 12
-                                    },
-                                    address_text: {
-                                        type: "string",
-                                        example: "12 Maple Street"
+                                type: "array",
+                                items: {
+                                    type: "object",
+                                    properties: {
+                                        faultId: {
+                                            type: "integer",
+                                            example: 1
+                                        },
+                                        refNum: {
+                                            type: "string",
+                                            example: "aB3kD9mNpQr2xYz"
+                                        },
+                                        user_id: {
+                                            type: "integer",
+                                            example: 2
+                                        },
+                                        parent_category: {
+                                            type: "string",
+                                            example: "Water"
+                                        },
+                                        subcategory_name: {
+                                            type: "string",
+                                            example: "Burst Pipe"
+                                        },
+                                        title: {
+                                            type: "string",
+                                            example: "Pipe burst on Main St"
+                                        },
+                                        priority: {
+                                            type: "string",
+                                            example: "HIGH"
+                                        },
+                                        status: {
+                                            type: "string",
+                                            example: "In Progress"
+                                        },
+                                        default_priority: {
+                                            type: "string",
+                                            example: "HIGH"
+                                        },
+                                        latitude: {
+                                            type: "number",
+                                            format: "float",
+                                            example: -25.7479
+                                        },
+                                        longitude: {
+                                            type: "number",
+                                            format: "float",
+                                            example: 28.2293
+                                        },
+                                        address: {
+                                            type: "string",
+                                            example: "123 Main St, Pretoria"
+                                        },
+                                        createdAt: {
+                                            type: "string",
+                                            format: "date-time",
+                                            example: "2026-04-05T08:15:00:000Z"
+                                        },
+                                        updatedAt: {
+                                            type: "string",
+                                            format: "date-time",
+                                            example: "2026-05-07T10:16:00:000Z"
+                                        }
                                     }
                                 }
                             }
                         }
                     }
                 },
+                500: {
+                    description: "Failed to retrieve the faults.",
+                    content: {
+                        "application/json": {
+                            schema: {
+                                type: "object",
+                                properties: {
+                                    response: {
+                                        type: "string",
+                                        example: "Failed to retrieve faults"
+                                    },
+                                    error: {
+                                        type: "string",
+                                        example: "Internal server error."
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            post: {
+                tags: ["Services"],
+                summary: "Create a new fault.",
+                description: "Inserts a new fault record into the database.",
+                operationId: "create_fault",
+                requestBody: {
+                    required: true,
+                    content: {
+                        'application/x-www-form-urlencoded': {
+                            schema: {
+                                type: 'object',
+                                properties: {
+                                    user_id: {
+                                        type: 'integer',
+                                        example: 2
+                                    },
+                                    parent_category: {
+                                        type: "string",
+                                        example: "Water"
+                                    },
+                                    subcategory_name: {
+                                        type: "string",
+                                        example: "Burst Pipes"
+                                    },
+                                    title: {
+                                        type: "string",
+                                        example: "Burst pipe on Lynnwood Rd"
+                                    },
+                                    description: {
+                                        type: "string",
+                                        example: "Water flooding the road"
+                                    },
+                                    priority: {
+                                        type: "string",
+                                        example: "HIGH"
+                                    },
+                                    address: {
+                                        type: "string",
+                                        example: "123 Main St, Pretoria"
+                                    },
+                                },
+                                required: ['user_id', 'parent_category', 'subcategory_name', 'title', 'description', 'priority', 'address']
+                            }
+                        }
+                    }
+                },
                 responses: {
                     201: {
-                        description: "Success",
+                        description: "Successfully returns the fault ",
                         content: {
                             "application/json": {
                                 schema: {
@@ -123,19 +161,58 @@ const servicesSwagger = {
                                     properties: {
                                         faultId: {
                                             type: "integer",
-                                            example: 33
+                                            example: 1
                                         },
                                         refNum: {
                                             type: "string",
-                                            example: "FL-2026-001"
+                                            example: "aB3kD9mNpQr2xYz"
+                                        },
+                                        user_id: {
+                                            type: "integer",
+                                            example: 2
+                                        },
+                                        parent_category: {
+                                            type: "string",
+                                            example: "Water"
+                                        },
+                                        subcategory_name: {
+                                            type: "string",
+                                            example: "Burst Pipe"
                                         },
                                         title: {
                                             type: "string",
-                                            example: "Water leak"
+                                            example: "Pipe burst on Main St"
+                                        },
+                                        description: {
+                                            type: "string",
+                                            example: "Water flooding the pavement."
+                                        },
+                                        priority: {
+                                            type: "string",
+                                            example: "HIGH"
                                         },
                                         status: {
                                             type: "string",
-                                            example: "LOGGED"
+                                            example: "In Progress"
+                                        },
+                                        gps_id: {
+                                            type: "integer",
+                                            example: 4
+                                        },
+                                        createdAt: {
+                                            type: "string",
+                                            format: "date-time",
+                                            example: "2026-04-05T08:15:00:000Z"
+                                        },
+                                        updatedAt: {
+                                            type: "string",
+                                            format: "date-time",
+                                            example: "2026-05-07T10:16:00:000Z"
+                                        },
+                                        resolved_at: {
+                                            type: "string",
+                                            format: "date-time",
+                                            example: "2026-05-07T10:16:00:000Z"
                                         }
                                     }
                                 }
@@ -143,7 +220,7 @@ const servicesSwagger = {
                         }
                     },
                     400: {
-                        description: "user_id, category_id and title parameters haven't been provided",
+                        description: "No location data provided.",
                         content: {
                             "application/json": {
                                 schema: {
@@ -151,7 +228,7 @@ const servicesSwagger = {
                                     properties: {
                                         response: {
                                             type: "string",
-                                            example: "user_id, category_id and title are required"
+                                            example: "A fault must have a gps_id or location data (address and/or coordinates)"
                                         }
                                     }
                                 }
@@ -159,7 +236,7 @@ const servicesSwagger = {
                         }
                     },
                     500: {
-                        description: "Failed to add the fault.",
+                        description: "Failed to create the fault.",
                         content: {
                             "application/json": {
                                 schema: {
@@ -167,56 +244,115 @@ const servicesSwagger = {
                                     properties: {
                                         response: {
                                             type: "string",
-                                            example: "Error occurred while trying to add fault"
+                                            example: "Failed to create fault"
+                                        },
+                                        error: {
+                                            type: "string",
+                                            example: "Internal server error."
                                         }
                                     }
                                 }
                             }
                         }
                     }
-                }
+                },
             }
         },
-        "/api/faults/fault-id/:fault_id": {
+        "/api/services/faults/:fault_id": {
             get: {
                 tags: ["Services"],
-                summary: "Search for a specific fault using its ID.",
-                description: "Returns all faults that match the provided ID.",
+                summary: "Get a specific fault.",
+                description: "Returns a specific fault using its fault_id.",
                 operationId: "get_fault_by_id",
                 parameters: [{
-                    name: "id",
+                    name: "fault_id",
                     in: "path",
                     required: true,
                     schema: {
                         type: "integer",
-                        example: 10
+                        example: 6
                     }
                 }],
                 responses: {
                     200: {
-                        description: "Successfully returns the fault",
+                        description: "Successfully returns the fault ",
                         content: {
                             "application/json": {
                                 schema: {
                                     type: "object",
                                     properties: {
+                                        faultId: {
+                                            type: "integer",
+                                            example: 1
+                                        },
                                         refNum: {
                                             type: "string",
-                                            example: "FL-2026-002"
+                                            example: "aB3kD9mNpQr2xYz"
+                                        },
+                                        user_id: {
+                                            type: "integer",
+                                            example: 2
+                                        },
+                                        parent_category: {
+                                            type: "string",
+                                            example: "Water"
+                                        },
+                                        subcategory_name: {
+                                            type: "string",
+                                            example: "Burst Pipe"
+                                        },
+                                        title: {
+                                            type: "string",
+                                            example: "Pipe burst on Main St"
+                                        },
+                                        description: {
+                                            type: "string",
+                                            example: "Water flooding the pavement."
+                                        },
+                                        priority: {
+                                            type: "string",
+                                            example: "HIGH"
                                         },
                                         status: {
                                             type: "string",
-                                            example: "LOGGED"
+                                            example: "In Progress"
+                                        },
+                                        default_priority: {
+                                            type: "string",
+                                            example: "HIGH"
+                                        },
+                                        department_assigned: {
+                                            type: "string",
+                                            example: "Water & Sanitation"
+                                        },
+                                        latitude: {
+                                            type: "number",
+                                            format: "float",
+                                            example: -25.7479
+                                        },
+                                        longitude: {
+                                            type: "number",
+                                            format: "float",
+                                            example: 28.2293
+                                        },
+                                        address: {
+                                            type: "string",
+                                            example: "123 Main St, Pretoria"
                                         },
                                         createdAt: {
                                             type: "string",
-                                            format: "date",
-                                            example: "2026-05-12"
+                                            format: "date-time",
+                                            example: "2026-04-05T08:15:00:000Z"
                                         },
                                         updatedAt: {
                                             type: "string",
-                                            format: "date",
-                                            example: "2026-05-13"
+                                            format: "date-time",
+                                            example: "2026-05-07T10:16:00:000Z"
+                                        },
+                                        resolved_at: {
+                                            type: "string",
+                                            format: "date-time",
+                                            example: "2026-05-07T10:16:00:000Z"
                                         }
                                     }
                                 }
@@ -224,7 +360,7 @@ const servicesSwagger = {
                         }
                     },
                     404: {
-                        description: "Fault couldn't be found",
+                        description: "Requested fault not found.",
                         content: {
                             "application/json": {
                                 schema: {
@@ -240,7 +376,7 @@ const servicesSwagger = {
                         }
                     },
                     500: {
-                        description: "Failed to retrieve the fault.",
+                        description: "Failed to retrieve the faults.",
                         content: {
                             "application/json": {
                                 schema: {
@@ -249,6 +385,10 @@ const servicesSwagger = {
                                         response: {
                                             type: "string",
                                             example: "Failed to retrieve fault"
+                                        },
+                                        error: {
+                                            type: "string",
+                                            example: "Internal server error."
                                         }
                                     }
                                 }
@@ -256,50 +396,482 @@ const servicesSwagger = {
                         }
                     }
                 }
+            },
+            put: {
+                tags: ["Services"],
+                summary: "Updates an existing fault.",
+                description: "Updates a fault record in the database.",
+                operationId: "update_fault",
+                parameters: [{
+                    name: "fault_id",
+                    in: "path",
+                    required: true,
+                    schema: {
+                        type: "integer",
+                        example: 3
+                    }
+                }],
+                requestBody: {
+                    required: true,
+                    content: {
+                        'application/x-www-form-urlencoded': {
+                            schema: {
+                                type: 'object',
+                                properties: {
+                                    title: {
+                                        type: "string",
+                                        example: "Burst pipe on Lynnwood Rd"
+                                    },
+                                    description: {
+                                        type: "string",
+                                        example: "Water flooding the road"
+                                    },
+                                    priority: {
+                                        type: "string",
+                                        example: "HIGH"
+                                    },
+                                    status: {
+                                        type: "string",
+                                        example: "In progress"
+                                    },
+                                    parent_category: {
+                                        type: "string",
+                                        example: "Water"
+                                    },
+                                    subcategory_name: {
+                                        type: "string",
+                                        example: "Burst Pipes"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                responses: {
+                    200: {
+                        description: "Successfully updated the fault ",
+                        content: {
+                            "application/json": {
+                                schema: {
+                                    type: "object",
+                                    properties: {
+                                        faultId: {
+                                            type: "integer",
+                                            example: 1
+                                        },
+                                        refNum: {
+                                            type: "string",
+                                            example: "aB3kD9mNpQr2xYz"
+                                        },
+                                        user_id: {
+                                            type: "integer",
+                                            example: 2
+                                        },
+                                        parent_category: {
+                                            type: "string",
+                                            example: "Roads"
+                                        },
+                                        subcategory_name: {
+                                            type: "string",
+                                            example: "Pothole"
+                                        },
+                                        title: {
+                                            type: "string",
+                                            example: "More potholes on Main St"
+                                        },
+                                        description: {
+                                            type: "string",
+                                            example: "Roads are unusable"
+                                        },
+                                        priority: {
+                                            type: "string",
+                                            example: "HIGH"
+                                        },
+                                        status: {
+                                            type: "string",
+                                            example: "In Progress"
+                                        },
+                                        gps_id: {
+                                            type: "integer",
+                                            example: 4
+                                        },
+                                        createdAt: {
+                                            type: "string",
+                                            format: "date-time",
+                                            example: "2026-04-05T08:15:00:000Z"
+                                        },
+                                        updatedAt: {
+                                            type: "string",
+                                            format: "date-time",
+                                            example: "2026-05-07T10:16:00:000Z"
+                                        },
+                                        resolved_at: {
+                                            type: "string",
+                                            format: "date-time",
+                                            example: "2026-05-07T10:16:00:000Z"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    404: {
+                        description: "Fault not found.",
+                        content: {
+                            "application/json": {
+                                schema: {
+                                    type: "object",
+                                    properties: {
+                                        response: {
+                                            type: "string",
+                                            example: "Fault not found"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    500: {
+                        description: "Failed to update the fault.",
+                        content: {
+                            "application/json": {
+                                schema: {
+                                    type: "object",
+                                    properties: {
+                                        response: {
+                                            type: "string",
+                                            example: "Failed to update fault"
+                                        },
+                                        error: {
+                                            type: "string",
+                                            example: "Internal server error."
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+            },
+            delete: {
+                tags: ["Services"],
+                summary: "Deletes an existing fault.",
+                description: "Deletes a fault record in the database.",
+                operationId: "delete_fault",
+                parameters: [{
+                    name: "fault_id",
+                    in: "path",
+                    required: true,
+                    schema: {
+                        type: "integer",
+                        example: 3
+                    }
+                }],
+                responses: {
+                    200: {
+                        description: "Fault deleted successfully.",
+                        content: {
+                            "application/json": {
+                                schema: {
+                                    type: "object",
+                                    properties: {
+                                        response: {
+                                            type: "object",
+                                            properties: {
+                                                fault_id: {
+                                                    type: "integer",
+                                                    example: 3
+                                                },
+                                                ref_num: {
+                                                    type: "string",
+                                                    example: "aB3kD9mNpQr2xYz"
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    404: {
+                        description: "Fault not found.",
+                        content: {
+                            "application/json": {
+                                schema: {
+                                    type: "object",
+                                    properties: {
+                                        response: {
+                                            type: "string",
+                                            example: "Fault not found"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    500: {
+                        description: "Failed to delete the fault.",
+                        content: {
+                            "application/json": {
+                                schema: {
+                                    type: "object",
+                                    properties: {
+                                        response: {
+                                            type: "string",
+                                            example: "Failed to delete fault"
+                                        },
+                                        error: {
+                                            type: "string",
+                                            example: "Internal server error."
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+
             }
         },
-        "/api/faults/ref-num/:ref_num": {
+
+        /*
+        *   FAULT CATEGORY HANDLING ENDPOINTS
+        */
+        "/api/services/fault_categories": {
             get: {
                 tags: ["Services"],
-                summary: "Search for a fault using its reference number.",
-                description: "Returns all faults that match the passed in reference number.",
-                operationId: "get_fault_by_ref_num",
+                summary: "Get all categories.",
+                description: "Returns all the categories in the database.",
+                operationId: "get_all_categories",
+                responses: {
+                    200: {
+                        description: "Successfully returns the faults.",
+                        content: {
+                            "application/json": {
+                                schema: {
+                                    type: "array",
+                                    items: {
+                                        type: "object",
+                                        properties: {
+                                            parent_category: {
+                                                type: "string",
+                                                example: "Water"
+                                            },
+                                            subcategory_name: {
+                                                type: "string",
+                                                example: "Burst Pipe"
+                                            },
+                                            default_priority: {
+                                                type: "string",
+                                                example: "HIGH"
+                                            },
+                                            department_assigned: {
+                                                type: "string",
+                                                example: "Roads & Transport"
+                                            },
+                                            requires_field_work: true,
+                                            active_status: true
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    500: {
+                        description: "Failed to retrieve the categories.",
+                        content: {
+                            "application/json": {
+                                schema: {
+                                    type: "object",
+                                    properties: {
+                                        response: {
+                                            type: "string",
+                                            example: "Failed to retrieve categories"
+                                        },
+                                        error: {
+                                            type: "string",
+                                            example: "Internal server error."
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+            },
+            post: {
+                tags: ["Services"],
+                summary: "Create a new category.",
+                description: "Inserts a new category record into the database.",
+                operationId: "create_category",
+                requestBody: {
+                    required: true,
+                    content: {
+                        'application/x-www-form-urlencoded': {
+                            schema: {
+                                type: 'object',
+                                properties: {
+                                    parent_category: {
+                                        type: "string",
+                                        example: "Water"
+                                    },
+                                    subcategory_name: {
+                                        type: "string",
+                                        example: "Burst Pipes"
+                                    },
+                                    description: {
+                                        type: "string",
+                                        example: "A pipe that has burst and is causing water loss"
+                                    },
+                                    default_priority: {
+                                        type: "string",
+                                        example: "HIGH"
+                                    },
+                                    department_assigned: {
+                                        type: "string",
+                                        example: "A pipe that has burst and is causing water loss"
+                                    },
+                                    estimated_resolution_time: {
+                                        type: "string",
+                                        format: "time",
+                                        example: "04:00:00"
+                                    },
+                                    requires_field_work: true
+                                },
+                                required: ['parent_category', 'subcategory_name', 'description', 'default_priority', 'department_assigned', 'estimated_resolution_time', 'requires_field_work']
+                            }
+                        }
+                    }
+                },
+                responses: {
+                    201: {
+                        description: "Successfully returns the faults.",
+                        content: {
+                            "application/json": {
+                                schema: {
+                                    type: "object",
+                                    properties: {
+                                        parent_category: {
+                                            type: "string",
+                                            example: "Water"
+                                        },
+                                        subcategory_name: {
+                                            type: "string",
+                                            example: "Burst Pipe"
+                                        },
+                                        description: {
+                                            type: "string",
+                                            example: "A pipe that has burst and is causing water loss"
+                                        },
+                                        default_priority: {
+                                            type: "string",
+                                            example: "HIGH"
+                                        },
+                                        department_assigned: {
+                                            type: "string",
+                                            example: "Roads & Transport"
+                                        },
+                                        estimated_resolution_time: {
+                                            type: "string",
+                                            format: "time",
+                                            example: "04:00:00"
+                                        },
+                                        requires_field_work: true,
+                                        active_status: true
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    500: {
+                        description: "Failed to create the category.",
+                        content: {
+                            "application/json": {
+                                schema: {
+                                    type: "object",
+                                    properties: {
+                                        response: {
+                                            type: "string",
+                                            example: "Failed to create category"
+                                        },
+                                        error: {
+                                            type: "string",
+                                            example: "Internal server error."
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+            }
+        },
+        "/api/services/fault_categories/:parent_category/:subcategory_name": {
+            get: {
+                tags: ["Services"],
+                summary: "Get a specific category.",
+                description: "Returns a specific category using ots parent_category and subcategory_name.",
+                operationId: "get_category_by_id",
                 parameters: [{
-                    name: "ref_num",
+                    name: "parent_category",
                     in: "path",
                     required: true,
                     schema: {
                         type: "string",
-                        example: "FL-2026-001"
+                        example: "Water"
+                    }
+                },
+                {
+                    name: "subcategory_name",
+                    in: "path",
+                    required: true,
+                    schema: {
+                        type: "string",
+                        example: "Burst Pipes"
                     }
                 }],
                 responses: {
                     200: {
-                        description: "Successfully returns the fault",
+                        description: "Successfully returns the faults.",
                         content: {
                             "application/json": {
                                 schema: {
                                     type: "object",
                                     properties: {
-                                        refNum: {
+                                        parent_category: {
                                             type: "string",
-                                            example: "FL-2026-002"
+                                            example: "Water"
                                         },
-                                        title: {
+                                        subcategory_name: {
                                             type: "string",
-                                            example: "Electrical fault"
+                                            example: "Burst Pipe"
                                         },
-                                        status: {
+                                        description: {
                                             type: "string",
-                                            example: "LOGGED"
-                                        }
+                                            example: "A pipe that has burst and is causing water loss"
+                                        },
+                                        default_priority: {
+                                            type: "string",
+                                            example: "HIGH"
+                                        },
+                                        department_assigned: {
+                                            type: "string",
+                                            example: "Roads & Transport"
+                                        },
+                                        estimated_resolution_time: {
+                                            type: "string",
+                                            format: "time",
+                                            example: "04:00:00"
+                                        },
+                                        requires_field_work: true,
+                                        active_status: true
                                     }
                                 }
                             }
                         }
                     },
                     404: {
-                        description: "Fault couldn't be found",
+                        description: "Requested category not found.",
                         content: {
                             "application/json": {
                                 schema: {
@@ -307,7 +879,7 @@ const servicesSwagger = {
                                     properties: {
                                         response: {
                                             type: "string",
-                                            example: "Fault not found"
+                                            example: "Category not found or inactive"
                                         }
                                     }
                                 }
@@ -315,7 +887,7 @@ const servicesSwagger = {
                         }
                     },
                     500: {
-                        description: "Failed to retrieve the fault.",
+                        description: "Failed to retrieve the category.",
                         content: {
                             "application/json": {
                                 schema: {
@@ -323,7 +895,11 @@ const servicesSwagger = {
                                     properties: {
                                         response: {
                                             type: "string",
-                                            example: "Failed to retrieve fault"
+                                            example: "Failed to retrieve category"
+                                        },
+                                        error: {
+                                            type: "string",
+                                            example: "Internal server error."
                                         }
                                     }
                                 }
@@ -331,9 +907,232 @@ const servicesSwagger = {
                         }
                     }
                 }
+            },
+            put: {
+                tags: ["Services"],
+                summary: "Updates an existing category.",
+                description: "Updates a category record in the database.",
+                operationId: "update_category",
+                parameters: [{
+                    name: "parent_category",
+                    in: "path",
+                    required: true,
+                    schema: {
+                        type: "string",
+                        example: "Water"
+                    }
+                },
+                {
+                    name: "subcategory_name",
+                    in: "path",
+                    required: true,
+                    schema: {
+                        type: "string",
+                        example: "Burst Pipes"
+                    }
+                }],
+                requestBody: {
+                    required: true,
+                    content: {
+                        'application/x-www-form-urlencoded': {
+                            schema: {
+                                type: 'object',
+                                properties: {
+                                    description: {
+                                        type: "string",
+                                        example: "A pipe that has burst and is causing water loss"
+                                    },
+                                    default_priority: {
+                                        type: "string",
+                                        example: "CRITICAL"
+                                    },
+                                    department_assigned: {
+                                        type: "string",
+                                        example: "Emergency Services"
+                                    },
+                                    estimated_resolution_time: {
+                                        type: "string",
+                                        format: "time",
+                                        example: "02:00:00"
+                                    },
+                                    requires_field_work: true
+                                }
+                            }
+                        }
+                    }
+                },
+                responses: {
+                    200: {
+                        description: "Successfully returns the faults.",
+                        content: {
+                            "application/json": {
+                                schema: {
+                                    type: "object",
+                                    properties: {
+                                        parent_category: {
+                                            type: "string",
+                                            example: "Water"
+                                        },
+                                        subcategory_name: {
+                                            type: "string",
+                                            example: "Burst Pipe"
+                                        },
+                                        description: {
+                                            type: "string",
+                                            example: "A pipe that has burst and is causing water loss"
+                                        },
+                                        default_priority: {
+                                            type: "string",
+                                            example: "HIGH"
+                                        },
+                                        department_assigned: {
+                                            type: "string",
+                                            example: "Roads & Transport"
+                                        },
+                                        estimated_resolution_time: {
+                                            type: "string",
+                                            format: "time",
+                                            example: "04:00:00"
+                                        },
+                                        requires_field_work: true,
+                                        active_status: true
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    404: {
+                        description: "Category not found.",
+                        content: {
+                            "application/json": {
+                                schema: {
+                                    type: "object",
+                                    properties: {
+                                        response: {
+                                            type: "string",
+                                            example: "Category not found or inactive"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    500: {
+                        description: "Failed to update the category.",
+                        content: {
+                            "application/json": {
+                                schema: {
+                                    type: "object",
+                                    properties: {
+                                        response: {
+                                            type: "string",
+                                            example: "Failed to update category"
+                                        },
+                                        error: {
+                                            type: "string",
+                                            example: "Internal server error."
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+            },
+            delete: {
+                tags: ["Services"],
+                summary: "Deletes an existing category.",
+                description: "Sets active_status to false to conserve faults that reference it.",
+                operationId: "delete_fault",
+                parameters: [{
+                    name: "parent_category",
+                    in: "path",
+                    required: true,
+                    schema: {
+                        type: "string",
+                        example: "Water"
+                    }
+                },
+                {
+                    name: "subcategory_name",
+                    in: "path",
+                    required: true,
+                    schema: {
+                        type: "string",
+                        example: "Burst Pipes"
+                    }
+                }],
+                responses: {
+                    200: {
+                        description: "Fault deleted successfully.",
+                        content: {
+                            "application/json": {
+                                schema: {
+                                    type: "object",
+                                    properties: {
+                                        response: {
+                                            type: "object",
+                                            properties: {
+                                                parent_category: {
+                                                    type: "string",
+                                                    example: "Water"
+                                                },
+                                                subcategory_name: {
+                                                    type: "string",
+                                                    example: "Burst Pipe"
+                                                },
+                                                active_status: false
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    404: {
+                        description: "Category not found.",
+                        content: {
+                            "application/json": {
+                                schema: {
+                                    type: "object",
+                                    properties: {
+                                        response: {
+                                            type: "string",
+                                            example: "Category not found"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    500: {
+                        description: "Failed to delete the category.",
+                        content: {
+                            "application/json": {
+                                schema: {
+                                    type: "object",
+                                    properties: {
+                                        response: {
+                                            type: "string",
+                                            example: "Failed to delete category"
+                                        },
+                                        error: {
+                                            type: "string",
+                                            example: "Internal server error."
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
             }
         },
-        "/api/faults/status/ref/:ref_num": {
+
+        /*
+        *   RESIDENT SIDE TRACKING ENDPOINTS
+        */
+        "/api/services/fault/status/ref/:ref_num": {
             get: {
                 tags: ["Services"],
                 summary: "Check the status of a specific fault",
@@ -345,7 +1144,7 @@ const servicesSwagger = {
                     required: true,
                     schema: {
                         type: "string",
-                        example: "FL-2026-003"
+                        example: "REF-20260502-003"
                     }
                 }],
                 responses: {
@@ -358,21 +1157,21 @@ const servicesSwagger = {
                                     properties: {
                                         refNum: {
                                             type: "string",
-                                            example: "FL-2026-002"
+                                            example: "REF-20260501-002"
                                         },
                                         status: {
                                             type: "string",
-                                            example: "IN_PROGRESS"
+                                            example: "In Progress"
                                         },
                                         createdAt: {
                                             type: "string",
-                                            format: "date",
-                                            example: "2026-04-05"
+                                            format: "date-time",
+                                            example: "2026-04-05T08:15:00:000Z"
                                         },
                                         updatedAt: {
                                             type: "string",
-                                            format: "date",
-                                            example: "2026-05-07"
+                                            format: "date-time",
+                                            example: "2026-05-07T10:16:00:000Z"
                                         }
                                     }
                                 }
@@ -396,7 +1195,7 @@ const servicesSwagger = {
                         }
                     },
                     500: {
-                        description: "Failed to retrieve the fault.",
+                        description: "Failed to retrieve the fault status.",
                         content: {
                             "application/json": {
                                 schema: {
@@ -414,19 +1213,19 @@ const servicesSwagger = {
                 }
             }
         },
-        "/api/faults/gps/:gps_id": {
+        "/api/services/fault/details/:fault_id": {
             get: {
                 tags: ["Services"],
-                summary: "Search for faults using gps_id.",
-                description: "Returns all faults that match the gps_id.",
-                operationId: "get_location_faults",
+                summary: "Get the details pertaining to a specific fault.",
+                description: "Return all the details of the fault specified by fault_id.",
+                operationId: "get_fault_details",
                 parameters: [{
-                    name: "gps_id",
+                    name: "fault_id",
                     in: "path",
                     required: true,
                     schema: {
                         type: "integer",
-                        example: 4
+                        example: 1
                     }
                 }],
                 responses: {
@@ -439,35 +1238,55 @@ const servicesSwagger = {
                                     properties: {
                                         faultId: {
                                             type: "integer",
-                                            example: 7
+                                            example: 2
                                         },
                                         refNum: {
                                             type: "string",
-                                            example: "FL-2026-002"
+                                            example: "REF-20260501-002"
                                         },
                                         title: {
                                             type: "string",
-                                            example: "Water leak"
+                                            example: "Major pipe burst on Main Reef Rd."
+                                        },
+                                        description: {
+                                            type: "string",
+                                            example: "Water gushing from burst main flooding the road."
                                         },
                                         status: {
                                             type: "string",
-                                            example: "LOGGED"
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    },
-                    400: {
-                        description: "GPS id not provided",
-                        content: {
-                            "application/json": {
-                                schema: {
-                                    type: "object",
-                                    properties: {
-                                        response: {
+                                            example: "In Progress"
+                                        },
+                                        priority: {
                                             type: "string",
-                                            example: "GPS ID is required"
+                                            example: "CRITICAL"
+                                        },
+                                        category: {
+                                            type: "string",
+                                            example: "Electrical fault"
+                                        },
+                                        location: {
+                                            type: "string",
+                                            example: "Main Reef rd"
+                                        },
+                                        images: {
+                                            type: "array",
+                                            items: {
+                                                type: "string",
+                                                example: [
+                                                    "https://www.image1.com",
+                                                    "/images/user/image2.png"
+                                                ]
+                                            }
+                                        },
+                                        createdAt: {
+                                            type: "string",
+                                            format: "date-time",
+                                            example: "2026-04-05T08:15:00:000Z"
+                                        },
+                                        updatedAt: {
+                                            type: "string",
+                                            format: "date-time",
+                                            example: "2026-05-07T10:16:00:000Z"
                                         }
                                     }
                                 }
@@ -475,7 +1294,7 @@ const servicesSwagger = {
                         }
                     },
                     404: {
-                        description: "Faults couldn't be found",
+                        description: "Fault couldn't be found",
                         content: {
                             "application/json": {
                                 schema: {
@@ -483,7 +1302,7 @@ const servicesSwagger = {
                                     properties: {
                                         response: {
                                             type: "string",
-                                            example: "No faults for this area"
+                                            example: "Fault not found"
                                         }
                                     }
                                 }
@@ -491,7 +1310,7 @@ const servicesSwagger = {
                         }
                     },
                     500: {
-                        description: "Failed to retrieve the GPS.",
+                        description: "Failed to retrieve the fault.",
                         content: {
                             "application/json": {
                                 schema: {
@@ -499,7 +1318,7 @@ const servicesSwagger = {
                                     properties: {
                                         response: {
                                             type: "string",
-                                            example: "Error occurred while retrieving GPS"
+                                            example: "Failed to retrieve fault"
                                         }
                                     }
                                 }
@@ -509,7 +1328,7 @@ const servicesSwagger = {
                 }
             }
         },
-        "/api/faults/user/:user_id": {
+        "/api/services/user/:user_id/faults": {
             get: {
                 tags: ["Services"],
                 summary: "Search for all the faults created by a user.",
@@ -530,23 +1349,31 @@ const servicesSwagger = {
                         content: {
                             "application/json": {
                                 schema: {
-                                    type: "object",
-                                    properties: {
-                                        faultId: {
-                                            type: "integer",
-                                            example: 3
-                                        },
-                                        refNum: {
-                                            type: "string",
-                                            example: "FL-2026-002"
-                                        },
-                                        title: {
-                                            type: "string",
-                                            example: "Water leak"
-                                        },
-                                        status: {
-                                            type: "string",
-                                            example: "LOGGED"
+                                    type: "array",
+                                    items: {
+                                        type: "object",
+                                        properties: {
+                                            faultId: {
+                                                type: "integer",
+                                                example: 3
+                                            },
+                                            refNum: {
+                                                type: "string",
+                                                example: "REF-20260502-0002"
+                                            },
+                                            title: {
+                                                type: "string",
+                                                example: "Pipe burst on Lunnon rd"
+                                            },
+                                            status: {
+                                                type: "string",
+                                                example: "In Progress"
+                                            },
+                                            createdAt: {
+                                                type: "string",
+                                                format: "date-time",
+                                                example: "2025-02-01T08:15:00.000Z"
+                                            }
                                         }
                                     }
                                 }
@@ -604,345 +1431,7 @@ const servicesSwagger = {
                 }
             }
         },
-        "/api/faults/ref-num/:ref_num/title": {
-            patch: {
-                tags: ["Services"],
-                summary: "",
-                description: "",
-                operationId: "update_fault_title",
-                parameter: [{
-                    name: "ref_num",
-                    in: "path",
-                    required: true,
-                    schema: {
-                        type: "string",
-                        example: "FL-2026-003"
-                    }
-                }],
-                requestBody: {
-                    required: true,
-                    content: {
-                        "application/x-www-form-urlencoded.": {
-                            schema: {
-                                type: "object",
-                                required: [
-                                    "title"
-                                ],
-                                properties: {
-                                    title: {
-                                        type: "string",
-                                        example: "Water leak"
-                                    }
-                                }
-                            }
-                        }
-                    }
-                },
-                responses: {
-                    200: {
-                        description: "Title updated successfully",
-                        content: {
-                            "application/json": {
-                                schema: {
-                                    type: "object",
-                                    properties: {
-                                        response: {
-                                            type: "string",
-                                            example: "Title updated"
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    },
-                    404: {
-                        description: "Faults couldn't be found",
-                        content: {
-                            "application/json": {
-                                schema: {
-                                    type: "object",
-                                    properties: {
-                                        response: {
-                                            type: "string",
-                                            example: "Fault not found"
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    },
-                    500: {
-                        description: "Failed to update fault title.",
-                        content: {
-                            "application/json": {
-                                schema: {
-                                    type: "object",
-                                    properties: {
-                                        response: {
-                                            type: "string",
-                                            example: "Failed to update title"
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        "/api/faults/ref-num/:ref_num/description": {
-            patch: {
-                tags: ["Services"],
-                summary: "Update the fault description.",
-                description: "Update the description of the fault with the matching reference number.",
-                operationId: "update_fault_description",
-                parameter: [{
-                    name: "ref_num",
-                    in: "path",
-                    required: true,
-                    scheme: {
-                        type: "string",
-                        example: " FL-2026-003"
-                    }
-                }],
-                requestBody: {
-                    require: true,
-                    content: {
-                        "application/x-www-form-urlencoded.": {
-                            schema: {
-                                type: "object",
-                                required: [
-                                    "description"
-                                ],
-                                properties: {
-                                    description: {
-                                        type: "string",
-                                        example: "Water leaking heavily."
-                                    }
-                                }
-                            }
-                        }
-                    }
-                },
-                response: {
-                    200: {
-                        description: "Description updated successfully",
-                        content: {
-                            "application/json": {
-                                schema: {
-                                    type: "object",
-                                    properties: {
-                                        response: {
-                                            type: "string",
-                                            example: "Description updated"
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    },
-                    404: {
-                        description: "Faults couldn't be found",
-                        content: {
-                            "application/json": {
-                                schema: {
-                                    type: "object",
-                                    properties: {
-                                        response: {
-                                            type: "string",
-                                            example: "Fault not found"
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    },
-                    500: {
-                        description: "Failed to update fault title.",
-                        content: {
-                            "application/json": {
-                                schema: {
-                                    type: "object",
-                                    properties: {
-                                        response: {
-                                            type: "string",
-                                            example: "Failed to update description"
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        "/api/faults/ref-num/:ref_num/cancel": {
-            patch: {
-                tags: ["Services"],
-                summary: "Cancel fault.",
-                description: "Cancel the fault with the specific reference number.",
-                operationId: "cancel_fault",
-                parameter: [{
-                    name: "ref_num",
-                    in: "path",
-                    required: true,
-                    scheme: {
-                        type: "string",
-                        example: "FL-2026-001"
-                    }
-                }],
-                responses: {
-                    200: {
-                        description: "Fault cancelled successfully",
-                        content: {
-                            "application/json": {
-                                schema: {
-                                    type: "object",
-                                    properties: {
-                                        response: {
-                                            type: "string",
-                                            example: "Fault cancelled"
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    },
-                    404: {
-                        description: "Faults couldn't be found",
-                        content: {
-                            "application/json": {
-                                schema: {
-                                    type: "object",
-                                    properties: {
-                                        response: {
-                                            type: "string",
-                                            example: "Fault not found"
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    },
-                    500: {
-                        description: "Failed to cancel fault.",
-                        content: {
-                            "application/json": {
-                                schema: {
-                                    type: "object",
-                                    properties: {
-                                        response: {
-                                            type: "string",
-                                            example: "Failed to cancel fault"
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        "/api/faults/remove/:ref_num": {
-            delete: {
-                tags: ["Services"],
-                summary: "Delete a fault.",
-                description: "Delete the fault with the specified reference number.",
-                operationId: "remove_fault",
-                parameters: [{
-                    name: "ref_num",
-                    in: "path",
-                    required: true,
-                    scheme: {
-                        type: "string",
-                        example: "FL-2026-001"
-                    }
-                }],
-                responses: {
-                    200: {
-                        description: "Fault deleted successfully.",
-                        content: {
-                            "application/json": {
-                                schema: {
-                                    type: "object",
-                                    properties: {
-                                        response: {
-                                            type: "string",
-                                            example: "Fault was successfully deleted"
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    },
-                    400: {
-                        description: "No reference number entered.",
-                        content: {
-                            "application/json": {
-                                schema: {
-                                    type: "object",
-                                    properties: {
-                                        response: {
-                                            type: "string",
-                                            example: "Please enter a reference number "
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    },
-                    403: {
-                        description: "Faults is already being deleted.",
-                        content: {
-                            "application/json": {
-                                schema: {
-                                    type: "object",
-                                    properties: {
-                                        response: {
-                                            type: "string",
-                                            example: "Cannot delete a fault that is already in progress"
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    },
-                    404: {
-                        description: "Faults couldn't be found",
-                        content: {
-                            "application/json": {
-                                schema: {
-                                    type: "object",
-                                    properties: {
-                                        response: {
-                                            type: "string",
-                                            example: "Fault not found"
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    },
-                    500: {
-                        description: "Failed to delete fault.",
-                        content: {
-                            "application/json": {
-                                schema: {
-                                    type: "object",
-                                    properties: {
-                                        response: {
-                                            type: "string",
-                                            example: "Error occurred while trying to delete fault"
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        "/api/faults/user/:user_id/count": {
+        "/api/services/user/:user_id/fault/count": {
             get: {
                 tags: ["Services"],
                 summary: "Get user's fault count.",
@@ -984,10 +1473,6 @@ const servicesSwagger = {
                                         response: {
                                             type: "string",
                                             example: "Failed to count faults"
-                                        },
-                                        error: {
-                                            type: "string",
-                                            example: "Error: Fault count could not be returned"
                                         }
                                     }
                                 }
@@ -996,11 +1481,387 @@ const servicesSwagger = {
                     }
                 }
             }
-        }
-
-
-    },
-    tags: [{ name: "Services", description: "Operations related to services" }]
+        },
+        "/api/services/faults/lon/:longitude/lat/:latitude": {
+            get: {
+                tags: ["Services"],
+                summary: "Search for faults using latitude and longitude.",
+                description: "Returns all faults that match the latitude and longitude values.",
+                operationId: "get_location_faults",
+                parameters: [{
+                    name: "longitude",
+                    in: "path",
+                    required: true,
+                    schema: {
+                        type: "number",
+                        format: "float",
+                        example: 28.047305
+                    }
+                },
+                {
+                    name: "latitude",
+                    in: "path",
+                    required: true,
+                    schema: {
+                        type: "number",
+                        format: "float",
+                        example: -26.204103
+                    }
+                }],
+                responses: {
+                    200: {
+                        description: "Successfully returned the faults",
+                        content: {
+                            "application/json": {
+                                schema: {
+                                    type: "array",
+                                    items: {
+                                        type: "object",
+                                        properties: {
+                                            faultId: {
+                                                type: "integer",
+                                                example: 7
+                                            },
+                                            refNum: {
+                                                type: "string",
+                                                example: "REF-20260201-0001"
+                                            },
+                                            title: {
+                                                type: "string",
+                                                example: "Water leak"
+                                            },
+                                            status: {
+                                                type: "string",
+                                                example: "In Progress"
+                                            },
+                                            createdAt: {
+                                                type: "string",
+                                                format: "date-time",
+                                                example: "2025-02-01T08:15:00.000Z"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    400: {
+                        description: "Either longitude or latitude was not provided correctly.",
+                        content: {
+                            "application/json": {
+                                schema: {
+                                    type: "object",
+                                    properties: {
+                                        response: {
+                                            type: "string",
+                                            example: "Invalid longitude or latitude"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    404: {
+                        description: "Faults could not be found",
+                        content: {
+                            "application/json": {
+                                schema: {
+                                    type: "object",
+                                    properties: {
+                                        response: {
+                                            type: "string",
+                                            example: "No faults for this location"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    500: {
+                        description: "Failed to retrieve faults by location.",
+                        content: {
+                            "application/json": {
+                                schema: {
+                                    type: "object",
+                                    properties: {
+                                        response: {
+                                            type: "string",
+                                            example: "Error occurred while retrieving faults by location"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/services/fault/status/:status/lon/:longitude/lat/:latitude": {
+            get: {
+                tags: ["Services"],
+                summary: "Get faults using both status and location.",
+                description: "Return all faults that are at a particular location and that have the specified status.",
+                operationId: "get_by_status_location",
+                parameters: [{
+                    name: "status",
+                    in: "path",
+                    required: true,
+                    schema: {
+                        type: "string",
+                        example: "In Progress"
+                    }
+                },
+                {
+                    name: "longitude",
+                    in: "path",
+                    required: true,
+                    schema: {
+                        type: "number",
+                        format: "float",
+                        example: 28.047305
+                    }
+                },
+                {
+                    name: "latitude",
+                    in: "path",
+                    required: true,
+                    schema: {
+                        type: "number",
+                        format: "float",
+                        example: -26.204103
+                    }
+                }],
+                responses: {
+                    200: {
+                        description: "Successfully returned the faults",
+                        content: {
+                            "application/json": {
+                                schema: {
+                                    type: "array",
+                                    items: {
+                                        type: "object",
+                                        properties: {
+                                            refNum: {
+                                                type: "string",
+                                                example: "REF-20260201-0001"
+                                            },
+                                            status: {
+                                                type: "string",
+                                                example: "In Progress"
+                                            },
+                                            createdAt: {
+                                                type: "string",
+                                                format: "date-time",
+                                                example: "2025-02-01T08:15:00.000Z"
+                                            },
+                                            updatedAt: {
+                                                type: "string",
+                                                format: "date-time",
+                                                example: "2025-03-01T10:15:00.000Z"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    400: {
+                        description: "Status, longitude or latitude was not provided correctly.",
+                        content: {
+                            "application/json": {
+                                schema: {
+                                    oneOf: [{
+                                        type: "object",
+                                        properties: {
+                                            response: {
+                                                type: "string",
+                                                example: "Invalid longitude or latitude"
+                                            }
+                                        }
+                                    },
+                                    {
+                                        type: "object",
+                                        properties: {
+                                            response: {
+                                                type: "string",
+                                                example: "Invalid status"
+                                            }
+                                        }
+                                    }]
+                                }
+                            }
+                        }
+                    },
+                    404: {
+                        description: "Faults could not be found",
+                        content: {
+                            "application/json": {
+                                schema: {
+                                    type: "object",
+                                    properties: {
+                                        response: {
+                                            type: "string",
+                                            example: "No faults found"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    500: {
+                        description: "Failed to retrieve faults by status and coordinates.",
+                        content: {
+                            "application/json": {
+                                schema: {
+                                    type: "object",
+                                    properties: {
+                                        response: {
+                                            type: "string",
+                                            example: "Failed to retrieve faults"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/services/fault/priority/:defaultPriority/lon/:longitude/lat/:latitude": {
+            get: {
+                tags: ["Services"],
+                summary: "Get faults by priority and coordinates.",
+                description: "Returns all the faults that share the priority, longitude, and latitude.",
+                operationId: "get_by_priority_location",
+                parameters: [{
+                    name: "priority",
+                    in: "path",
+                    required: true,
+                    schema: {
+                        type: "string",
+                        example: "HIGH"
+                    }
+                },
+                {
+                    name: "longitude",
+                    in: "path",
+                    required: true,
+                    schema: {
+                        type: "number",
+                        format: "float",
+                        example: 28.047305
+                    }
+                },
+                {
+                    name: "latitude",
+                    in: "path",
+                    required: true,
+                    schema: {
+                        type: "number",
+                        format: "float",
+                        example: -26.204103
+                    }
+                }],
+                responses: {
+                    200: {
+                        description: "Successfully returned the faults",
+                        content: {
+                            "application/json": {
+                                schema: {
+                                    type: "array",
+                                    items: {
+                                        type: "object",
+                                        properties: {
+                                            faultId: {
+                                                type: "integer",
+                                                example: 2
+                                            },
+                                            refNum: {
+                                                type: "string",
+                                                example: "REF-20260201-0001"
+                                            },
+                                            title: {
+                                                type: "string",
+                                                example: "Major pipe burst on Duxbury rd"
+                                            },
+                                            priority: {
+                                                type: "string",
+                                                example: "HIGH"
+                                            },
+                                            status: {
+                                                type: "string",
+                                                example: "In Progress"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    400: {
+                        description: "Status, longitude or latitude was not provided correctly.",
+                        content: {
+                            "application/json": {
+                                schema: {
+                                    oneOf: [{
+                                        type: "object",
+                                        properties: {
+                                            response: {
+                                                type: "string",
+                                                example: "Invalid longitude or latitude"
+                                            }
+                                        }
+                                    },
+                                    {
+                                        type: "object",
+                                        properties: {
+                                            message: {
+                                                type: "string",
+                                                example: "Invalid priority"
+                                            }
+                                        }
+                                    }]
+                                }
+                            }
+                        }
+                    },
+                    404: {
+                        description: "Faults could not be found",
+                        content: {
+                            "application/json": {
+                                schema: {
+                                    type: "object",
+                                    properties: {
+                                        message: {
+                                            type: "string",
+                                            example: "No faults found"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    500: {
+                        description: "Failed to retrieve faults by priority and coordinates.",
+                        content: {
+                            "application/json": {
+                                schema: {
+                                    type: "object",
+                                    properties: {
+                                        message: {
+                                            type: "string",
+                                            example: "Failed to retrieve fault."
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        tags: [{ name: "Services", description: "Operations related to services" }]
+    }
 };
 
 export default servicesSwagger;
