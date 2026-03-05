@@ -2,7 +2,11 @@
 //Global file to handle all API calls for the field operations module
 import * as interfaces from "./interfaces";
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
+const API_BASE_URL = (
+    process.env.NEXT_PUBLIC_API_BASE_URL ||
+    process.env.NEXT_PUBLIC_API_URL ||
+    "http://localhost:3001"
+).replace(/\/$/, "");
 
 //API call to fetch group members based on the worker's SA ID numbers
 export async function getGroupMembers(sa_id_numbers: string[], group_id?: number): Promise<interfaces.group_member[]> {
@@ -13,6 +17,7 @@ export async function getGroupMembers(sa_id_numbers: string[], group_id?: number
     };
     try {
         //Step 2: Make the API call to fetch group members
+        console.log(`${API_BASE_URL}/api/field-ops/get-group-members`);
         const response = await fetch(`${API_BASE_URL}/api/field-ops/get-group-members`, {
             method: "POST",
             headers: {

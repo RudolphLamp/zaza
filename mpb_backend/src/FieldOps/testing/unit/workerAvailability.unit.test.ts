@@ -1,6 +1,8 @@
 import { isValidAvailability } from "../../helpers";
 import { WorkerAvailability } from "../../interfaces";
 
+import { describe, test, expect } from "@jest/globals";
+
 describe("Worker Availability Validation", () => {
   test("AVAILABLE is valid", () => {
     expect(isValidAvailability(WorkerAvailability.AVAILABLE)).toBe(true);
