@@ -10,73 +10,95 @@ const servicesSwagger = {
                 description: "Returns all the faults in the database.",
                 operationId: "get_all_faults",
                 responses: {
-                    description: "Successfully returns the faults.",
-                    content: {
-                        "application/json": {
-                            schema: {
-                                type: "array",
-                                items: {
+                    200: {
+                        description: "Successfully returns the faults.",
+                        content: {
+                            "application/json": {
+                                schema: {
+                                    type: "array",
+                                    items: {
+                                        type: "object",
+                                        properties: {
+                                            faultId: {
+                                                type: "integer",
+                                                example: 1
+                                            },
+                                            refNum: {
+                                                type: "string",
+                                                example: "aB3kD9mNpQr2xYz"
+                                            },
+                                            user_id: {
+                                                type: "integer",
+                                                example: 2
+                                            },
+                                            parent_category: {
+                                                type: "string",
+                                                example: "Water"
+                                            },
+                                            subcategory_name: {
+                                                type: "string",
+                                                example: "Burst Pipe"
+                                            },
+                                            title: {
+                                                type: "string",
+                                                example: "Pipe burst on Main St"
+                                            },
+                                            priority: {
+                                                type: "string",
+                                                example: "HIGH"
+                                            },
+                                            status: {
+                                                type: "string",
+                                                example: "In Progress"
+                                            },
+                                            default_priority: {
+                                                type: "string",
+                                                example: "HIGH"
+                                            },
+                                            latitude: {
+                                                type: "number",
+                                                format: "float",
+                                                example: -25.7479
+                                            },
+                                            longitude: {
+                                                type: "number",
+                                                format: "float",
+                                                example: 28.2293
+                                            },
+                                            address: {
+                                                type: "string",
+                                                example: "123 Main St, Pretoria"
+                                            },
+                                            createdAt: {
+                                                type: "string",
+                                                format: "date-time",
+                                                example: "2026-04-05T08:15:00:000Z"
+                                            },
+                                            updatedAt: {
+                                                type: "string",
+                                                format: "date-time",
+                                                example: "2026-05-07T10:16:00:000Z"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    500: {
+                        description: "Failed to retrieve the faults.",
+                        content: {
+                            "application/json": {
+                                schema: {
                                     type: "object",
                                     properties: {
-                                        faultId: {
-                                            type: "integer",
-                                            example: 1
-                                        },
-                                        refNum: {
+                                        response: {
                                             type: "string",
-                                            example: "aB3kD9mNpQr2xYz"
+                                            example: "Failed to retrieve faults"
                                         },
-                                        user_id: {
-                                            type: "integer",
-                                            example: 2
-                                        },
-                                        parent_category: {
+                                        error: {
                                             type: "string",
-                                            example: "Water"
-                                        },
-                                        subcategory_name: {
-                                            type: "string",
-                                            example: "Burst Pipe"
-                                        },
-                                        title: {
-                                            type: "string",
-                                            example: "Pipe burst on Main St"
-                                        },
-                                        priority: {
-                                            type: "string",
-                                            example: "HIGH"
-                                        },
-                                        status: {
-                                            type: "string",
-                                            example: "In Progress"
-                                        },
-                                        default_priority: {
-                                            type: "string",
-                                            example: "HIGH"
-                                        },
-                                        latitude: {
-                                            type: "number",
-                                            format: "float",
-                                            example: -25.7479
-                                        },
-                                        longitude: {
-                                            type: "number",
-                                            format: "float",
-                                            example: 28.2293
-                                        },
-                                        address: {
-                                            type: "string",
-                                            example: "123 Main St, Pretoria"
-                                        },
-                                        createdAt: {
-                                            type: "string",
-                                            format: "date-time",
-                                            example: "2026-04-05T08:15:00:000Z"
-                                        },
-                                        updatedAt: {
-                                            type: "string",
-                                            format: "date-time",
-                                            example: "2026-05-07T10:16:00:000Z"
+                                            example: "Internal server error."
                                         }
                                     }
                                 }
@@ -84,26 +106,6 @@ const servicesSwagger = {
                         }
                     }
                 },
-                500: {
-                    description: "Failed to retrieve the faults.",
-                    content: {
-                        "application/json": {
-                            schema: {
-                                type: "object",
-                                properties: {
-                                    response: {
-                                        type: "string",
-                                        example: "Failed to retrieve faults"
-                                    },
-                                    error: {
-                                        type: "string",
-                                        example: "Internal server error."
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
             },
             post: {
                 tags: ["Services"],
@@ -127,7 +129,7 @@ const servicesSwagger = {
                                     },
                                     subcategory_name: {
                                         type: "string",
-                                        example: "Burst Pipes"
+                                        example: "Burst Pipe"
                                     },
                                     title: {
                                         type: "string",
@@ -440,7 +442,7 @@ const servicesSwagger = {
                                     },
                                     subcategory_name: {
                                         type: "string",
-                                        example: "Burst Pipes"
+                                        example: "Burst Pipe"
                                     }
                                 }
                             }
@@ -669,8 +671,14 @@ const servicesSwagger = {
                                                 type: "string",
                                                 example: "Roads & Transport"
                                             },
-                                            requires_field_work: true,
-                                            active_status: true
+                                            requires_field_work: {
+                                                type: "boolean",
+                                                example: true
+                                            },
+                                            active_status: {
+                                                type: "boolean",
+                                                example: true
+                                            }
                                         }
                                     }
                                 }
@@ -717,7 +725,7 @@ const servicesSwagger = {
                                     },
                                     subcategory_name: {
                                         type: "string",
-                                        example: "Burst Pipes"
+                                        example: "Burst Pipe"
                                     },
                                     description: {
                                         type: "string",
@@ -736,7 +744,10 @@ const servicesSwagger = {
                                         format: "time",
                                         example: "04:00:00"
                                     },
-                                    requires_field_work: true
+                                    requires_field_work: {
+                                        type: "boolean",
+                                        example: true
+                                    }
                                 },
                                 required: ['parent_category', 'subcategory_name', 'description', 'default_priority', 'department_assigned', 'estimated_resolution_time', 'requires_field_work']
                             }
@@ -776,8 +787,14 @@ const servicesSwagger = {
                                             format: "time",
                                             example: "04:00:00"
                                         },
-                                        requires_field_work: true,
-                                        active_status: true
+                                        requires_field_work: {
+                                            type: "boolean",
+                                            example: true
+                                        },
+                                        active_status: {
+                                            type: "boolean",
+                                            example: true
+                                        }
                                     }
                                 }
                             }
@@ -827,7 +844,7 @@ const servicesSwagger = {
                     required: true,
                     schema: {
                         type: "string",
-                        example: "Burst Pipes"
+                        example: "Burst Pipe"
                     }
                 }],
                 responses: {
@@ -863,8 +880,14 @@ const servicesSwagger = {
                                             format: "time",
                                             example: "04:00:00"
                                         },
-                                        requires_field_work: true,
-                                        active_status: true
+                                        requires_field_work: {
+                                            type: "boolean",
+                                            example: true
+                                        },
+                                        active_status: {
+                                            type: "boolean",
+                                            example: true
+                                        }
                                     }
                                 }
                             }
@@ -928,7 +951,7 @@ const servicesSwagger = {
                     required: true,
                     schema: {
                         type: "string",
-                        example: "Burst Pipes"
+                        example: "Burst Pipe"
                     }
                 }],
                 requestBody: {
@@ -955,7 +978,10 @@ const servicesSwagger = {
                                         format: "time",
                                         example: "02:00:00"
                                     },
-                                    requires_field_work: true
+                                    requires_field_work: {
+                                        type: "boolean",
+                                        example: true
+                                    }
                                 }
                             }
                         }
@@ -994,8 +1020,14 @@ const servicesSwagger = {
                                             format: "time",
                                             example: "04:00:00"
                                         },
-                                        requires_field_work: true,
-                                        active_status: true
+                                        requires_field_work: {
+                                            type: "boolean",
+                                            example: true
+                                        },
+                                        active_status: {
+                                            type: "boolean",
+                                            example: true
+                                        }
                                     }
                                 }
                             }
@@ -1059,7 +1091,7 @@ const servicesSwagger = {
                     required: true,
                     schema: {
                         type: "string",
-                        example: "Burst Pipes"
+                        example: "Burst Pipe"
                     }
                 }],
                 responses: {
