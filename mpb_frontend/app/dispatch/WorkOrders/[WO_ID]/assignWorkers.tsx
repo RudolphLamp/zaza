@@ -93,23 +93,24 @@ export default function AssignedWorkers({ names }: workerProp) {
 
             {remainingWorkers.length > 0 ? (
                 <>
-                    <select
-                        className="select select-bordered w-1/2 text-white font-bold"
-                        value={selectedWorker}
-                        onChange={(e) => {
-                            setSelectedWorker(e.target.value);
-                            setError("");
-                        }}
-                    >
-                        <option value="">Select a worker...</option>
-                        {availableWorkers
-                            .filter((w) => !assignedWorkers.includes(w))
-                            .map((worker) => (
-                                <option key={worker} value={worker}>
-                                    {worker}
-                                </option>
-                            ))}
-                    </select>
+            <select
+            className="select select-bordered w-1/2 text-black font-bold"
+            value={selectedWorker}
+            onChange={(e) => {
+                setSelectedWorker(e.target.value);
+                setError("");
+            }}
+            >
+                <option value="">Select a worker...</option>
+                {availableWorkers
+                    .filter((w) => !assignedWorkers.includes(w))
+                    .map((worker) =>(
+                        <option key={worker} value={worker}>
+                            {worker}
+                        </option>
+                    ))}
+                
+            </select>
 
                     {error && <p className="text-red-500 text-sm">{error}</p>}
 
@@ -148,7 +149,7 @@ export default function AssignedWorkers({ names }: workerProp) {
                         <>
                             {/* Dropdown to pick a team lead from assigned workers */}
                             <select
-                                className="select select-bordered w-1/2 text-white font-bold"
+                                className="select select-bordered w-1/2 text-black font-bold"
                                 value={selectedTeamLead}
                                 onChange={(e) => setSelectedTeamLead(e.target.value)}
                             >
