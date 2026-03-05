@@ -39,6 +39,7 @@ The scope of this project focuses on the **Dispatch Team** module for work order
 - **Recorded Demo Video Section presentation**: 
 - **GitHub Project Board**: [Project Board](https://github.com/orgs/COS301-SE-2026/projects/12)
 - **Requirement Specification (SRS)**: [structural Requirements](SRS.md)
+- **Design specification** :[Design specification](DesignSpecification.md)
 ---
 
 # Project Plan
