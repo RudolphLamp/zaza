@@ -116,6 +116,6 @@
 
 ### Use Cases
 
-Need to create use case diagrams as soon as I know what stuff I will be presenting
 
-
+![[Disputes Use case.png|444]]
+![[Balances Use case.png|329]]
