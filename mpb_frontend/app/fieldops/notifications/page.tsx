@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowLeft, Home } from "lucide-react";
 
-function NotificationCard({ text }: { text: string }) {
+export function NotificationCard({ text }: { text: string }) {
   return (
     <div className="rounded-2xl bg-base-100 p-5 shadow-sm">
       <div className="font-medium">{text}</div>
