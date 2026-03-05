@@ -22,7 +22,7 @@ const userSwagger = {
     "/api/users/register": {
       post: {
         tags: ["Users"],
-        summary: "Register a new user and generate OTP",
+        summary: "Register a new user",
         requestBody: {
           required: true,
           content: {
@@ -52,7 +52,7 @@ const userSwagger = {
         responses: {
           201: {
             description:
-              "User registered; OTP generated and email send attempted. demoOtp is included only when NODE_ENV is not production.",
+              "User registered and activated successfully.",
             content: {
               "application/json": {
                 schema: {
@@ -60,15 +60,9 @@ const userSwagger = {
                   properties: {
                     message: {
                       type: "string",
-                      example: "User registered successfully. OTP verification is required.",
+                      example: "User registered successfully.",
                     },
                     user: { $ref: "#/components/schemas/PublicUser" },
-                    demoOtp: {
-                      type: "string",
-                      example: "123456",
-                      description:
-                        "Present only in non-production environments for local testing.",
-                    },
                   },
                 },
               },
@@ -76,34 +70,16 @@ const userSwagger = {
           },
           400: { description: "Invalid input" },
           409: { description: "User already exists" },
-          500: { description: "Email provider not configured" },
-          502: { description: "Failed to send OTP email" },
+          500: { description: "Registration failed" },
         },
       },
     },
     "/api/users/verify-otp": {
       post: {
         tags: ["Users"],
-        summary: "Verify registration OTP and activate user",
-        requestBody: {
-          required: true,
-          content: {
-            "application/json": {
-              schema: {
-                type: "object",
-                required: ["south_african_id", "otp"],
-                properties: {
-                  south_african_id: { type: "string", example: "9001015001081" },
-                  otp: { type: "string", example: "123456" },
-                },
-              },
-            },
-          },
-        },
+        summary: "OTP verification endpoint (disabled for Demo 1)",
         responses: {
-          200: { description: "OTP verified successfully" },
-          400: { description: "Invalid or expired OTP" },
-          404: { description: "User not found" },
+          410: { description: "OTP disabled for Demo 1 (OTP_DISABLED)" },
         },
       },
     },
@@ -129,7 +105,7 @@ const userSwagger = {
         responses: {
           200: { description: "Login successful" },
           401: { description: "Invalid credentials" },
-          403: { description: "OTP required or account inactive" },
+          403: { description: "Account inactive" },
         },
       },
     },

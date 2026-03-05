@@ -1,13 +1,11 @@
-import { Router, Request, Response } from "express";
+import { Router, Request, Response, NextFunction } from "express";
 import bcrypt from "bcrypt";
 import jwt, { JwtPayload } from "jsonwebtoken";
 import { PoolClient } from "pg";
-import { ServerClient } from "postmark";
 import { pool } from "./db";
 
 const router = Router();
 
-const OTP_PURPOSE_VERIFY_REGISTRATION = "verify_registration";
 const ACCESS_TOKEN_TTL = "15m";
 const REFRESH_TOKEN_TTL = "7d";
 const DUMMY_PASSWORD_HASH =
@@ -92,56 +90,6 @@ function normalizePhone(phone: unknown): string | null {
   if (typeof phone !== "string") return null;
   const normalized = phone.replace(/\s+/g, "");
   return normalized.length > 0 ? normalized : null;
-}
-
-function generateOtp(): string {
-  return `${Math.floor(100000 + Math.random() * 900000)}`;
-}
-
-type SendOtpEmailResult =
-  | { sent: true }
-  | { sent: false; reason: "not_configured" | "provider_error" };
-
-// Manual test:
-// 1) Start API with valid POSTMARK_API_TOKEN and POSTMARK_FROM_EMAIL.
-// 2) Call POST /api/users/register with a real email address.
-// 3) Confirm OTP email arrives, then verify with POST /api/users/verify-otp.
-async function sendOtpEmail(
-  toEmail: string,
-  otp: string,
-  expiresMinutes: number
-): Promise<SendOtpEmailResult> {
-  const apiToken = process.env.POSTMARK_API_TOKEN;
-  const fromEmail = process.env.POSTMARK_FROM_EMAIL;
-
-  if (!apiToken || !fromEmail) {
-    return { sent: false, reason: "not_configured" };
-  }
-
-  const client = new ServerClient(apiToken);
-
-  try {
-    await client.sendEmail({
-      From: fromEmail,
-      To: toEmail,
-      Subject: "Your OTP Verification Code",
-      HtmlBody: `
-        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-          <h2 style="color: #333;">OTP Verification</h2>
-          <p>Your one-time password (OTP) is:</p>
-          <h3>${otp}</h3>
-          <p>This code is valid for ${expiresMinutes} minutes.</p>
-          <p><strong>Do not share this code.</strong></p>
-        </div>
-      `,
-      TextBody: `Your one-time password (OTP) is: ${otp}\nThis code is valid for ${expiresMinutes} minutes.\nDo not share this code.`,
-    });
-
-    return { sent: true };
-  } catch (error) {
-    console.error("Failed to send OTP email:", error);
-    return { sent: false, reason: "provider_error" };
-  }
 }
 
 function toPublicUser(row: any): PublicUser {
@@ -240,7 +188,6 @@ export const getUsers = async (_req: Request, res: Response) => {
 };
 
 export const register = async (req: Request, res: Response) => {
-  const isProduction = process.env.NODE_ENV === "production";
   const southAfricanId = sanitizeText(req.body?.south_african_id);
   const firstName = sanitizeText(req.body?.first_name);
   const lastName = sanitizeText(req.body?.last_name);
@@ -288,8 +235,6 @@ export const register = async (req: Request, res: Response) => {
 
   try {
     const passwordHash = await bcrypt.hash(password, 12);
-    const otp = generateOtp();
-    const otpHash = await bcrypt.hash(otp, 10);
 
     await client.query("BEGIN");
 
@@ -316,7 +261,7 @@ export const register = async (req: Request, res: Response) => {
         email,
         phoneNumber,
         homeAddress,
-        "pending_otp",
+        "active",
       ]
     );
 
@@ -337,42 +282,14 @@ export const register = async (req: Request, res: Response) => {
       [southAfricanId, roleResult.rows[0].role_id]
     );
 
-    await client.query(
-      `
-        INSERT INTO auth_otps (south_african_id, otp_hash, purpose, expires_at, is_used)
-        VALUES ($1, $2, $3, NOW() + INTERVAL '10 minutes', FALSE)
-      `,
-      [southAfricanId, otpHash, OTP_PURPOSE_VERIFY_REGISTRATION]
-    );
-
     await logAudit(client, southAfricanId, "USER_REGISTERED", req, { email });
 
     await client.query("COMMIT");
 
-    const emailResult = await sendOtpEmail(email, otp, 10);
-
-    if (!emailResult.sent) {
-      if (emailResult.reason === "not_configured") {
-        if (isProduction) {
-          return res.status(500).json({ error: "Email provider not configured" });
-        }
-
-        console.warn(
-          "OTP email provider not configured. Set POSTMARK_API_TOKEN and POSTMARK_FROM_EMAIL."
-        );
-      } else {
-        return res.status(502).json({ error: "Failed to send OTP email" });
-      }
-    }
-
     const response: Record<string, unknown> = {
-      message: "User registered successfully. OTP verification is required.",
+      message: "User registered successfully.",
       user: toPublicUser(userResult.rows[0]),
     };
-
-    if (!isProduction) {
-      response.demoOtp = otp;
-    }
 
     return res.status(201).json(response);
   } catch (error: any) {
@@ -390,99 +307,7 @@ export const register = async (req: Request, res: Response) => {
 };
 
 export const verifyOtp = async (req: Request, res: Response) => {
-  const southAfricanId = sanitizeText(req.body?.south_african_id);
-  const otp = sanitizeText(req.body?.otp);
-
-  if (!southAfricanId || !otp) {
-    return res.status(400).json({ error: "south_african_id and otp are required" });
-  }
-
-  if (!isValidSouthAfricanId(southAfricanId)) {
-    return res.status(400).json({ error: "Invalid south_african_id format" });
-  }
-
-  if (!/^\d{6}$/.test(otp)) {
-    return res.status(400).json({ error: "OTP must be a 6-digit code" });
-  }
-
-  const rateLimitKey = getRateLimitKey(req, "verify-otp", southAfricanId);
-  if (consumeRateLimit(rateLimitKey, 12, 15 * 60 * 1000)) {
-    return res.status(429).json({ error: "Too many OTP verification attempts" });
-  }
-
-  const client = await pool.connect();
-
-  try {
-    await client.query("BEGIN");
-
-    const userResult = await client.query(
-      `SELECT south_african_id FROM users WHERE south_african_id = $1 LIMIT 1`,
-      [southAfricanId]
-    );
-
-    if (userResult.rowCount === 0) {
-      await client.query("ROLLBACK");
-      return res.status(404).json({ error: "User not found" });
-    }
-
-    const otpResult = await client.query(
-      `
-        SELECT auth_id, otp_hash, expires_at
-        FROM auth_otps
-        WHERE south_african_id = $1
-          AND purpose = $2
-          AND is_used = FALSE
-        ORDER BY created_at DESC
-        LIMIT 1
-        FOR UPDATE
-      `,
-      [southAfricanId, OTP_PURPOSE_VERIFY_REGISTRATION]
-    );
-
-    if (otpResult.rowCount === 0) {
-      await client.query("ROLLBACK");
-      return res.status(400).json({ error: "No active OTP found" });
-    }
-
-    const otpRow = otpResult.rows[0];
-    if (Date.now() > new Date(otpRow.expires_at).getTime()) {
-      await client.query(`UPDATE auth_otps SET is_used = TRUE WHERE auth_id = $1`, [
-        otpRow.auth_id,
-      ]);
-      await client.query("COMMIT");
-      return res.status(400).json({ error: "OTP has expired" });
-    }
-
-    const otpValid = await bcrypt.compare(otp, otpRow.otp_hash);
-    if (!otpValid) {
-      await client.query("ROLLBACK");
-      return res.status(400).json({ error: "Invalid OTP" });
-    }
-
-    await client.query(`UPDATE auth_otps SET is_used = TRUE WHERE auth_id = $1`, [
-      otpRow.auth_id,
-    ]);
-
-    await client.query(
-      `
-        UPDATE users
-        SET status = 'active', updated_at = NOW()
-        WHERE south_african_id = $1
-      `,
-      [southAfricanId]
-    );
-
-    await logAudit(client, southAfricanId, "USER_OTP_VERIFIED", req);
-    await client.query("COMMIT");
-
-    return res.status(200).json({ message: "OTP verified successfully" });
-  } catch (error) {
-    await client.query("ROLLBACK");
-    console.error("POST /api/users/verify-otp failed:", error);
-    return res.status(500).json({ error: "OTP verification failed" });
-  } finally {
-    client.release();
-  }
+  return res.status(410).json({ error: "OTP_DISABLED" });
 };
 
 export const login = async (req: Request, res: Response) => {
@@ -524,10 +349,6 @@ export const login = async (req: Request, res: Response) => {
     const isMatch = await bcrypt.compare(password, user.password_hash);
     if (!isMatch) {
       return res.status(401).json({ error: "Invalid credentials" });
-    }
-
-    if (user.status === "pending_otp") {
-      return res.status(403).json({ error: "OTP_REQUIRED" });
     }
 
     if (user.status !== "active") {
@@ -677,5 +498,9 @@ router.post("/verify-otp", verifyOtp);
 router.post("/login", login);
 router.post("/new-token", newToken);
 router.delete("/logout", logout);
+router.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
+  console.error("Unhandled /api/users error:", err);
+  return res.status(500).json({ error: "Internal server error" });
+});
 
 export default router;

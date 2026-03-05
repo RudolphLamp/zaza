@@ -4,6 +4,16 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import React, { useState } from "react";
 
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:3001";
+
+function getRouteByRoles(roles: string[]): string {
+  if (roles.includes("Admin")) return "/admin";
+  if (roles.includes("Artisan")) return "/dispatch";
+  if (roles.includes("Worker")) return "/field-ops";
+  if (roles.includes("Resident")) return "/dashboard";
+  return "/dashboard";
+}
+
 export default function RegisterPage() {
   const router = useRouter();
   const [step, setStep] = useState(1);
@@ -25,7 +35,7 @@ export default function RegisterPage() {
     setIsLoading(true);
 
     try {
-      const res = await fetch("http://localhost:3001/api/users/register", {
+      const res = await fetch(`${API_BASE_URL}/api/users/register`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -47,13 +57,26 @@ export default function RegisterPage() {
         throw new Error(data.error || "Registration failed");
       }
 
-      // Success - Redirect to OTP with ID and Email
-      let redirectUrl = `/users/otp?id=${encodeURIComponent(southAfricanId)}&email=${encodeURIComponent(email)}`;
-      if (data.demoOtp) {
-          redirectUrl += `&demoOtp=${encodeURIComponent(data.demoOtp)}`;
+      const loginRes = await fetch(`${API_BASE_URL}/api/users/login`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ email, password }),
+      });
+
+      const loginData = await loginRes.json();
+      if (!loginRes.ok) {
+        throw new Error(loginData.error || "Auto login failed after registration");
       }
-      
-      router.push(redirectUrl);
+
+      localStorage.setItem("accessToken", loginData.accessToken);
+      localStorage.setItem("refreshToken", loginData.refreshToken);
+      localStorage.setItem("user", JSON.stringify(loginData.user));
+      localStorage.setItem("roles", JSON.stringify(loginData.roles || []));
+
+      const nextRoute = getRouteByRoles(loginData.roles || []);
+      router.push(nextRoute);
     } catch (err: any) {
       setError(err.message || "An unexpected error occurred");
     } finally {

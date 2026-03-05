@@ -4,6 +4,16 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import React, { useState } from "react";
 
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:3001";
+
+function getRouteByRoles(roles: string[]): string {
+  if (roles.includes("Admin")) return "/admin";
+  if (roles.includes("Artisan")) return "/dispatch";
+  if (roles.includes("Worker")) return "/field-ops";
+  if (roles.includes("Resident")) return "/dashboard";
+  return "/dashboard";
+}
+
 export default function LoginPage() {
   const router = useRouter();
   
@@ -18,7 +28,7 @@ export default function LoginPage() {
     setIsLoading(true);
 
     try {
-      const res = await fetch("http://localhost:3001/api/users/login", {
+      const res = await fetch(`${API_BASE_URL}/api/users/login`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -29,11 +39,6 @@ export default function LoginPage() {
       const data = await res.json();
 
       if (!res.ok) {
-        if (data.error === "OTP_REQUIRED") {
-           // We pass the email to help the user complete verification
-           router.push(`/users/otp?email=${encodeURIComponent(email)}`);
-           return;
-        }
         throw new Error(data.error || "Login failed");
       }
 
@@ -43,7 +48,8 @@ export default function LoginPage() {
       localStorage.setItem("user", JSON.stringify(data.user));
       localStorage.setItem("roles", JSON.stringify(data.roles || []));
 
-      router.push("/dashboard");
+      const nextRoute = getRouteByRoles(data.roles || []);
+      router.push(nextRoute);
     } catch (err: any) {
       setError(err.message || "An unexpected error occurred");
     } finally {
