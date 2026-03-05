@@ -1,4 +1,4 @@
-## Functional Requirements
+# Functional Requirements
 
 <details>
 <summary><strong>R1: Authentication</strong></summary>
@@ -91,7 +91,7 @@
 
 </details>
 
-## Non-Functional Requirements
+# Non-Functional Requirements
 
 | ID | Requirement |
 |---|---|
