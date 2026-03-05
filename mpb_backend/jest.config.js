@@ -2,10 +2,21 @@
 module.exports = {
   preset: 'ts-jest',
   testEnvironment: 'node',
-
-  roots: ['<rootDir>/tests'],
-  // Look for f ending in .test.ts / .spec.ts
-  testMatch: ['**/?(*.)+(spec|test).ts'],
+  
+  // Combines the strict root definition with the specific testing directory
+  roots: ['<rootDir>/tests', '<rootDir>/testing'],
+  testMatch: ['**/testing/**/*.test.ts', '**/?(*.)+(spec|test).ts'],
+  
   verbose: true,
   forceExit: true,
+
+  transform: {
+    "^.+\\.ts$": ["ts-jest", {
+      tsconfig: {
+        module: "commonjs",
+        esModuleInterop: true,
+        skipLibCheck: true,
+      }
+    }]
+  }
 };

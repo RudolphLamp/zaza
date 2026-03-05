@@ -13,3 +13,8 @@ src/generatedPrisma/
 *.log
 yarn-debug.log*
 yarn-error.log*
+node_modules
+# Keep environment variables out of version control
+.env
+
+/src/generated/prisma
