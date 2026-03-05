@@ -149,7 +149,7 @@ export default function AssignedWorkers({ names }: workerProp) {
                         <>
                             {/* Dropdown to pick a team lead from assigned workers */}
                             <select
-                                className="select select-bordered w-1/2 text-white font-bold"
+                                className="select select-bordered w-1/2 text-black font-bold"
                                 value={selectedTeamLead}
                                 onChange={(e) => setSelectedTeamLead(e.target.value)}
                             >
