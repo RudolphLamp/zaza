@@ -335,6 +335,12 @@ const accountsSwagger = {
                         user_id: { type: "number", example: 101 },
                         property_address: { type: "string", example: "123 Main St, Springfield" },
                         account_number: { type: "string", example: "ACC-001" },
+						water_due:{type:"number", example:"50.00"},
+						electricity_due:{type:"number", example:"350.00"},
+						rates_taxes_due:{type:"number", example:"90.00"},
+						arrears:{type:"number", example:"40.00"},
+						interest:{type:"number", example:"80.00"},
+						adjustments:{type:"number", example:"20.00"},
                         balance: { type: "number", example: 1250.50 },
                         due_date: { type: "string", format: "date", example: "2026-03-15" },
                         last_payment_date: { type: "string", format: "date", example: "2026-02-15" },
@@ -551,7 +557,133 @@ const accountsSwagger = {
           }
         }
       }
-    }
+    },
+	"api/accounts/makePayment":{
+		post:{
+			tags:["Accounts"],
+			summary:"Make a payment towards an account(Must be an existing account)",
+				requestBody: {
+				required: true,
+				content: {
+					"application/json": {
+					schema: {
+						type: "object",
+						properties: {
+						account_id: { 
+							type: "number", 
+							example: 21,
+							description: "ID of the municipal account (linked to a property)"
+						},
+						amount: { 
+							type: "number", 
+							example: "2500",
+							description: "Amount being payed towards the account"
+						},
+						payment_method: { 
+							type: "string", 
+							example: "Credit Card",
+							description: "The method used to make the payment"
+						},
+						payment_for: { 
+							type: "string", 
+							example: "water",
+							description: "Either water or electricity to indicate what the payment is for"
+							}
+						},
+						required: ["account_id", "amount", "payment_method","payment_for"]
+						}
+					}
+				}
+			},
+			responses:{
+
+				200:{
+					description:"Successful payment",
+						content: {
+						"application/json": {
+							schema: {
+							type: "object",
+							properties: {
+								success: { type: "boolean", example: true },
+								data: {
+									type: "object",
+									properties: {
+										payment_id: { type: "number", example: 1 },
+										account_id: { type: "number", example: 1 },
+										amount: { type: "number", example: 500.00 },
+										payment_date: { type: "string", format: "date-time", example: "2026-02-26T23:26:45.962Z" },
+										payment_method: { type: "string", example: "Card" },
+										status: { type: "string", example: "SUCCESS" },
+										receipt_number: { type: "number", example: 1 }
+									}
+								}
+							}
+						}
+					}
+
+				}
+			},
+			400: {
+            description: "Missing fields",
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: {
+                    success: { type: "boolean", example: false },
+                    error: { type: "string"}
+                  }
+                },
+				examples:{
+					missingFields: {
+						summary:"Missing required fields",
+						value:{
+							success:false,
+							error:"Missing fields: account_id, amount, payment_method and/or payment_for"
+						}
+					},
+					invalidPaymentFor: {
+                        summary: "Invalid payment_for value",
+                        value:{
+                            success: false,
+                            error: "payment_for must be either 'water' or 'electricity'"
+                        }
+                    }
+				}
+              }
+            }
+          },
+		  404: {
+            description: "Account not found",
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: {
+                    success: { type: "boolean", example: false },
+                    error: { type: "string", example: "Account 5 could not be found" }
+                  }
+                }
+              }
+            }
+          }
+		},
+		500: {
+            description: "Server error",
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: {
+                    success: { type: "boolean", example: false },
+                    error: { type: "string", example: "Database connection failed" }
+                  }
+                }
+              }
+            }
+          }
+	 }
+	}
   },
   tags: [{ name: "Accounts", description: "Operations related to accounts" }]
 };

@@ -7,6 +7,12 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+enum DisputeStatus {
+  SUBMITTED
+  UNDER_REVIEW
+  RESOLVED
+}
+
 model Payment {
   payment_id         Int       @id @default(autoincrement())
   account_id         Int
