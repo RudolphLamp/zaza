@@ -1,5 +1,5 @@
 ## Functional Requirements
-# Technical requirements
+### Technical requirements
 
 1) Account Management
 	1) Linking and managing Municipal accounts
@@ -58,7 +58,7 @@
 		- Users will be sent notifications to confirm submission and alert them of changes to the dispute status
 		- Notifications can be email, sms, popups, or push notifs
 
-# Non-techincal requirements
+### Non-techincal requirements
 
 1) Account Management
 	1) Account overview
@@ -114,24 +114,8 @@
 			- Submission date
 			- Dispute Status (Submitted, Under Review, Resolved)
 
-# Use Cases
+### Use Cases
 
-1) Online Payment Processing
-	1) Payment initiation
-		- Users can make a payment for any municipal account
-		- Users can select to pay a custom amount or choose from options listed
-			- Full outstanding balance
-			- Partial amount options (ex. Water only)
-			- Arrears-only
-	2) Payment Result Handling
-		- Payments are handled as either successful or unsucessful
-		- On successful payment
-			- Update account balance on UI and in database
-			- Generate digital receipt
-			- Store payment in payment history
-			- Send confirmation notification (email/popup/push notif/sms)
-		- On failed payment
-			- Show user a an error message
-			- Allow user to retry the payment of return to Accounts page
+Need to create use case diagrams as soon as I know what stuff I will be presenting
 
 
