@@ -54,3 +54,7 @@ mpb_backend/dist/
 mpb_frontend/node_modules/
 mpb_frontend/.next/
 mpb_frontend/out/
+MP_Docs/.obsidian/app.json
+MP_Docs/.obsidian/appearance.json
+MP_Docs/.obsidian/core-plugins.json
+MP_Docs/.obsidian/workspace.json
