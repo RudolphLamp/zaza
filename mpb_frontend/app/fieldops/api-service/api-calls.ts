@@ -27,14 +27,14 @@ export async function getGroupMembers(sa_id_numbers: string[], group_id?: number
         });
         //Step 3: Handle the response
         if (!response.ok) {
-            console.error("Error fetching group members:", response.json());
             throw new Error(`Error fetching group members: ${response.statusText}`);
         }
         const responseJson = await response.json();
         const groupMembers: interfaces.group_member[] = responseJson.data;
         return groupMembers;        
     } catch (error) {
-        console.error("Error fetching group members:", error);
+        // put back when we have the backend working
+       // console.error("Error fetching group members:", error);
         return [];
     }
 }
