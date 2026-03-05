@@ -2,6 +2,10 @@
 
 >### [View Use Case Diagram](./fieldOps-diagrams/use_case_diagram.pdf)
 
+### Defining acronyms
+TUCBW - This use case begins with
+TUCEW - This use case ends with
+
 **UC1: Login (on MISP website)**  
 TUCBW the worker enters their email and password on the login page and clicks "Login."  
 TUCEW the worker is redirected to the FieldOps dashboard.

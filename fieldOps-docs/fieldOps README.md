@@ -106,15 +106,15 @@ Integration follows a **hierarchical flow**: team members work in feature branch
 
 | Member | Profile | Role(s) | Links |
 |:---:|---|---|:---:|
-| Gabriela Berimbau (u24711013) | profile | Team Lead | [GitHub](https://github.com/GabrielaBerimbau) · [LinkedIn](https://www.linkedin.com/in/gabriela-berimbau-b19866254?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=ios_app) |
-| Franky Liu (u24673898) | profile | Testing | [GitHub](https://github.com/24673898) · [LinkedIn](https://www.linkedin.com/in/franky-liu-83a2a8289/ ) |
+| Gabriela Berimbau (u24711013) | I’m a third year computer science student who enjoys constantly learning new things. A special interest of mine is data science. | Team Lead | [GitHub](https://github.com/GabrielaBerimbau) · [LinkedIn](https://www.linkedin.com/in/gabriela-berimbau-b19866254?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=ios_app) |
+| Franky Liu (u24673898) | Third-year Information and knowledge system student at the University of Pretoria, currently serving as Tester on the FieldOps team | Testing | [GitHub](https://github.com/24673898) · [LinkedIn](https://www.linkedin.com/in/franky-liu-83a2a8289/ ) |
 | Josua Louw (u24569772) |I am a computer science student who enjoys software development. I am also interested in applied mathematics and dynamic process modelling. | Backend / Integration | [GitHub](https://github.com/Josua-Louw) · [LinkedIn](https://www.linkedin.com/in/josua-perold-louw-bb8344398/) |
-| Warona Moleboge (u23770912) | profile | Backend | [GitHub](https://github.com/u23770912) · [LinkedIn](www.linkedin.com/in/warona-moleboge-6855161b8) |
+| Warona Moleboge (u23770912) | I’m a third year computer science student, with a special interest in macros and latest trends | Backend | [GitHub](https://github.com/u23770912) · [LinkedIn](www.linkedin.com/in/warona-moleboge-6855161b8) |
 | Kudakwashe Mujuru (u20620111) | profile | Backend | [GitHub](https://github.com/Kuda21) · [LinkedIn](https://www.linkedin.com/in/kudakwashe-mujuru-09880228a/) |
-| Retshepile Nkwana (u23580578) | profile | Backend | [GitHub](https://github.com/RNkwana) · [LinkedIn](https://www.linkedin.com/in/retshepile-nkwana-817297292/) |
-| Abhay Rooplall (uu24568792) | profile | Backend | [GitHub](https://github.com/AbhayR1) · [LinkedIn](https://www.linkedin.com/in/abhay-rooplall-912b52335/) |
+| Retshepile Nkwana (u23580578) | Final-year Computer Science student focused on building usable, practical solutions. | Backend | [GitHub](https://github.com/RNkwana) · [LinkedIn](https://www.linkedin.com/in/retshepile-nkwana-817297292/) |
+| Abhay Rooplall (uu24568792) | I am a third year computer science student at the University of Pretoria. I am passionate about problem solving and am particularly interested in artificial intelligence. | Backend | [GitHub](https://github.com/AbhayR1) · [LinkedIn](https://www.linkedin.com/in/abhay-rooplall-912b52335/) |
 | Nico Theron (u23565722) | profile | Fontend | [GitHub](https://github.com/Nico-Theron)|
-| Mahadio Tlaka (u23545098) | profile | Fontend | [GitHub](https://github.com/diditlaka) · [LinkedIn](https://www.linkedin.com/in/mahadio-tlaka-419a12393/) |
+| Mahadio Tlaka (u23545098) | Hi I’m Mahadio a motivated and responsible computer science student who strives for excellence. I’m creative and driven with a passion for software modelling, front-end development and design! | Fontend | [GitHub](https://github.com/diditlaka) · [LinkedIn](https://www.linkedin.com/in/mahadio-tlaka-419a12393/) |
 | Antony van Straten (u24590739) | profile | Fontend | [GitHub](https://github.com/antonyvs05) · [LinkedIn](https://www.linkedin.com/in/antony-van-straten) |
 ---
 
