@@ -1,91 +1,174 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import { Search, MapPin, Hash, Plus} from "lucide-react"; // Icons for the search bar
 import FaultCategoriesNav from "@/serviceComponents/faultCategoriesNav";
 import Fault from "@/serviceComponents/fault";
+import Link from "next/link"; 
 
-// 1. Define the interface to match your Component's expectations
 interface FaultData {
-  category: string | null;
-  priority: string | null;
-  description: string | null;
-  location: [number, number] | null;
-  imageUrls: string[] | null; // Must be string[] or null
-  referenceNumber: string | null;
+  fault_id: number;
+  ref_num: string;
+  user_id: number;
+  parent_category: string;
+  title: string;
+  description?: string;
+  priority: string;
+  status: string;
+  latitude?: number;
+  longitude?: number;
+  address?: string;
+  created_at: string;
 }
 
-// 2. Apply the interface to the array
-const MOCK_FAULTS: FaultData[] = [
-  {
-    category: "water",
-    priority: "High",
-    description: "Main pipe burst on the corner of 5th and Main.",
-    location: [-25.7479, 28.2293],
-    imageUrls: null, // Explicitly set to null if no images
-    referenceNumber: "REF829304123456789",
-  },
-  {
-    category: "electricity",
-    priority: "Medium",
-    description: "Street lights have been flickering for three nights.",
-    location: [-25.75, 28.235],
-    imageUrls: null,
-    referenceNumber: "REF112233445566778",
-  },
-  {
-    category: "roads",
-    priority: "Low",
-    description: "Small pothole forming in the middle of the left lane.",
-    location: [-25.752, 28.24],
-    imageUrls: [], // Empty array is also valid string[]
-    referenceNumber: "REF998877665544332",
-  },
-  {
-    category: "sanitation",
-    priority: "High",
-    description: "Sewage overflow reported near the community center.",
-    location: [-25.76, 28.25],
-    imageUrls: null,
-    referenceNumber: "REF445566778899001",
-  },
-];
-
 export default function Faults() {
+  const [faults, setFaults] = useState<FaultData[]>([]);
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
+  const [showOnlyMine, setShowOnlyMine] = useState(false);
+  const [searchQuery, setSearchQuery] = useState(""); // Search state
+  const [loading, setLoading] = useState(true);
 
-  const handleCategoryClick = (category: string) => {
-    setActiveCategory((prev) => (prev === category ? null : category));
-  };
+  const MOCK_USER_ID = 1;
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL;
 
-  const filteredFaults = activeCategory
-    ? MOCK_FAULTS.filter((fault) => fault.category === activeCategory)
-    : MOCK_FAULTS;
+  useEffect(() => {
+    async function fetchFaults() {
+      setLoading(true);
+      try {
+        let endpoint = showOnlyMine
+          ? `${apiUrl}/api/services/user/${MOCK_USER_ID}/faults`
+          : `${apiUrl}/api/services/faults`;
+
+        // Add category filter for global list
+        if (!showOnlyMine && activeCategory) {
+          endpoint += `?parent_category=${activeCategory.charAt(0).toUpperCase() + activeCategory.slice(1)}`;
+        }
+
+        const res = await fetch(endpoint);
+        const data = await res.json();
+
+        if (res.ok) {
+          let results = data.response || [];
+          // Manual category filter for user-specific list
+          if (showOnlyMine && activeCategory) {
+            results = results.filter(
+              (f: FaultData) => f.parent_category.toLowerCase() === activeCategory.toLowerCase(),
+            );
+          }
+          setFaults(results);
+        }
+      } catch (error) {
+        console.error("Fetch error:", error);
+      } finally {
+        setLoading(false);
+      }
+    }
+    fetchFaults();
+  }, [showOnlyMine, activeCategory, apiUrl]);
+
+  // --- SEARCH FILTER LOGIC ---
+  const displayedFaults = faults.filter((fault) => {
+    const query = searchQuery.toLowerCase();
+    const matchesRef = fault.ref_num.toLowerCase().includes(query);
+    const matchesLocation = fault.address?.toLowerCase().includes(query);
+    const matchesTitle = fault.title.toLowerCase().includes(query);
+
+    return matchesRef || matchesLocation || matchesTitle;
+  });
 
   return (
     <div className="flex flex-col gap-4 mx-5 my-5">
-      <div className="p-2 text-3xl font-bold bg-primary-content rounded-md text-primary flex justify-center">
-        Faults
+      {/* Header Section */}
+      <div className="p-4 bg-primary text-primary-content rounded-md flex flex-col md:flex-row justify-between items-center gap-4 shadow-md">
+        <h1 className="text-3xl font-bold">Community Faults</h1>
+
+        <div className="flex items-center gap-4 w-full md:w-auto">
+          {/* Search Bar */}
+          <div className="relative w-full md:w-64">
+            <span className="absolute inset-y-0 left-0 flex items-center pl-3">
+              <Search size={18} className="text-gray-400" />
+            </span>
+            <input
+              type="text"
+              className="input input-bordered w-full pl-10 text-black bg-white focus:ring-2 focus:ring-secondary border-none"
+              placeholder="Ref # or Address..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+            />
+          </div>
+
+          <div className="flex items-center gap-3 bg-white/10 p-2 rounded-lg border border-white/20 shrink-0">
+            <span className="text-[10px] uppercase font-bold tracking-widest">My Reports</span>
+            <input
+              type="checkbox"
+              className="toggle toggle-secondary toggle-sm"
+              checked={showOnlyMine}
+              onChange={() => setShowOnlyMine(!showOnlyMine)}
+            />
+          </div>
+        </div>
       </div>
 
-      <div className="flex justify-end">
+      {/* Navigation & Stats */}
+      <div className="flex flex-col md:flex-row justify-between items-center gap-4 bg-gray-50 p-2 rounded-md border border-gray-100">
+        <div className="flex gap-4 items-center">
+          <p className="text-xs font-semibold text-gray-400 px-2 uppercase tracking-tight">
+            {loading ? "Loading..." : `${displayedFaults.length} Results Found`}
+          </p>
+          {searchQuery && (
+            <button
+              onClick={() => setSearchQuery("")}
+              className="text-[10px] text-primary underline font-bold uppercase">
+              Clear Search
+            </button>
+          )}
+        </div>
         <FaultCategoriesNav
           selectedCategory={activeCategory}
-          onCategoryClick={handleCategoryClick}
+          onCategoryClick={(cat) => setActiveCategory((prev) => (prev === cat ? null : cat))}
           onClear={() => setActiveCategory(null)}
         />
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-        {filteredFaults.map((fault) => (
-          <Fault key={fault.referenceNumber} data={fault} />
-        ))}
-      </div>
-
-      {filteredFaults.length === 0 && (
-        <div className="text-center py-20 bg-gray-50 border-2 border-dashed rounded-lg">
-          <p className="text-gray-500 italic">No {activeCategory} faults found.</p>
+      {/* Grid Display */}
+      {loading ? (
+        <div className="flex justify-center py-20">
+          <span className="loading loading-spinner loading-lg text-primary"></span>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+          {displayedFaults.map((fault) => (
+            <Fault
+              key={fault.ref_num}
+              data={{
+                category: fault.parent_category,
+                priority: fault.priority,
+                description: fault.title,
+                location: fault.latitude ? [fault.latitude, fault.longitude!] : null,
+                referenceNumber: fault.ref_num,
+              }}
+            />
+          ))}
         </div>
       )}
+
+      {!loading && displayedFaults.length === 0 && (
+        <div className="text-center py-20 bg-gray-50 border-2 border-dashed rounded-lg">
+          <p className="text-gray-500 italic">No matches found for "{searchQuery}"</p>
+        </div>
+      )}
+
+      {/* Floating Action Button */}
+      <Link
+        href="/logfault"
+        className="fixed bottom-8 right-8 z-50 group flex items-center gap-2 bg-primary text-primary-content p-4 rounded-full shadow-2xl hover:bg-primary-focus transition-all duration-300 hover:scale-110 active:scale-95 border-2 border-white/20">
+        <span className="max-w-0 overflow-hidden group-hover:max-w-xs transition-all duration-500 ease-in-out font-bold uppercase tracking-wider text-sm whitespace-nowrap">
+          Report Fault
+        </span>
+        <div className="bg-white/20 p-1 rounded-full">
+          <Plus size={24} strokeWidth={3} />
+        </div>
+      </Link>
     </div>
   );
 }
