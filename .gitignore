@@ -1,39 +1,43 @@
-# Node.js dependencies
+# Dependencies
 node_modules/
+
+# Build outputs
+.next/
+out/
+dist/
+build/
+coverage/
+*.tsbuildinfo
+
+# Prisma generated client (backend)
+mpb_backend/src/generatedPrisma/
+
+# Environment files
+.env
+.env.*
+!.env.example
+!.env*.example
+
+# Logs
+*.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+pnpm-debug.log*
 
-# Yarn lockfiles (keep only the ones you want tracked)
-yarn.lock
+# Caches
+.cache/
+.eslintcache
+.npm/
+.pnpm-store/
 
-# Build outputs
-dist/
-build/
-.next/
-out/
-
-# TypeScript
-*.tsbuildinfo
-
-# Logs
-logs
-*.log
-*.log.*
-
-# Runtime data
-pids
-*.pid
-*.seed
-*.pid.lock
-
-# Coverage
-coverage/
-*.lcov
+# Local database files
+*.db
+*.db-journal
 
 # IDE/editor files
-.vscode/
 .idea/
+.vscode/
 *.swp
 *.swo
 
@@ -41,16 +45,4 @@ coverage/
 .DS_Store
 Thumbs.db
 
-# Environment files
-.env
-.env.*
-!.env.example
-
-# Backend specific
-mpb_backend/node_modules/
-mpb_backend/dist/
-
-# Frontend specific
-mpb_frontend/node_modules/
-mpb_frontend/.next/
-mpb_frontend/out/
+*yarn.lock
