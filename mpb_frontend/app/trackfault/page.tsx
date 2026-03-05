@@ -12,6 +12,7 @@ interface TrackedFaultData {
     location: string;
     assignedTeam: string;
     lastUpdated: string;
+    update: string; //should be updated by the Dispatch/FieldOps teams then retrieved from the database and displayed to the user
     priority: "Low" | "Medium" | "High" | "Critical";
 }
 
@@ -59,6 +60,7 @@ export default function TrackFault() {
                 location: "Corner of Main St and 1st Ave", // Use real location data in a real implementation
                 assignedTeam: "Dispatch Team A",
                 lastUpdated: new Date().toLocaleString(),
+                update: "Team is currently assessing the issue and has scheduled a site visit for tomorrow morning.",
                 priority: "Medium",
 
             });
@@ -118,7 +120,7 @@ export default function TrackFault() {
                                 placeholder="e.g. REF-123456789"
                                 value={referenceNumber}
                                 onChange={(e) => setReferenceNumber(e.target.value)}
-                                className="flex-1 px-4 py-3 bg-gray-50 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                                className="flex-1 px-4 py-3 text-gray-900 bg-gray-50 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
                             />
                             <button
                                 onClick={handleTrackFault}
@@ -215,12 +217,20 @@ export default function TrackFault() {
                                 </p>
                             </div>
 
+                            {/* Solution update */}
+                            <div className="bg-blue-50/50 p-4 rounded-lg border border-blue-100">
+                                <h3 className="text-xs font-semibold text-blue-800 uppercase tracking-wider mb-2">Latest Update</h3>
+                                <p className="text-sm text-gray-700 leading-relaxed">
+                                    {faultData.update}
+                                </p>
+                            </div>
+
                         </div>
                     )}
                 </div>
             </div>
         </div>
-        
+
     );
 
 }
