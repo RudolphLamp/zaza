@@ -38,17 +38,12 @@ The Accounts section of the system consists of the following main components
 		- The users table is technically coded as part of the Users section of MPB and is the only table that Account interacts with outside of its section
 2) API
 	-  The API acts as the access point between the front end and the database system
-	- 
-3) Front-end code
-4) User Interface
+	- API is accessed by the UI and dependent on the database for getting and storing data
+3) User Interface
+	- The UI is a website consisting of four main pages, namely Dashboard, Balances, Disputes, and Payments 
+	- Details are described in the UI Design section
+	- The UI is dependent on the API (and by extension, the database) to get all needed data
 
-*
-For each major component
-- Purpose and responsibility
-- Input and output specifications
-- Algorithm and processing logic
-- Dependencies
-*
 
 # UI Design
 

@@ -28,5 +28,5 @@ This section of the project focusses specifically on the Account System, which w
 | Mosa Leiee               | https://github.com/Mosa-L           | - UI engineer          |
 | Ophelia Greyling         | https://github.com/OPhelia2024      | - Team Lead            |
 | Nyashadzashe Makwabarara | https://github.com/TheDzashe        | - Integration engineer |
-| Avuyile Sapula           |                                     | - Integration engineer |
+| Avuyile Sapula           | https://github.com/Avuyile-Sapula   | - Integration engineer |
 | Damian Moustakis         | https://github.com/Locutus-0201     | - Tester               |
