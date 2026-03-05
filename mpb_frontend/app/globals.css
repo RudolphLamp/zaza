@@ -47,10 +47,10 @@ body {
   /* Dashboard Layout   */
   /* ================== */
   .dashboard-wrapper {
-    @apply min-h-screen bg-base-200/50 font-sans flex flex-col md:flex-row transition-colors duration-300;
+    @apply h-screen bg-base-200/50 font-sans flex flex-col md:flex-row transition-colors duration-300 overflow-hidden;
   }
   .dashboard-sidebar {
-    @apply w-full md:w-72 bg-base-100 border-r border-base-200 flex flex-col justify-between hidden md:flex sticky top-0 h-screen transition-colors duration-300;
+    @apply w-full md:w-80 bg-base-100 border-r border-base-200 flex flex-col hidden md:flex h-full transition-colors duration-300;
   }
   .dashboard-nav-link {
     @apply flex items-center gap-4 px-4 py-3 text-base-content/60 hover:text-base-content hover:bg-base-200/50 rounded-2xl font-bold transition-all;
@@ -59,7 +59,7 @@ body {
     @apply flex items-center gap-4 px-4 py-3 bg-primary/10 text-primary rounded-2xl font-bold transition-all;
   }
   .dashboard-main {
-    @apply flex-1 flex flex-col h-screen overflow-y-auto;
+    @apply flex-1 flex flex-col h-full overflow-y-auto overflow-x-hidden;
   }
   .dashboard-mobile-nav {
     @apply md:hidden bg-base-100 px-6 py-4 flex items-center justify-between sticky top-0 z-50 border-b border-base-200 transition-colors duration-300;
