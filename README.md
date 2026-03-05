@@ -2,9 +2,28 @@
 
 This repository contains a small prototype with a Node/Express backend and a Next.js frontend. The project is organized to make local development and OpenAPI-driven type generation straightforward.
 
+For a full clean bootstrap guide, see `SETUP_FROM_ZERO.md`.
+
 - **Root**: project orchestration and global notes
 - **mpb_backend/**: Express + TypeScript backend, serves OpenAPI JSON at `/openapi.json` and Swagger UI at `/api-docs`
 - **mpb_frontend/**: Next.js (App Router) frontend, Tailwind + DaisyUI styles, consumes backend APIs
+
+Monorepo helper commands
+------------------------
+
+Run these from the repository root:
+
+- `yarn repo:update` — install/update dependencies in root + backend + frontend
+- `yarn repo:clean` — remove generated folders (`node_modules`, backend `dist`, Prisma generated client, frontend `.next`)
+- `yarn repo:db:up` — start both current database containers (`postgres`, `postgres_user`)
+- `yarn repo:db:reset` — reset Prisma DB and regenerate Prisma client
+- `yarn repo:containers:up` — start both DB containers and both backend containers (`backend_main`, `backend_users`)
+- `yarn repo:rebuild` — full clean + reinstall + DB reset
+
+Migrations in version control
+-----------------------------
+
+Yes — Prisma migrations should be committed to the repo. They are the canonical history needed for reproducible environments and safe deploys.
 
 Quick start
 -----------

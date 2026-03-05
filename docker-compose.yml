@@ -3,8 +3,10 @@ services:
     image: postgres:15
     container_name: mpb_postgres
     restart: always
-    env_file:
-      - .env
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-mpb}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-mpbpassword}
+      POSTGRES_DB: ${POSTGRES_DB:-mpb_db}
     ports:
       - "5432:5432"
     volumes:
@@ -12,40 +14,90 @@ services:
     networks:
       - default
 
-  ## Pending dockerfiles
-  # backend:
-  #   build: ./mpb_backend
-  #   container_name: mpb_backend
-  #   working_dir: /usr/src/app
+  postgres_user:
+    image: postgres:15
+    container_name: mpb_postgres_user
+    restart: always
+    environment:
+      POSTGRES_USER: ${USER_DB_USER:-mpb_user}
+      POSTGRES_PASSWORD: ${USER_DB_PASSWORD:-mpb_user_password}
+      POSTGRES_DB: ${USER_DB_NAME:-mpb_user_db}
+    ports:
+      - "5433:5432"
+    volumes:
+      - mpb_user_db_data:/var/lib/postgresql/data
+    networks:
+      - default
+
+  # backend_users:
+  #   build:
+  #     context: ./mpb_backend
+  #   container_name: mpb_backend_users
+  #   working_dir: /app
   #   restart: always
+  #   depends_on:
+  #     - postgres_user
   #   environment:
-  #     DB_HOST: postgres
+  #     USER_SERVICE_PORT: 3002
+  #     CORS_ORIGIN: http://localhost:3000,http://localhost:3001
+  #     DB_HOST: postgres_user
   #     DB_PORT: 5432
-  #     DB_USER: ${POSTGRES_USER}
-  #     DB_PASSWORD:  ${POSTGRES_PASSWORD}
-  #     DB_NAME: mydb
+  #     DB_USER: ${USER_DB_USER:-mpb_user}
+  #     DB_PASSWORD: ${USER_DB_PASSWORD:-mpb_user_password}
+  #     DB_NAME: ${USER_DB_NAME:-mpb_user_db}
+  #   ports:
+  #     - "3002:3002"
+  #   volumes:
+  #     - ./mpb_backend:/app
+  #     - backend_users_node_modules:/app/node_modules
+  #   command: ["yarn", "dev:user"]
+  #   networks:
+  #     - default
+
+  # backend_main:
+  #   build:
+  #     context: ./mpb_backend
+  #   container_name: mpb_backend_main
+  #   working_dir: /app
+  #   restart: always
   #   depends_on:
   #     - postgres
+  #     - backend_users
+  #   environment:
+  #     PORT: 3001
+  #     CORS_ORIGIN: http://localhost:3000,http://localhost:3001
+  #     USER_SERVICE_URL: http://backend_users:3002
+  #     DATABASE_URL: postgresql://${POSTGRES_USER:-mpb}:${POSTGRES_PASSWORD:-mpbpassword}@postgres:5432/${POSTGRES_DB:-mpb_db}
+  #     DB_HOST: postgres
+  #     DB_PORT: 5432
+  #     DB_USER: ${POSTGRES_USER:-mpb}
+  #     DB_PASSWORD: ${POSTGRES_PASSWORD:-mpbpassword}
+  #     DB_NAME: ${POSTGRES_DB:-mpb_db}
   #   ports:
   #     - "3001:3001"
   #   volumes:
-  #     - ./mpb_backend:/usr/src/app
-  #     - backend_node_modules:/usr/src/app/node_modules
-  #   command: ["npm", "run", "dev"]
+  #     - ./mpb_backend:/app
+  #     - backend_main_node_modules:/app/node_modules
+  #   command: ["yarn", "dev"]
+  #   networks:
+  #     - default
 
   # frontend:
-  #   build: ./mpb_frontend
+  #   build:
+  #     context: ./mpb_frontend
   #   container_name: mpb_frontend
-  #   working_dir: /usr/src/app
+  #   working_dir: /app
   #   restart: always
   #   depends_on:
-  #     - backend
+  #     - backend_main
   #   ports:
   #     - "3000:3000"
   #   volumes:
-  #     - ./mpb_frontend:/usr/src/app
-  #     - frontend_node_modules:/usr/src/app/node_modules
-  #   command: ["npm", "run", "dev"]
+  #     - ./mpb_frontend:/app
+  #     - frontend_node_modules:/app/node_modules
+  #   command: ["yarn", "dev"]
+  #   networks:
+  #     - default
 
 networks:
   default:
@@ -54,5 +106,11 @@ networks:
 volumes:
   mpb_db_data:
     driver: local
-  # backend_node_modules:
+  mpb_user_db_data:
+    driver: local
+  # backend_users_node_modules:
+  #   driver: local
+  # backend_main_node_modules:
+  #   driver: local
   # frontend_node_modules:
+  #   driver: local

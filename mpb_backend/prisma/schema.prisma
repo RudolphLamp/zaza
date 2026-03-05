@@ -95,13 +95,6 @@ enum Status {
   resolved
 }
 
-enum Department {
-  electrical
-  plumbing
-  structural
-  general
-}
-
 model work_order {
   work_order_id    Int               @id @default(autoincrement())
   priority         Priority
@@ -117,30 +110,88 @@ model work_order {
   work_group       work_group        @relation("work_order_group",fields:[group_id],references:[group_id])
 }
 
-//services tables
-model fault_categories{
-  parent_category           String
-  subcategory_name          String
-  department_assigned       Department
-  description               String
-  default_priority          String
-  active_status             Boolean  @default(true)
-  estimated_resolution_time Int
+model Fault {
+  fault_id             Int                   @id @default(autoincrement())
+  refNum               String                @unique
+  priority             String
+  status               String
+  description          String?
+  requires_field_work  Boolean               @default(true)
+  created_at           DateTime              @default(now())
+  updated_at           DateTime              @updatedAt
+  resolved_at          DateTime?
+  user_id              Int
+  assigned_to          Int?
+  category_id          Int
+  category             Fault_Categories      @relation(fields: [category_id], references: [category_id])
+  address_id           Int?
+  address              Addresses?            @relation(fields: [address_id], references: [address_id])
+  gps_id               Int?
+  gps                  GPS_Location?         @relation(fields: [gps_id], references: [gps_id])
+  images               Fault_Images[]
+  status_history       Fault_Status_History[]
 
-  @@id([parent_category, subcategory_name])
-} 
+  @@map("faults")
+}
 
-model faults{
-  fault_id Int  @id @default(autoincrement())
-  resolved_at  DateTime?
-  updated_at  DateTime @updatedAt
-  user_id     Int
-  description String
-  title String
-  status String @default("Open")
-  //they have a gps_location entity so im putting location for now
-  location String
-  created_at  DateTime  @default(now())
+model Fault_Categories {
+  category_id                Int     @id @default(autoincrement())
+  parent_category            String
+  subcategory_name           String
+  description                String?
+  default_priority           String
+  department_assigned        String
+  estimated_resolution_time  Int
+  active_status              Boolean @default(true)
+  faults                     Fault[]
+
+  @@map("fault_categories")
+}
+
+model Fault_Images {
+  image_id     Int      @id @default(autoincrement())
+  image_url    String
+  image_type   String
+  uploaded_by  String
+  uploaded_at  DateTime @default(now())
+  fault_id     Int
+  fault        Fault    @relation(fields: [fault_id], references: [fault_id])
+
+  @@map("fault_images")
+}
+
+model Addresses {
+  address_id Int    @id @default(autoincrement())
+  street     String
+  suburb     String
+  city       String
+  province   String
+  faults     Fault[]
+
+  @@map("addresses")
+}
+
+model Fault_Status_History {
+  history_id  Int      @id @default(autoincrement())
+  old_status  String
+  new_status  String
+  changed_by  String
+  notes       String?
+  changed_at  DateTime @default(now())
+  fault_id    Int
+  fault       Fault    @relation(fields: [fault_id], references: [fault_id])
+
+  @@map("fault_status_history")
+}
+
+model GPS_Location {
+  gps_id      Int      @id @default(autoincrement())
+  latitude    Float
+  longitude   Float
+  captured_at DateTime @default(now())
+  faults      Fault[]
+
+  @@map("gps_location")
 }
 
 model audit_trail {

@@ -3,6 +3,7 @@ dotenv.config();
 
 import express from "express";
 import cors from "cors";
+import { createProxyMiddleware, fixRequestBody } from "http-proxy-middleware";
 import swaggerUi from "swagger-ui-express";
 import swaggerDocument from "./swagger";
 import userRoutes from "./user";
@@ -13,6 +14,7 @@ import fieldOpsRoutes from "./FieldOps";
 
 export const app = express();
 const PORT = process.env.PORT || 3001;
+const USER_SERVICE_URL = process.env.USER_SERVICE_URL;
 
 const defaultDevOrigins = [
   "http://localhost:3000",
@@ -57,7 +59,20 @@ app.get("/api/hello", (req, res) => {
 /**
  * Your existing domain routes
  */
-app.use("/api/users", userRoutes);
+if (USER_SERVICE_URL) {
+  app.use(
+    "/api/users",
+    createProxyMiddleware({
+      target: USER_SERVICE_URL,
+      changeOrigin: true,
+      on: {
+        proxyReq: fixRequestBody,
+      },
+    })
+  );
+} else {
+  app.use("/api/users", userRoutes);
+}
 app.use("/api/accounts", accountsRoutes);
 app.use("/api/services", servicesRoutes);
 app.use("/api/dispatch", dispatchRoutes);
@@ -77,6 +92,9 @@ app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 if (process.env.NODE_ENV !== "test") {
   app.listen(PORT, () => {
     console.log(`Backend running on http://localhost:${PORT}`);
+    if (USER_SERVICE_URL) {
+      console.log(`User requests are proxied to ${USER_SERVICE_URL}`);
+    }
     console.log(`Swagger docs available at http://localhost:${PORT}/api-docs`);
   });
 }

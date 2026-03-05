@@ -1,6 +1,6 @@
 import { Router } from "express";
-import { PrismaPg } from "@prisma/adapter-pg";
-import { PrismaClient, Prisma } from "../generatedPrisma/client";
+import { Prisma } from "../generatedPrisma/client";
+import { prisma } from "../prisma";
 
 const VALID_PRIORITIES = ["low", "medium", "high", "critical"] as const;
 const VALID_STATUSES = ["pending", "inProgress", "qualityCheck", "resolved"] as const;
@@ -9,8 +9,6 @@ type Priority = typeof VALID_PRIORITIES[number];
 type Status = typeof VALID_STATUSES[number];
 
 const router = Router();
-const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL! });
-export const prisma = new PrismaClient({ adapter });
 
 router.post("/createWorkOrder", async (req, res) => {
   try {

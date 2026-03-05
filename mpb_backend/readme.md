@@ -71,8 +71,8 @@ yarn dev
 
 cd mpb_backend
 
-starts postgres database container : docker-compose up -d
-stops container : docker-compose down
+starts DB containers (from repo root compose file): docker compose -f ../docker-compose.yml up -d postgres postgres_user
+stops containers (from repo root compose file): docker compose -f ../docker-compose.yml down
 
 docker ps (this is to check if the docker engine is running)
 

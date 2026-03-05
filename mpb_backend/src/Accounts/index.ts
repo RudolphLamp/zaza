@@ -1,9 +1,7 @@
 import { Router, Request, Response } from "express";
-import { Payment, PrismaClient } from "@prisma/client";
+import { prisma } from "../prisma";
 
 const router = Router();
-const prisma=new PrismaClient();
-
 
 router.get("/", async (req: Request, res: Response) => {
   try{

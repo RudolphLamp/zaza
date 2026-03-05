@@ -8,7 +8,7 @@ MPB/
 │       ├── src/generated/prisma/           # Your generated client
 │       ├── prisma.config.ts
 │       ├── .env
-│       ├── docker-compose.yml              # Your local PostgreSQL
+│       ├── (uses ~/MPB/docker-compose.yml) # Root PostgreSQL compose
 │       ├── index.ts                         # Your service entry point
 │       ├── swagger.ts                        # Your API documentation
 │       └── ResidentSide_Tracking/           # Your fault tracking module
@@ -20,8 +20,8 @@ MPB/
 
 ### 1. **Start PostgreSQL**
 ```bash
-cd ~/MPB/src/Services
-docker-compose up -d
+cd ~/MPB
+docker compose up -d postgres
 ```
 
 ### 2. **Set your database URL**
@@ -31,12 +31,14 @@ export DATABASE_URL="postgresql://mpb:mpbpassword@localhost:5432/mpb_database"
 
 ### 3. **Run migrations (when you change schema)**
 ```bash
-npx prisma migrate dev --name init --schema=./prisma/schema.prisma
+cd ~/MPB/mpb_backend
+yarn db:migrate --name init
 ```
 
 ### 4. **Generate Prisma Client**
 ```bash
-npx prisma generate --schema=./prisma/schema.prisma
+cd ~/MPB/mpb_backend
+yarn db:generate
 ```
 
 ### 5. **Use in your code**
@@ -113,7 +115,7 @@ npx ts-node test-working.ts
 
 ## Your Schema Should Look Like This
 
-`~/MPB/src/Services/prisma/schema.prisma`:
+`~/MPB/mpb_backend/prisma/schema.prisma`:
 
 -----Currently in repo
 ---
@@ -304,7 +306,7 @@ cd ~/MPB
 npm install
 
 # Start database
-docker-compose up -d
+docker compose up -d postgres
 
 # Run initial migration (creates all tables)
 npx prisma migrate dev --name init

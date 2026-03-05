@@ -2,7 +2,16 @@
   "scripts": {
     "dev:mpb_frontend": "yarn --cwd mpb_frontend dev",
     "dev:mpb_backend": "yarn --cwd mpb_backend dev",
-    "dev": "concurrently \"yarn dev:mpb_frontend\" \"yarn dev:mpb_backend\""
+    "dev": "concurrently \"yarn dev:mpb_frontend\" \"yarn dev:mpb_backend\"",
+    "repo:update": "yarn install && yarn --cwd mpb_backend install && yarn --cwd mpb_frontend install",
+    "repo:clean": "rm -rf node_modules mpb_backend/node_modules mpb_backend/dist mpb_backend/src/generatedPrisma mpb_frontend/node_modules && (rm -rf mpb_frontend/.next || true)",
+    "repo:db:up": "docker compose up -d postgres postgres_user",
+    "repo:db:down": "docker compose down",
+    "repo:db:reset": "yarn repo:db:up && yarn --cwd mpb_backend db:reset && yarn --cwd mpb_backend db:generate",
+    "repo:containers:up": "docker compose up -d postgres postgres_user backend_users backend_main",
+    "repo:containers:down": "docker compose down",
+    "repo:bootstrap": "yarn repo:update && yarn repo:db:up && yarn --cwd mpb_backend db:deploy && yarn --cwd mpb_backend db:generate",
+    "repo:rebuild": "yarn repo:clean && yarn repo:update && yarn repo:db:reset"
   },
   "devDependencies": {
     "@types/pdfkit": "^0.17.5",
