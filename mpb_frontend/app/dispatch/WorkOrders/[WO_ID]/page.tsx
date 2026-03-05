@@ -4,7 +4,7 @@ import KanbanElement from "../kanbanElement"
 import AssignedWorkers from "./assignWorkers"
 import DescriptionBox from "./descriptionBox"
 import FileInput from "./filebox"
-import MachineLink, { AddWorker, EquipmentLink } from "./pendingElements"
+import MachineLink, { AddWorker, AssignTeamLead, EquipmentLink } from "./pendingElements"
 
 interface WO_Prop {
   params: Promise<{ WO_ID: string }>
@@ -21,15 +21,10 @@ export default async function WorkOrderManagement({ params }: WO_Prop) {
       <KanbanContainer>
 
         <KanbanElement title="Pending">
-
-
-
           <AssignedWorkers names={["Billy", "Bob"]}>
-
           </AssignedWorkers>
           <AddWorker />
           <br />
-
 
           <DescriptionBox legend="Pending State Information" />
           <FileInput />

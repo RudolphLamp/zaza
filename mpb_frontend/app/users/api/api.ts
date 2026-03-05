@@ -1,14 +1,13 @@
 import type { paths } from "../../../src/lib/api/schema.d.ts";
+import { ApiClient } from "../../../public/ApiClient/ApiClient.js"
 
 type UsersGetResponse = paths["/api/users"]["get"]["responses"][200]["content"]["application/json"];
 
+const api = new ApiClient();
+
 export async function getAllUsers(): Promise<UsersGetResponse> {
-  const base = (process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:3001").replace(/\/$/, "");
-  const url = `${base}/api/users`;
-  const res = await fetch(url, { method: "GET" });
-  if (!res.ok) {
-    const text = await res.text();
-    throw new Error(`${res.status} ${res.statusText}: ${text}`);
-  }
-  return res.json();
+  // Use the facade method
+  const users = await api.get<UsersGetResponse>("/api/users");
+
+  return users;
 }
