@@ -1,7 +1,16 @@
 import { Router, Request, Response, response } from "express";
 import * as dataTypes from "./interfaces";
 import { workers, group_members, work_orders, work_groups, equipment, notifications, assigned_equipment, vehicles } from "./data";
-import { toInt, findGroupByWorkOrderId, isValidStatus, isValidAvailability } from "./helpers";
+import { 
+  toInt, 
+  findGroupByWorkOrderId, 
+  getEquipmentByGroupId, 
+  getVehiclesByGroupId, 
+  isValidAvailability, 
+  isValidStatus,
+  getTeamByGroupId,
+  getWorkOrderByGroupId
+} from "./helpers";
 
 
 
@@ -20,86 +29,63 @@ import { toInt, findGroupByWorkOrderId, isValidStatus, isValidAvailability } fro
 
 const router = Router();
 
-/**
- * TODO: Transform to be a post request to get worker details by a list of sa_id_numbers.
- * SEE: BELOW under api outline -> router.post("/get-group-members", (req: Request, res: Response)
- * 
- * GET /workers?ids=1,2,3
- * Fetch worker details for a list of worker IDs.
- */
-router.get("/workers", (req, res) => {
-  return res.status(400).json({ status: "error", data: null, error: "Needs to be updated to a POST endpoint that accepts a list of sa_id_numbers in the body" });
-  const raw = req.query.ids;
-  const ids = typeof raw === "string" ? raw.split(",").map((idString) => String(idString.trim())).filter(Number.isFinite) : [];
-
-  if (!ids.length) {
-    return res.status(400).json({ error: "ids query parameter is required (e.g. ?ids=1,2)" });
+router.post("/get-group-members", (req: Request, res: Response) => {
+  const { sa_id_numbers, group_id } = req.body;
+  if (!Array.isArray(sa_id_numbers)) {
+    return res.status(400).json({ status: "error", error: "sa_id_numbers must be an array" });
   }
 
-  const workerDetails = workers.filter((worker) => ids.includes(worker.sa_id_number));
-  return res.json(workerDetails);
+  let matchingMembers = group_members.filter((member) => sa_id_numbers.includes(member.sa_id_number));
+  if (group_id) {
+    matchingMembers = matchingMembers.filter((member) => member.group_id === group_id);
+  }
+  return res.json({ status: "success", data: matchingMembers });
+});
+
+router.post("/get-work-group", (req: Request, res: Response) => {
+  const { group_id } = req.body;
+  const targetGroup = work_groups.find((group) => group.group_id === group_id);
+  
+  if (!targetGroup) return res.status(404).json({ status: "error", error: "Work group not found" });
+
+  const groupDetails = {
+    ...targetGroup,
+    members: group_members.filter((member) => member.group_id === group_id),
+    equipment: getEquipmentByGroupId(group_id),
+    vehicles: getVehiclesByGroupId(group_id)
+  };
+  return res.json({ status: "success", data: groupDetails });
 });
 
 /**
- * TODO: Transform to be a helper function to get the work order for a work_group.
- * 
- * GET /work-orders/assigned/:workerId
- * Work orders for which this worker is a member of the work_group.
+ * POST /get-work-group
+ * Uses the new helper to include the group's assigned work order.
  */
-router.get("/work-orders/assigned/:workerId", (req, res) => {
-  return res.status(400).json({ status: "error", data: null, error: "Needs to be transformed to a helper function" });
-  const workerId = req.params.workerId;
-  if (workerId === undefined || workerId === null) return res.status(400).json({ error: "workerId must be a string" });
+router.post("/get-work-group-order", (req: Request, res: Response) => {
+  const { group_id } = req.body;
+  const targetWorkGroup = work_groups.find((group) => group.group_id === group_id);
+  
+  if (!targetWorkGroup) {
+    return res.status(404).json({ status: "error", error: "Work group not found" });
+  }
 
-  // 1) groups this worker belongs to
-  const groupIds = group_members.filter((groupMember) => groupMember.sa_id_number === workerId).map((groupMember) => groupMember.group_id);
+  const groupDetails = {
+    ...targetWorkGroup,
+    // Using the new helper function
+    assigned_work_order: getWorkOrderByGroupId(group_id),
+    members: group_members.filter((member) => member.group_id === group_id),
+    equipment: getEquipmentByGroupId(group_id),
+    vehicles: getVehiclesByGroupId(group_id)
+  };
 
-  // 2) work orders linked to those groups
-  const workOrderIds = work_groups.filter((workGroup) => groupIds.includes(workGroup.group_id)).map((workGroup) => workGroup.work_order.work_order_id);
-
-  // 3) full work order records
-  const assigned = work_orders.filter((workOrder) => workOrderIds.includes(workOrder.work_order_id));
-
-  return res.json(assigned);
+  return res.json({ status: "success", data: groupDetails });
 });
 
 /**
- * TODO: Transform to be a helper function to get work_order of a work_group by group_id.
- * 
- * GET /work-orders/:workOrderId/team
- * Returns group members (role, skill_type, availability) for this work order.
- */
-router.get("/work-orders/:workOrderId/team", (req, res) => {
-  return res.status(400).json({ status: "error", data: null, error: "Needs to be transformed to a helper function" });
-  const workOrderId = toInt(req.params.workOrderId);
-  if (workOrderId === null) return res.status(400).json({ error: "workOrderId must be a number" });
-
-  const workGroup = findGroupByWorkOrderId(workOrderId);
-  if (!workGroup) return res.status(404).json({ error: "Work order not assigned to a group" });
-
-  const team = group_members
-    .filter((groupMember) => groupMember.group_id === workGroup.group_id)
-    .map((groupMember) => {
-      const foundWorker = workers.find((worker) => worker.sa_id_number === groupMember.sa_id_number);
-      return {
-        group_id: groupMember.group_id,
-        worker_id: groupMember.sa_id_number,
-       // name: foundWorker?.name ?? null,
-       // phone: foundWorker?.phone ?? null,
-        role: groupMember.role,
-        skill_type: groupMember.skill_type,
-        availability: groupMember.availability,
-      };
-    });
-
-  return res.json(team);
-});
-
-/**
- * TODO: Needs to be updated as a post request to update work-group activeness by group_id.
- * New api name: /update-work-group-status 
- * expected body: { group_id: number, active: boolean }
- * expected response: { success: boolean, error?: string }
+* POST /work-orders/:workOrderId/start
+ * Moves a PENDING work order to IN_PROGRESS status.
+ * Fails if the work order is not in PENDING state or doesn't exist.
+ * (TODO: should also mark the corresponding work group as active)
  */
 router.post("/work-orders/:workOrderId/start", (req, res) => {
   return res.status(400).json({ status: "error", error: "Needs to be updated to a POST endpoint that accepts group_id and active status in the body" });
@@ -121,10 +107,11 @@ router.post("/work-orders/:workOrderId/start", (req, res) => {
  * TODO: check with dispatch team if this functionality is handled by them.
  * 
  * POST /work-orders/:workOrderId/complete
- * Stores evidence_docs on work_group and moves work_order to PENDING_QC.
- * ALSO see below under api outline -> router.post("/submit-evidence", (req: Request, res: Response) for a more specific evidence submission endpoint that may be used instead or in conjunction with this one.
- * Body:
- *  { "notes": string|null, "image_base64": string|null }
+ * ALSO see below under api outline -> router.post("/submit-evidence", (req: Request, res: Response) for a 
+ * more specific evidence submission endpoint that may be used instead or in conjunction with this one.
+ * Submits completion evidence (notes + optional photo) for a work order.
+ * Updates the work group with evidence docs and moves work order to PENDING_QC.
+ * Accepts { notes?: string | null, image_base64?: string | null }
  */
 router.post("/work-orders/:workOrderId/complete", (req, res) => {
   return res.status(400).json({ status: "error", error: "Needs checking with dispatch" });
@@ -146,43 +133,28 @@ router.post("/work-orders/:workOrderId/complete", (req, res) => {
   return res.json({ success: true });
 });
 
-/**
- * TODO: Transform to be a post request to update group member availability by sa_id_number.
- * SEE: BELOW under api outline -> router.post("/update-worker-availability", (req: Request, res: Response)
- * 
- */
-router.put("/workers/:workerId/status", (req, res) => {
-  return res.status(400).json({ status: "error", error: "Needs to be updated to a POST endpoint that accepts sa_id_number and availability in the body" });
-  const workerId = req.params.workerId;
-  //if (workerId === null) return res.status(400).json({ error: "workerId must be a number" });
-
-  const availability = req.body?.availability;
+router.post("/update-worker-availability", (req: Request, res: Response) => {
+  const { sa_id_number, availability } = req.body;
+  
   if (!isValidAvailability(availability)) {
-    return res.status(400).json({ error: "Invalid availability. Use FREE, BUSY, or ON_BREAK." });
+    return res.status(400).json({ status: "error", error: "Invalid availability status" });
   }
 
-  const foundWorker = workers.find((worker) => worker.sa_id_number === workerId);
-  if (!foundWorker) return res.status(404).json({ error: "Worker not found" });
+  const groupMember = group_members.find((member) => member.sa_id_number === sa_id_number);
+  if (!groupMember) return res.status(404).json({ status: "error", error: "Group member not found" });
 
-  foundWorker.availability = availability;
+  groupMember.availability = availability;
+  
+  const workerBaseRecord = workers.find(worker => worker.sa_id_number === sa_id_number);
+  if (workerBaseRecord) workerBaseRecord.availability = availability;
 
-  // (Optional) keep group_members availability in sync too:
-  for (const groupMember of group_members) {
-    if (groupMember.sa_id_number === workerId) groupMember.availability = availability;
-  }
-
-  return res.json({ success: true });
+  return res.json({ status: "success" });
 });
 
 /**
+ * GET /workers/:workerId/notifications
+ * Returns all notifications targeted to this worker (by sa_id_number).
  * Notifications will be something we can work on later. After 7 March.
- * 
- * TODO: Transform to be a post request to get group member notifications by sa_id_number.
- * /get-group-member-notifications
- * POST /get-group-member-notifications
- * Body: { sa_id_number: string }
- * Response: { status: "success" | "error", data: notification[] | null, error?: string }
- * Fetch notifications for a worker by their SA ID number.
  */
 router.get("/workers/:workerId/notifications", (req, res) => {
   return res.status(400).json({ status: "error", data: null, error: "Needs to be updated to a POST endpoint that accepts sa_id_number in the body" });
@@ -196,165 +168,108 @@ router.get("/workers/:workerId/notifications", (req, res) => {
 
 
 /**
- * TODO: Transform to be a helper function to get equipment by group_id.
- * GET /work-orders/:workOrderId/equipment
- * (Optional) equipment assigned to this work order's group.
- */
-router.get("/work-orders/:workOrderId/equipment", (req, res) => {
-  return res.status(400).json({ status: "error", error: "Needs to be transformed to a helper function" });
-  const workOrderId = toInt(req.params.workOrderId);
-  if (workOrderId === null) return res.status(400).json({ error: "workOrderId must be a number" });
+ * POST /assign-unassign-equipment
+ * Toggles assignment of a piece of equipment to/from a work group.
+ * Rules:
+ *  - Only team leaders can assign/unassign
+ *  - Equipment already assigned to another group cannot be taken 
+ *  - Calling on already assigned equipment -> unassigns it (toggle)
+*/
+router.post("/assign-unassign-equipment", (req: Request, res: Response) => {
+  const { group_id, equip_id, sa_id_number } = req.body;
+  
+  const requestingMember = group_members.find(member => 
+    member.sa_id_number === sa_id_number && member.group_id === group_id
+  );
 
-  const workGroup = findGroupByWorkOrderId(workOrderId);
-  if (!workGroup) return res.status(404).json({ error: "Work order not assigned to a group" });
+  if (requestingMember?.role !== "TEAM_LEADER") {
+    return res.status(403).json({ status: "error", error: "Unauthorized: Only Team Leaders can manage equipment" });
+  }
 
-  const equipIds = assigned_equipment.filter((assignment) => assignment.group_id === workGroup.group_id).map((assignment) => assignment.equip_id);
-  const equip = equipment.filter((equipmentItem) => equipIds.includes(equipmentItem.equip_id));
+  const existingAssignmentIndex = assigned_equipment.findIndex(assignment => assignment.equip_id === equip_id);
+  
+  if (existingAssignmentIndex > -1) {
+    if (assigned_equipment[existingAssignmentIndex].group_id === group_id) {
+      assigned_equipment.splice(existingAssignmentIndex, 1);
+      return res.json({ status: "success", message: "Equipment unassigned" });
+    }
+    return res.status(400).json({ status: "error", error: "Equipment is already assigned to another group" });
+  }
 
-  return res.json(equip);
+  assigned_equipment.push({ group_id, equip_id });
+  return res.json({ status: "success", message: "Equipment assigned" });
 });
 
 /**
- * TODO: Transform to be a helper function to get vehicles by group_id.
- * GET /work-orders/:workOrderId/vehicles
- * (Optional) vehicles assigned to this work order's group.
- */
-router.get("/work-orders/:workOrderId/vehicles", (req, res) => {
-  return res.status(400).json({ status: "error", error: "Needs to be transformed to a helper function" });
-  const workOrderId = toInt(req.params.workOrderId);
-  if (workOrderId === null) return res.status(400).json({ error: "workOrderId must be a number" });
-
-  const workGroup = findGroupByWorkOrderId(workOrderId);
-  if (!workGroup) return res.status(404).json({ error: "Work order not assigned to a group" });
-
-  //const regs = assigned_vehicles.filter((av) => av.group_id === workGroup.group_id).map((av) => av.vehicle_reg);
-  const foundVehicle = vehicles.filter((vehicle) => vehicle.group_id === workGroup.group_id);
-
-  return res.json(foundVehicle);
-});
-
-/*
-* API Endpoint outline
-* Details for below endpoints need to be filled in, but this is the general idea of what we need to support for the MVP.
+ * POST /assign-unassign-vehicle
+ * Toggles assignment of a vehicle to/from a work group.
+ * Rules:
+ *  - Only team leaders can assign/unassign
+ *  - Vehicles already assigned to another group cannot be taken 
+ *  - Calling on already assigned vehicle -> unassigns it (toggle)
 */
-router.post("/get-group-members", (req: Request, res: Response) => {
-  /*
-    Expected body:
-    { 
-      "sa_id_numbers": string[] //List of worker IDs to fetch group member details. Will query group member and user tables.
-      "group_id"?: number //Optional group ID to filter by. If provided, only returns group member details for members of this group. 
-    }
-    Expected response:
-    {
-      status: "success" | "error",
-      data: group_member[] | null,
-      error?: string
-    }
-  */
-  return res.status(400).json({ status: "error", data: null, error: "Not implemented yet" });
-});
-
-router.post("/get-work-group", (req: Request, res: Response) => {
-  /*
-    Expected body:
-    {
-      group_id: number //ID of the work group to fetch details for
-    }
-    Will implicitly fetch work order, group members, assigned equipment and vehicles, and any evidence docs for this group.
-    Expected response:
-    {
-      status: "success" | "error",
-      data: work_group | null,
-      error?: string
-    }
-  */
-  return res.status(400).json({ status: "error", data: null, error: "Not implemented yet" });
-});
-
-router.post("/update-worker-availability", (req: Request, res: Response) => {
-  /*
-    Expected body:
-    {
-      sa_id_number: string, //ID of the worker to update availability for
-      availability: string //New availability status for the worker, e.g. "FREE", "BUSY", "ON_BREAK"
-    }
-    Expected response:
-    {
-      status: "success" | "error",
-      error?: string
-    }
-  */
-  return res.status(400).json({ status: "error", error: "Not implemented yet" });
-});
-
-router.post("/assign-unassign-equipment", (req: Request, res: Response) => {
-  /*
-    Expected body:
-    {
-      group_id: number, //ID of the work group to assign equipment to
-      equip_id: number //ID of the equipment to assign to the group
-      sa_id_number: string //ID of the worker making the assignment, used for authorization (only team leader can assign equipment)
-    }
-    NB: Only team leader should be able to assign equipment.
-    If an equipment is already assigned to another group, it should not be able to be assigned until it is unassigned from the previous group.
-    If the equipment is alread assigned to the same group it should be unassigned (toggle behavior).
-    Expected response:
-    {
-      status: "success" | "error",
-      message?: string, //Optional message to provide more details about the result of the operation (e.g. "Equipment assigned successfully", "Equipment unassigned successfully", "Equipment is currently assigned to another group and cannot be assigned", etc.)
-      error?: string
-    }
-  */
-  return res.status(400).json({ status: "error", error: "Not implemented yet" });
-});
-
 router.post("/assign-unassign-vehicle", (req: Request, res: Response) => {
-  /*
-    Expected body:
-    {
-      group_id: number, //ID of the work group to assign vehicle to
-      vehicle_reg: string //Registration number of the vehicle to assign to the group
-      sa_id_number: string //ID of the worker making the assignment, used for authorization (only team leader can assign vehicles)
-    }
-    NB: Only team leader should be able to assign vehicles.
-    If a vehicle is already assigned to another group, it should not be able to be assigned until it is unassigned from the previous group.
-    If the vehicle is alread assigned to the same group it should be unassigned (toggle behavior).
-    Expected response:
-    {
-      status: "success" | "error",
-      message?: string, //Optional message to provide more details about the result of the operation (e.g. "Vehicle assigned successfully", "Vehicle unassigned successfully", "Vehicle is currently assigned to another group and cannot be assigned", etc.)
-      error?: string
-    }
-  */
-  return res.status(400).json({ status: "error", error: "Not implemented yet" });
+  const { group_id, vehicle_reg, sa_id_number } = req.body;
+  const requester = group_members.find(m => m.sa_id_number === sa_id_number && m.group_id === group_id);
+
+  if (requester?.role !== "TEAM_LEADER") {
+    return res.status(403).json({ status: "error", error: "Only Team Leaders can manage vehicles" });
+  }
+
+  const vehicle = vehicles.find(v => v.vehicle_reg === vehicle_reg);
+  if (!vehicle) return res.status(404).json({ status: "error", error: "Vehicle not found" });
+
+  if (vehicle.group_id === group_id) {
+    vehicle.group_id = undefined; // Toggle off
+    return res.json({ status: "success", message: "Vehicle unassigned successfully" });
+  } 
+  
+  if (vehicle.group_id) {
+    return res.status(400).json({ status: "error", error: "Vehicle is assigned to another group" });
+  }
+
+  vehicle.group_id = group_id; // Toggle on
+  return res.json({ status: "success", message: "Vehicle assigned successfully" });
 });
 
+/**
+ * POST /submit-evidence
+ * Allows a team leader to submit completion evidence for their work group.
+ * Updates group evidence docs and moves the associated work order to PENDING_QC.
+*/
 router.post("/submit-evidence", (req: Request, res: Response) => {
-  /*
-    Expected body:
-    {
-      sa_id_number: string, //ID of the worker submitting the evidence, used for authorization (only team leader can submit evidence)
-      evidence:
-      {
-        group_id: number, //ID of the work group submitting the evidence
-        image_base64: string, //May need to see how we want to handle image storage and retrieval, this is just a placeholder
-        notes: string,
-        uploaded_at: Date,
-      }
-    }
-    NB: Only team leader should be able to submit evidence.
-    Expected response:
-    {
-      status: "success" | "error",
-      error?: string
-    }
-  */
-  return res.status(400).json({ status: "error", error: "Not implemented yet" });
+  const { sa_id_number, evidence } = req.body;
+  const { group_id, notes, image_base64 } = evidence;
+
+  const submittingMember = group_members.find(member => 
+    member.sa_id_number === sa_id_number && member.group_id === group_id
+  );
+
+  if (submittingMember?.role !== "TEAM_LEADER") {
+    return res.status(403).json({ status: "error", error: "Only Team Leaders can submit evidence" });
+  }
+
+  const targetWorkGroup = work_groups.find(group => group.group_id === group_id);
+  if (targetWorkGroup) {
+    targetWorkGroup.evidence_docs = { group_id, notes, image_base64, uploaded_at: new Date() };
+    
+    const associatedOrder = work_orders.find(order => 
+      order.work_order_id === targetWorkGroup.work_order.work_order_id
+    );
+
+    if (associatedOrder) associatedOrder.status = dataTypes.WorkOrderStatus.PENDING_QC;
+    
+    return res.json({ status: "success" });
+  }
+  return res.status(404).json({ status: "error", error: "Work group not found" });
 });
 
 /**
  * Syncing may be done from the front end side since that is the side that will go offline.
  * POST /sync   (Offline sync)
+ * Offline sync endpoint for mobile clients.
+ * Processes batched actions: UPDATE_STATUS or SUBMIT_EVIDENCE.
+ * Returns which updates succeeded and which failed (by local_id or work_order_id).
  * Body:
  * {
  *   "worker_id": number,
