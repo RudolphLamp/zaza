@@ -25,7 +25,8 @@ const router = Router();
  * SEE: BELOW under api outline -> router.post("/get-group-members", (req: Request, res: Response)
  * 
  * GET /workers?ids=1,2,3
- * Fetch worker details for a list of worker IDs.
+ * Retrieves basic details for one or more workers by their SA ID numbers.
+ * Returns empty array if no IDs match.
  */
 router.get("/workers", (req, res) => {
   return res.status(400).json({ status: "error", data: null, error: "Needs to be updated to a POST endpoint that accepts a list of sa_id_numbers in the body" });
@@ -44,7 +45,8 @@ router.get("/workers", (req, res) => {
  * TODO: Transform to be a helper function to get the work order for a work_group.
  * 
  * GET /work-orders/assigned/:workerId
- * Work orders for which this worker is a member of the work_group.
+ * Returns all work orders currently assigned to any work group that includes this worker.
+ * A worker belongs to only one group at a time in practice.
  */
 router.get("/work-orders/assigned/:workerId", (req, res) => {
   return res.status(400).json({ status: "error", data: null, error: "Needs to be transformed to a helper function" });
@@ -67,7 +69,8 @@ router.get("/work-orders/assigned/:workerId", (req, res) => {
  * TODO: Transform to be a helper function to get work_order of a work_group by group_id.
  * 
  * GET /work-orders/:workOrderId/team
- * Returns group members (role, skill_type, availability) for this work order.
+ * Lists all group members assigned to the work group responsible for this work order,
+ * including their role, skill type and current availability status.
  */
 router.get("/work-orders/:workOrderId/team", (req, res) => {
   return res.status(400).json({ status: "error", data: null, error: "Needs to be transformed to a helper function" });
@@ -96,10 +99,10 @@ router.get("/work-orders/:workOrderId/team", (req, res) => {
 });
 
 /**
- * TODO: Needs to be updated as a post request to update work-group activeness by group_id.
- * New api name: /update-work-group-status 
- * expected body: { group_id: number, active: boolean }
- * expected response: { success: boolean, error?: string }
+* POST /work-orders/:workOrderId/start
+ * Moves a PENDING work order to IN_PROGRESS status.
+ * Fails if the work order is not in PENDING state or doesn't exist.
+ * (TODO: should also mark the corresponding work group as active)
  */
 router.post("/work-orders/:workOrderId/start", (req, res) => {
   return res.status(400).json({ status: "error", error: "Needs to be updated to a POST endpoint that accepts group_id and active status in the body" });
@@ -121,10 +124,11 @@ router.post("/work-orders/:workOrderId/start", (req, res) => {
  * TODO: check with dispatch team if this functionality is handled by them.
  * 
  * POST /work-orders/:workOrderId/complete
- * Stores evidence_docs on work_group and moves work_order to PENDING_QC.
- * ALSO see below under api outline -> router.post("/submit-evidence", (req: Request, res: Response) for a more specific evidence submission endpoint that may be used instead or in conjunction with this one.
- * Body:
- *  { "notes": string|null, "image_base64": string|null }
+ * ALSO see below under api outline -> router.post("/submit-evidence", (req: Request, res: Response) for a 
+ * more specific evidence submission endpoint that may be used instead or in conjunction with this one.
+ * Submits completion evidence (notes + optional photo) for a work order.
+ * Updates the work group with evidence docs and moves work order to PENDING_QC.
+ * Accepts { notes?: string | null, image_base64?: string | null }
  */
 router.post("/work-orders/:workOrderId/complete", (req, res) => {
   return res.status(400).json({ status: "error", error: "Needs checking with dispatch" });
@@ -147,9 +151,11 @@ router.post("/work-orders/:workOrderId/complete", (req, res) => {
 });
 
 /**
+ * PUT /workers/:workerId/status
+ * Updates a worker's availability status (FREE, BUSY, ON_BREAK).
+ * Also synchronizes the status across all their group_membership records.
  * TODO: Transform to be a post request to update group member availability by sa_id_number.
  * SEE: BELOW under api outline -> router.post("/update-worker-availability", (req: Request, res: Response)
- * 
  */
 router.put("/workers/:workerId/status", (req, res) => {
   return res.status(400).json({ status: "error", error: "Needs to be updated to a POST endpoint that accepts sa_id_number and availability in the body" });
@@ -175,14 +181,9 @@ router.put("/workers/:workerId/status", (req, res) => {
 });
 
 /**
+ * GET /workers/:workerId/notifications
+ * Returns all notifications targeted to this worker (by sa_id_number).
  * Notifications will be something we can work on later. After 7 March.
- * 
- * TODO: Transform to be a post request to get group member notifications by sa_id_number.
- * /get-group-member-notifications
- * POST /get-group-member-notifications
- * Body: { sa_id_number: string }
- * Response: { status: "success" | "error", data: notification[] | null, error?: string }
- * Fetch notifications for a worker by their SA ID number.
  */
 router.get("/workers/:workerId/notifications", (req, res) => {
   return res.status(400).json({ status: "error", data: null, error: "Needs to be updated to a POST endpoint that accepts sa_id_number in the body" });
@@ -198,6 +199,8 @@ router.get("/workers/:workerId/notifications", (req, res) => {
 /**
  * TODO: Transform to be a helper function to get equipment by group_id.
  * GET /work-orders/:workOrderId/equipment
+ * Lists all equipment pieces currently assigned to the work group
+ * responsible for this work order.
  * (Optional) equipment assigned to this work order's group.
  */
 router.get("/work-orders/:workOrderId/equipment", (req, res) => {
@@ -217,6 +220,7 @@ router.get("/work-orders/:workOrderId/equipment", (req, res) => {
 /**
  * TODO: Transform to be a helper function to get vehicles by group_id.
  * GET /work-orders/:workOrderId/vehicles
+ * Returns vehicles currently assigned to the work group handling this work order.
  * (Optional) vehicles assigned to this work order's group.
  */
 router.get("/work-orders/:workOrderId/vehicles", (req, res) => {
@@ -235,6 +239,8 @@ router.get("/work-orders/:workOrderId/vehicles", (req, res) => {
 
 /*
 * API Endpoint outline
+* Retrives group membership details for one or more workers by their SA ID numbers, with optional filtering by group ID.
+* Can optionally filter to members of a specific group if group_id is provided.
 * Details for below endpoints need to be filled in, but this is the general idea of what we need to support for the MVP.
 */
 router.post("/get-group-members", (req: Request, res: Response) => {
@@ -254,13 +260,21 @@ router.post("/get-group-members", (req: Request, res: Response) => {
   return res.status(400).json({ status: "error", data: null, error: "Not implemented yet" });
 });
 
+/**
+ * Post /get-work-group
+ * Fetches complete details of a work group, including:
+ * - the assigned work order
+ * - current group members
+ * - assigned equipment
+ * - assigned vehicles
+ * - any submitted evidence docs
+*/
 router.post("/get-work-group", (req: Request, res: Response) => {
   /*
     Expected body:
     {
       group_id: number //ID of the work group to fetch details for
     }
-    Will implicitly fetch work order, group members, assigned equipment and vehicles, and any evidence docs for this group.
     Expected response:
     {
       status: "success" | "error",
@@ -271,6 +285,10 @@ router.post("/get-work-group", (req: Request, res: Response) => {
   return res.status(400).json({ status: "error", data: null, error: "Not implemented yet" });
 });
 
+/**
+ * POST /update-worker-availability
+ * Updates the availability status of a single worker
+*/
 router.post("/update-worker-availability", (req: Request, res: Response) => {
   /*
     Expected body:
@@ -287,6 +305,14 @@ router.post("/update-worker-availability", (req: Request, res: Response) => {
   return res.status(400).json({ status: "error", error: "Not implemented yet" });
 });
 
+/**
+ * POST /assign-unassign-equipment
+ * Toggles assignment of a piece of equipment to/from a work group.
+ * Rules:
+ *  - Only team leaders can assign/unassign
+ *  - Equipment already assigned to another group cannot be taken 
+ *  - Calling on already assigned equipment -> unassigns it (toggle)
+*/
 router.post("/assign-unassign-equipment", (req: Request, res: Response) => {
   /*
     Expected body:
@@ -308,6 +334,14 @@ router.post("/assign-unassign-equipment", (req: Request, res: Response) => {
   return res.status(400).json({ status: "error", error: "Not implemented yet" });
 });
 
+/**
+ * POST /assign-unassign-vehicle
+ * Toggles assignment of a vehicle to/from a work group.
+ * Rules:
+ *  - Only team leaders can assign/unassign
+ *  - Vehicles already assigned to another group cannot be taken 
+ *  - Calling on already assigned vehicle -> unassigns it (toggle)
+*/
 router.post("/assign-unassign-vehicle", (req: Request, res: Response) => {
   /*
     Expected body:
@@ -329,6 +363,11 @@ router.post("/assign-unassign-vehicle", (req: Request, res: Response) => {
   return res.status(400).json({ status: "error", error: "Not implemented yet" });
 });
 
+/**
+ * POST /submit-evidence
+ * Allows a team leader to submit completion evidence for their work group.
+ * Updates group evidence docs and moves the associated work order to PENDING_QC.
+*/
 router.post("/submit-evidence", (req: Request, res: Response) => {
   /*
     Expected body:
@@ -355,6 +394,9 @@ router.post("/submit-evidence", (req: Request, res: Response) => {
 /**
  * Syncing may be done from the front end side since that is the side that will go offline.
  * POST /sync   (Offline sync)
+ * Offline sync endpoint for mobile clients.
+ * Processes batched actions: UPDATE_STATUS or SUBMIT_EVIDENCE.
+ * Returns which updates succeeded and which failed (by local_id or work_order_id).
  * Body:
  * {
  *   "worker_id": number,
