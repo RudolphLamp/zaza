@@ -34,4 +34,4 @@ This file provides links to the design specification documents for each team mod
 
 ## FieldOps
 
-- [`fieldOps-docs/`](fieldOps-docs/design_specification.md)
+- [Design Specification](fieldOps-docs/design_specification.md)
