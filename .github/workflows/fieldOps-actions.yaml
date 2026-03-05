@@ -2,8 +2,7 @@
 name: MISP C/I FieldOps pipeline
 
 on:
-  push:
-    branches: [ main ]
+
   pull_request:
     branches: [ main ]
 
