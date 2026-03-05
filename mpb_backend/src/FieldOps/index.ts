@@ -140,34 +140,22 @@ router.post("/work-orders/:workOrderId/complete", (req, res) => {
   return res.json({ success: true });
 });
 
-/**
- * PUT /workers/:workerId/status
- * Updates a worker's availability status (FREE, BUSY, ON_BREAK).
- * Also synchronizes the status across all their group_membership records.
- * TODO: Transform to be a post request to update group member availability by sa_id_number.
- * SEE: BELOW under api outline -> router.post("/update-worker-availability", (req: Request, res: Response)
- */
-router.put("/workers/:workerId/status", (req, res) => {
-  return res.status(400).json({ status: "error", error: "Needs to be updated to a POST endpoint that accepts sa_id_number and availability in the body" });
-  const workerId = req.params.workerId;
-  //if (workerId === null) return res.status(400).json({ error: "workerId must be a number" });
-
-  const availability = req.body?.availability;
+router.post("/update-worker-availability", (req: Request, res: Response) => {
+  const { sa_id_number, availability } = req.body;
+  
   if (!isValidAvailability(availability)) {
-    return res.status(400).json({ error: "Invalid availability. Use FREE, BUSY, or ON_BREAK." });
+    return res.status(400).json({ status: "error", error: "Invalid availability status" });
   }
 
-  const foundWorker = workers.find((worker) => worker.sa_id_number === workerId);
-  if (!foundWorker) return res.status(404).json({ error: "Worker not found" });
+  const groupMember = group_members.find((member) => member.sa_id_number === sa_id_number);
+  if (!groupMember) return res.status(404).json({ status: "error", error: "Group member not found" });
 
-  foundWorker.availability = availability;
+  groupMember.availability = availability;
+  
+  const workerBaseRecord = workers.find(worker => worker.sa_id_number === sa_id_number);
+  if (workerBaseRecord) workerBaseRecord.availability = availability;
 
-  // (Optional) keep group_members availability in sync too:
-  for (const groupMember of group_members) {
-    if (groupMember.sa_id_number === workerId) groupMember.availability = availability;
-  }
-
-  return res.json({ success: true });
+  return res.json({ status: "success" });
 });
 
 /**
@@ -227,73 +215,6 @@ router.get("/work-orders/:workOrderId/vehicles", (req, res) => {
   return res.json(foundVehicle);
 });
 
-/*
-* API Endpoint outline
-* Retrives group membership details for one or more workers by their SA ID numbers, with optional filtering by group ID.
-* Can optionally filter to members of a specific group if group_id is provided.
-* Details for below endpoints need to be filled in, but this is the general idea of what we need to support for the MVP.
-*/
-router.post("/get-group-members", (req: Request, res: Response) => {
-  /*
-    Expected body:
-    { 
-      "sa_id_numbers": string[] //List of worker IDs to fetch group member details. Will query group member and user tables.
-      "group_id"?: number //Optional group ID to filter by. If provided, only returns group member details for members of this group. 
-    }
-    Expected response:
-    {
-      status: "success" | "error",
-      data: group_member[] | null,
-      error?: string
-    }
-  */
-  return res.status(400).json({ status: "error", data: null, error: "Not implemented yet" });
-});
-
-/**
- * Post /get-work-group
- * Fetches complete details of a work group, including:
- * - the assigned work order
- * - current group members
- * - assigned equipment
- * - assigned vehicles
- * - any submitted evidence docs
-*/
-router.post("/get-work-group", (req: Request, res: Response) => {
-  /*
-    Expected body:
-    {
-      group_id: number //ID of the work group to fetch details for
-    }
-    Expected response:
-    {
-      status: "success" | "error",
-      data: work_group | null,
-      error?: string
-    }
-  */
-  return res.status(400).json({ status: "error", data: null, error: "Not implemented yet" });
-});
-
-/**
- * POST /update-worker-availability
- * Updates the availability status of a single worker
-*/
-router.post("/update-worker-availability", (req: Request, res: Response) => {
-  /*
-    Expected body:
-    {
-      sa_id_number: string, //ID of the worker to update availability for
-      availability: string //New availability status for the worker, e.g. "FREE", "BUSY", "ON_BREAK"
-    }
-    Expected response:
-    {
-      status: "success" | "error",
-      error?: string
-    }
-  */
-  return res.status(400).json({ status: "error", error: "Not implemented yet" });
-});
 
 /**
  * POST /assign-unassign-equipment
@@ -304,24 +225,28 @@ router.post("/update-worker-availability", (req: Request, res: Response) => {
  *  - Calling on already assigned equipment -> unassigns it (toggle)
 */
 router.post("/assign-unassign-equipment", (req: Request, res: Response) => {
-  /*
-    Expected body:
-    {
-      group_id: number, //ID of the work group to assign equipment to
-      equip_id: number //ID of the equipment to assign to the group
-      sa_id_number: string //ID of the worker making the assignment, used for authorization (only team leader can assign equipment)
+  const { group_id, equip_id, sa_id_number } = req.body;
+  
+  const requestingMember = group_members.find(member => 
+    member.sa_id_number === sa_id_number && member.group_id === group_id
+  );
+
+  if (requestingMember?.role !== "TEAM_LEADER") {
+    return res.status(403).json({ status: "error", error: "Unauthorized: Only Team Leaders can manage equipment" });
+  }
+
+  const existingAssignmentIndex = assigned_equipment.findIndex(assignment => assignment.equip_id === equip_id);
+  
+  if (existingAssignmentIndex > -1) {
+    if (assigned_equipment[existingAssignmentIndex].group_id === group_id) {
+      assigned_equipment.splice(existingAssignmentIndex, 1);
+      return res.json({ status: "success", message: "Equipment unassigned" });
     }
-    NB: Only team leader should be able to assign equipment.
-    If an equipment is already assigned to another group, it should not be able to be assigned until it is unassigned from the previous group.
-    If the equipment is alread assigned to the same group it should be unassigned (toggle behavior).
-    Expected response:
-    {
-      status: "success" | "error",
-      message?: string, //Optional message to provide more details about the result of the operation (e.g. "Equipment assigned successfully", "Equipment unassigned successfully", "Equipment is currently assigned to another group and cannot be assigned", etc.)
-      error?: string
-    }
-  */
-  return res.status(400).json({ status: "error", error: "Not implemented yet" });
+    return res.status(400).json({ status: "error", error: "Equipment is already assigned to another group" });
+  }
+
+  assigned_equipment.push({ group_id, equip_id });
+  return res.json({ status: "success", message: "Equipment assigned" });
 });
 
 /**
@@ -359,26 +284,30 @@ router.post("/assign-unassign-vehicle", (req: Request, res: Response) => {
  * Updates group evidence docs and moves the associated work order to PENDING_QC.
 */
 router.post("/submit-evidence", (req: Request, res: Response) => {
-  /*
-    Expected body:
-    {
-      sa_id_number: string, //ID of the worker submitting the evidence, used for authorization (only team leader can submit evidence)
-      evidence:
-      {
-        group_id: number, //ID of the work group submitting the evidence
-        image_base64: string, //May need to see how we want to handle image storage and retrieval, this is just a placeholder
-        notes: string,
-        uploaded_at: Date,
-      }
-    }
-    NB: Only team leader should be able to submit evidence.
-    Expected response:
-    {
-      status: "success" | "error",
-      error?: string
-    }
-  */
-  return res.status(400).json({ status: "error", error: "Not implemented yet" });
+  const { sa_id_number, evidence } = req.body;
+  const { group_id, notes, image_base64 } = evidence;
+
+  const submittingMember = group_members.find(member => 
+    member.sa_id_number === sa_id_number && member.group_id === group_id
+  );
+
+  if (submittingMember?.role !== "TEAM_LEADER") {
+    return res.status(403).json({ status: "error", error: "Only Team Leaders can submit evidence" });
+  }
+
+  const targetWorkGroup = work_groups.find(group => group.group_id === group_id);
+  if (targetWorkGroup) {
+    targetWorkGroup.evidence_docs = { group_id, notes, image_base64, uploaded_at: new Date() };
+    
+    const associatedOrder = work_orders.find(order => 
+      order.work_order_id === targetWorkGroup.work_order.work_order_id
+    );
+
+    if (associatedOrder) associatedOrder.status = dataTypes.WorkOrderStatus.PENDING_QC;
+    
+    return res.json({ status: "success" });
+  }
+  return res.status(404).json({ status: "error", error: "Work group not found" });
 });
 
 /**
