@@ -1,12 +1,10 @@
 # github Actions setup + testing
 name: MISP C/I FieldOps pipeline
 
-#No actions defined for user-dev
 on:
-  push:
-    branches: [ Developer, dispatch-dev , fieldOps-dev , fieldOps/Testing ]
+
   pull_request:
-    branches: [ Developer, dispatch-dev , fieldOps-dev , fieldOps/Testing]
+    branches: [ main ]
 
 # VC running ubuntu-latest
 jobs:
