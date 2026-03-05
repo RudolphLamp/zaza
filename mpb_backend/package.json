@@ -13,10 +13,13 @@
     "studio": "prisma studio --config=src/prisma.config.ts"
   },
   "dependencies": {
-    "@prisma/adapter-pg": "^7.4.2",
+
     "@prisma/client": "^7.4.2",
+
+    "@prisma/adapter-pg": "^7.4.2",
     "bcrypt": "^6.0.0",
     "better-auth": "^1.5.1",
+
     "cors": "latest",
     "dotenv": "^17.3.1",
     "express": "latest",
@@ -46,10 +49,14 @@
     "@types/serve-static": "^2.2.0",
     "@types/supertest": "^6.0.3",
     "@types/swagger-ui-express": "^4.1.8",
+
+    "prisma": "^7.4.2",
+
     "jest": "^30.2.0",
     "prisma": "^7.4.2",
     "supertest": "^7.2.2",
     "ts-jest": "^29.4.6",
+
     "ts-node-dev": "latest",
     "typescript": "latest"
   }
