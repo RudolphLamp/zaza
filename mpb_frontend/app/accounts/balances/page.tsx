@@ -51,7 +51,7 @@ export default function Balances() {
   useEffect(() => {
     async function fetchData() {
       try {
-        const base = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:3001";
+        const base = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:51212";
 
         const [accRes, payRes] = await Promise.all([
           fetch(`${base}/api/accounts/account/${accountId}`),

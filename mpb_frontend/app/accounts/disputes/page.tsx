@@ -33,7 +33,7 @@ export default function Disputes() {
 
   async function fetchDisputes() {
     try {
-      const base = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:3001";
+      const base = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:51212";
       const response = await fetch(`${base}/api/accounts/${accountId}/disputes`);
 
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
@@ -68,7 +68,7 @@ export default function Disputes() {
     setErrorMsg("");
     setSuccessMsg("");
     try {
-      const base = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:3001";
+      const base = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:51212";
       const res = await fetch(`${base}/api/accounts/newDispute`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
