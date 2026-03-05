@@ -7,7 +7,9 @@ import {
   getEquipmentByGroupId, 
   getVehiclesByGroupId, 
   isValidAvailability, 
-  isValidStatus 
+  isValidStatus,
+  getTeamByGroupId,
+  getWorkOrderByGroupId
 } from "./helpers";
 
 
@@ -56,36 +58,27 @@ router.post("/get-work-group", (req: Request, res: Response) => {
 });
 
 /**
- * TODO: Transform to be a helper function to get work_order of a work_group by group_id.
- * 
- * GET /work-orders/:workOrderId/team
- * Lists all group members assigned to the work group responsible for this work order,
- * including their role, skill type and current availability status.
+ * POST /get-work-group
+ * Uses the new helper to include the group's assigned work order.
  */
-router.get("/work-orders/:workOrderId/team", (req, res) => {
-  return res.status(400).json({ status: "error", data: null, error: "Needs to be transformed to a helper function" });
-  const workOrderId = toInt(req.params.workOrderId);
-  if (workOrderId === null) return res.status(400).json({ error: "workOrderId must be a number" });
+router.post("/get-work-group-order", (req: Request, res: Response) => {
+  const { group_id } = req.body;
+  const targetWorkGroup = work_groups.find((group) => group.group_id === group_id);
+  
+  if (!targetWorkGroup) {
+    return res.status(404).json({ status: "error", error: "Work group not found" });
+  }
 
-  const workGroup = findGroupByWorkOrderId(workOrderId);
-  if (!workGroup) return res.status(404).json({ error: "Work order not assigned to a group" });
+  const groupDetails = {
+    ...targetWorkGroup,
+    // Using the new helper function
+    assigned_work_order: getWorkOrderByGroupId(group_id),
+    members: group_members.filter((member) => member.group_id === group_id),
+    equipment: getEquipmentByGroupId(group_id),
+    vehicles: getVehiclesByGroupId(group_id)
+  };
 
-  const team = group_members
-    .filter((groupMember) => groupMember.group_id === workGroup.group_id)
-    .map((groupMember) => {
-      const foundWorker = workers.find((worker) => worker.sa_id_number === groupMember.sa_id_number);
-      return {
-        group_id: groupMember.group_id,
-        worker_id: groupMember.sa_id_number,
-       // name: foundWorker?.name ?? null,
-       // phone: foundWorker?.phone ?? null,
-        role: groupMember.role,
-        skill_type: groupMember.skill_type,
-        availability: groupMember.availability,
-      };
-    });
-
-  return res.json(team);
+  return res.json({ status: "success", data: groupDetails });
 });
 
 /**
@@ -172,48 +165,6 @@ router.get("/workers/:workerId/notifications", (req, res) => {
   return res.json(workerNotifications);
 });
 
-
-
-/**
- * TODO: Transform to be a helper function to get equipment by group_id.
- * GET /work-orders/:workOrderId/equipment
- * Lists all equipment pieces currently assigned to the work group
- * responsible for this work order.
- * (Optional) equipment assigned to this work order's group.
- */
-router.get("/work-orders/:workOrderId/equipment", (req, res) => {
-  return res.status(400).json({ status: "error", error: "Needs to be transformed to a helper function" });
-  const workOrderId = toInt(req.params.workOrderId);
-  if (workOrderId === null) return res.status(400).json({ error: "workOrderId must be a number" });
-
-  const workGroup = findGroupByWorkOrderId(workOrderId);
-  if (!workGroup) return res.status(404).json({ error: "Work order not assigned to a group" });
-
-  const equipIds = assigned_equipment.filter((assignment) => assignment.group_id === workGroup.group_id).map((assignment) => assignment.equip_id);
-  const equip = equipment.filter((equipmentItem) => equipIds.includes(equipmentItem.equip_id));
-
-  return res.json(equip);
-});
-
-/**
- * TODO: Transform to be a helper function to get vehicles by group_id.
- * GET /work-orders/:workOrderId/vehicles
- * Returns vehicles currently assigned to the work group handling this work order.
- * (Optional) vehicles assigned to this work order's group.
- */
-router.get("/work-orders/:workOrderId/vehicles", (req, res) => {
-  return res.status(400).json({ status: "error", error: "Needs to be transformed to a helper function" });
-  const workOrderId = toInt(req.params.workOrderId);
-  if (workOrderId === null) return res.status(400).json({ error: "workOrderId must be a number" });
-
-  const workGroup = findGroupByWorkOrderId(workOrderId);
-  if (!workGroup) return res.status(404).json({ error: "Work order not assigned to a group" });
-
-  //const regs = assigned_vehicles.filter((av) => av.group_id === workGroup.group_id).map((av) => av.vehicle_reg);
-  const foundVehicle = vehicles.filter((vehicle) => vehicle.group_id === workGroup.group_id);
-
-  return res.json(foundVehicle);
-});
 
 
 /**

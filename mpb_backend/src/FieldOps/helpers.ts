@@ -48,3 +48,38 @@ export function isValidStatus(status: unknown): status is dataTypes.WorkOrderSta
 export function isValidAvailability(availabilityStatus: unknown): availabilityStatus is dataTypes.WorkerAvailability {
   return Object.values(dataTypes.WorkerAvailability).includes(availabilityStatus as dataTypes.WorkerAvailability);
 }
+
+/**
+ * Helper to get all members assigned to a specific work group.
+ * Combines data from group_members and workers.
+ */
+export function getTeamByGroupId(groupId: number) {
+  return group_members
+    .filter((member) => member.group_id === groupId)
+    .map((member) => {
+      const workerDetails = workers.find((worker) => worker.sa_id_number === member.sa_id_number);
+      return {
+        group_id: member.group_id,
+        sa_id_number: member.sa_id_number,
+        name: workerDetails?.name ?? null, // Using descriptive names
+        role: member.role,
+        skill_type: member.skill_type,
+        availability: member.availability,
+      };
+    });
+}
+
+/**
+ * Helper to get the work order assigned to a specific work group.
+ * Logic: One work order per group.
+ */
+export function getWorkOrderByGroupId(groupId: number): dataTypes.work_order | undefined {
+  const targetWorkGroup = work_groups.find((group) => group.group_id === groupId);
+  
+  if (!targetWorkGroup) return undefined;
+
+  // Returning the work order object nested within the work group
+  return work_orders.find(
+    (order) => order.work_order_id === targetWorkGroup.work_order.work_order_id
+  );
+}
