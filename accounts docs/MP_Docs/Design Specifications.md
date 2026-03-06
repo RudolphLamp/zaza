@@ -1,6 +1,6 @@
 # Data Design
 
-![[MBP_Accounts_ER.drawio.pdf]]
+![MBP_Accounts_ER.drawio.pdf](MBP_Accounts_ER.drawio.pdf)
 
 # Interface Design
 
@@ -53,19 +53,19 @@ The Accounts section of the system consists of the following main components
 *These designs were replaced with designs that were made in collaboration with the other teams in the larger MPB project, for the sake of consistency.*
 
 Home page:
-![[Home.png|534]]
+![Home.png|534](/imports/Home.png)
 
 Disputes page:
-![[Disputes.png|579]]
+![Disputes.png|579](/imports/Disputes.png)
 
 Balances page:
-![[Balance.png|548]]
+![Balance.png|548](/imports/Balance.png)
 
 ### Current UI designs
 
-![[Pasted image 20260305174802.png]]
+![Balance page](/imports/Pasted image 20260305174802.png)
 
-![[Pasted image 20260305174609.png]]
+![Statements page](/imports/Pasted image 20260305174609.png)
 
 The Accounts section of the municipal site will consist of the following main pages:
 1) Dashboard
