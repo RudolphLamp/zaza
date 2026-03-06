@@ -3,7 +3,7 @@ const userSwagger = {
     "/api/users": {
       get: {
         tags: ["Users"],
-        summary: "Retrieve all users",
+        summary: "Retrieve users (safe fields only)",
         responses: {
           200: {
             description: "List of users",
@@ -11,43 +11,172 @@ const userSwagger = {
               "application/json": {
                 schema: {
                   type: "array",
-                  items: {
-                    type: "object",
-                    properties: {
-                      id: { type: "string", example: "U-001" },
-                      email: { type: "string", format: "email", example: "user@example.com" }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
+                  items: { $ref: "#/components/schemas/PublicUser" },
+                },
+              },
+            },
+          },
+        },
       },
+    },
+    "/api/users/register": {
       post: {
         tags: ["Users"],
-        summary: "Create a new user",
+        summary: "Register a new user",
         requestBody: {
           required: true,
           content: {
             "application/json": {
               schema: {
                 type: "object",
+                required: [
+                  "south_african_id",
+                  "first_name",
+                  "last_name",
+                  "email",
+                  "password",
+                ],
                 properties: {
-                  email: { type: "string", format: "email", example: "new.user@example.com" }
+                  south_african_id: { type: "string", example: "9001015001081" },
+                  first_name: { type: "string", example: "Sarah" },
+                  last_name: { type: "string", example: "Mbeki" },
+                  email: { type: "string", format: "email", example: "sarah@example.com" },
+                  password: { type: "string", format: "password", example: "StrongP@ss1" },
+                  phone_number: { type: "string", example: "0821234567" },
+                  home_address: { type: "string", example: "123 Silver Lakes, Pretoria" },
                 },
-                required: ["email"]
-              }
-            }
-          }
+              },
+            },
+          },
         },
         responses: {
-          201: { description: "User created" }
-        }
-      }
-    }
+          201: {
+            description:
+              "User registered and activated successfully.",
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: {
+                    message: {
+                      type: "string",
+                      example: "User registered successfully.",
+                    },
+                    user: { $ref: "#/components/schemas/PublicUser" },
+                  },
+                },
+              },
+            },
+          },
+          400: { description: "Invalid input" },
+          409: { description: "User already exists" },
+          500: { description: "Registration failed" },
+        },
+      },
+    },
+    "/api/users/verify-otp": {
+      post: {
+        tags: ["Users"],
+        summary: "OTP verification endpoint (disabled for Demo 1)",
+        responses: {
+          410: { description: "OTP disabled for Demo 1 (OTP_DISABLED)" },
+        },
+      },
+    },
+    "/api/users/login": {
+      post: {
+        tags: ["Users"],
+        summary: "Authenticate user and issue access/refresh tokens",
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                required: ["email", "password"],
+                properties: {
+                  email: { type: "string", format: "email", example: "sarah@example.com" },
+                  password: { type: "string", format: "password", example: "StrongP@ss1" },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          200: { description: "Login successful" },
+          401: { description: "Invalid credentials" },
+          403: { description: "Account inactive" },
+        },
+      },
+    },
+    "/api/users/new-token": {
+      post: {
+        tags: ["Users"],
+        summary: "Issue a new access token from refresh token",
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                required: ["refreshToken"],
+                properties: {
+                  refreshToken: { type: "string" },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          200: { description: "Access token issued" },
+          401: { description: "Invalid or expired refresh token" },
+        },
+      },
+    },
+    "/api/users/logout": {
+      delete: {
+        tags: ["Users"],
+        summary: "Invalidate refresh token and logout",
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                required: ["refreshToken"],
+                properties: {
+                  refreshToken: { type: "string" },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          200: { description: "Logout successful" },
+          401: { description: "Invalid refresh token" },
+        },
+      },
+    },
   },
-  tags: [{ name: "Users", description: "Operations related to users" }]
+  components: {
+    schemas: {
+      PublicUser: {
+        type: "object",
+        properties: {
+          south_african_id: { type: "string" },
+          first_name: { type: "string" },
+          last_name: { type: "string" },
+          email: { type: "string", format: "email" },
+          phone_number: { type: "string", nullable: true },
+          home_address: { type: "string", nullable: true },
+          status: { type: "string", nullable: true },
+          created_at: { type: "string", format: "date-time", nullable: true },
+          updated_at: { type: "string", format: "date-time", nullable: true },
+        },
+      },
+    },
+  },
+  tags: [{ name: "Users", description: "User and authentication operations" }],
 };
 
 export default userSwagger;

@@ -1,0 +1,235 @@
+generator client {
+  provider = "prisma-client"
+  output = "../src/generatedPrisma"
+}
+
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum DisputeStatus {
+  SUBMITTED
+  UNDER_REVIEW
+  RESOLVED
+}
+
+model Payment {
+  payment_id         Int       @id @default(autoincrement())
+  account_id         Int
+  amount             Decimal   @db.Decimal(10, 2)
+  payment_date       DateTime? @default(now()) @db.Timestamp(6)
+  payment_method     String?   @db.VarChar(50)
+  status             String    @default("SUCCESS") @db.VarChar(20)
+  receipt_number     Int       @unique @default(autoincrement())
+  municipal_accounts Account   @relation(fields: [account_id], references: [account_id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@map("payments")
+}
+
+model Account {
+  account_id        Int              @id @default(autoincrement())
+  user_id           Int
+  property_address  String           @db.VarChar(255)
+  account_number    String           @unique @db.VarChar(50)
+  water_due         Decimal?         @default(0.00) @db.Decimal(10, 2)
+  electricity_due   Decimal?         @default(0.00) @db.Decimal(10, 2)
+  rates_taxes_due   Decimal?         @default(0.00) @db.Decimal(10, 2)
+  arrears           Decimal?         @default(0.00) @db.Decimal(10, 2)
+  interest          Decimal?         @default(0.00) @db.Decimal(10, 2)
+  adjustments       Decimal?         @default(0.00) @db.Decimal(10, 2)
+  balance           Decimal?         @default(0.00) @db.Decimal(10, 2)
+  due_date          DateTime?        @db.Date
+  last_payment_date DateTime?        @db.Date
+  created_at        DateTime?        @default(now()) @db.Timestamp(6)
+  billing_disputes  BillingDispute[]
+  users             User             @relation(fields: [user_id], references: [user_id], onDelete: Cascade, onUpdate: NoAction)
+  payments          Payment[]
+
+  @@map("municipal_accounts")
+}
+
+model User {
+  user_id            Int       @id @default(autoincrement())
+  first_name         String    @db.VarChar(50)
+  last_name          String    @db.VarChar(50)
+  email              String    @unique @db.VarChar(100)
+  phone              String?   @db.VarChar(20)
+  password_hash      String    @db.VarChar(255)
+  created_at         DateTime? @default(now()) @db.Timestamp(6)
+  municipal_accounts Account[]
+
+  @@map("users")
+}
+
+model BillingDispute {
+  dispute_id         Int       @id @default(autoincrement())
+  account_id         Int
+  month              DateTime  @db.Date
+  reason             String    @db.VarChar(100)
+  description        String?
+  status             String?   @default("SUBMITTED") @db.VarChar(20)
+  submitted_at       DateTime? @default(now()) @db.Timestamp(6)
+  municipal_accounts Account   @relation(fields: [account_id], references: [account_id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@map("billing_disputes")
+}
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+
+enum Priority {
+  low
+  medium
+  high
+  critical
+}
+
+enum Status {
+  pending
+  inProgress
+  qualityReview
+  resolved
+}
+
+model work_order {
+  work_order_id    Int               @id @default(autoincrement())
+  priority         Priority
+  created_at       DateTime          @default(now())
+  status           Status            @default(pending)
+  fault_id         Int      //fk for faults
+  category_id      Int      //fk for fault_categories
+  group_id        Int
+
+  audit_trails     audit_trail[]     @relation("work_order_audit_trails")
+  quality_approval quality_approval? @relation("work_order_quality_approval")
+
+  work_group       work_group        @relation("work_order_group",fields:[group_id],references:[group_id])
+}
+
+model Fault {
+  fault_id             Int                   @id @default(autoincrement())
+  refNum               String                @unique
+  priority             String
+  status               String
+  description          String?
+  requires_field_work  Boolean               @default(true)
+  created_at           DateTime              @default(now())
+  updated_at           DateTime              @updatedAt
+  resolved_at          DateTime?
+  user_id              Int
+  assigned_to          Int?
+  category_id          Int
+  category             Fault_Categories      @relation(fields: [category_id], references: [category_id])
+  address_id           Int?
+  address              Addresses?            @relation(fields: [address_id], references: [address_id])
+  gps_id               Int?
+  gps                  GPS_Location?         @relation(fields: [gps_id], references: [gps_id])
+  images               Fault_Images[]
+  status_history       Fault_Status_History[]
+
+  @@map("faults")
+}
+
+model Fault_Categories {
+  category_id                Int     @id @default(autoincrement())
+  parent_category            String
+  subcategory_name           String
+  description                String?
+  default_priority           String
+  department_assigned        String
+  estimated_resolution_time  Int
+  active_status              Boolean @default(true)
+  faults                     Fault[]
+
+  @@map("fault_categories")
+}
+
+model Fault_Images {
+  image_id     Int      @id @default(autoincrement())
+  image_url    String
+  image_type   String
+  uploaded_by  String
+  uploaded_at  DateTime @default(now())
+  fault_id     Int
+  fault        Fault    @relation(fields: [fault_id], references: [fault_id])
+
+  @@map("fault_images")
+}
+
+model Addresses {
+  address_id Int    @id @default(autoincrement())
+  street     String
+  suburb     String
+  city       String
+  province   String
+  faults     Fault[]
+
+  @@map("addresses")
+}
+
+model Fault_Status_History {
+  history_id  Int      @id @default(autoincrement())
+  old_status  String
+  new_status  String
+  changed_by  String
+  notes       String?
+  changed_at  DateTime @default(now())
+  fault_id    Int
+  fault       Fault    @relation(fields: [fault_id], references: [fault_id])
+
+  @@map("fault_status_history")
+}
+
+model GPS_Location {
+  gps_id      Int      @id @default(autoincrement())
+  latitude    Float
+  longitude   Float
+  captured_at DateTime @default(now())
+  faults      Fault[]
+
+  @@map("gps_location")
+}
+
+model audit_trail {
+  log_id        Int        @id @default(autoincrement())
+  action        String
+  timestamp     DateTime   @default(now())
+  performed_by  String
+  evidence_docs String
+  work_order_id Int
+
+  work_order    work_order @relation("work_order_audit_trails",fields: [work_order_id],references: [work_order_id])
+}
+
+model quality_approval {
+  approval_id   Int        @id @default(autoincrement())
+  decision      String
+  reason        String?
+  reviewed_by   String
+  reviewed_at   DateTime   @default(now())
+  work_order_id Int        @unique
+
+  work_order    work_order @relation("work_order_quality_approval",fields: [work_order_id],references: [work_order_id])
+}
+
+model work_group{  
+  group_id Int          @id @default(autoincrement())
+  on_site Boolean           @default(false)
+
+  work_orders   work_order[]     @relation("work_order_group")
+  members       group_members[]  @relation("group_members_relation")
+}
+
+model group_members{
+  sa_id_number String  @id 
+  group_role String 
+  availability Boolean  @default(true)
+  group_id Int 
+  skill_type String
+
+  work_group    work_group @relation("group_members_relation",fields:[group_id],references:[group_id])
+}

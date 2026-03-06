@@ -1,0 +1,94 @@
+"use client";
+
+import Link from "next/link";
+import React from "react";
+
+export default function OTPPage() {
+  return (
+    <div className="auth-wrapper">
+      {/* Left Section (Primary Background) */}
+      <div className="auth-hero-panel">
+        <div>
+          {/* Logo Assembly */}
+          <div className="flex items-center gap-3 mb-16">
+            <div className="auth-logo-badge">
+              M
+            </div>
+            <span className="auth-logo-text">
+              MISP.
+            </span>
+          </div>
+
+          {/* Secure Portal Badge */}
+          <div className="auth-secure-badge">
+            Secure Citizen Portal
+          </div>
+
+          {/* Main Heading & Subtext */}
+          <h1 className="auth-title">
+            OTP is
+            <br /> disabled.
+          </h1>
+          <p className="auth-subtitle">
+            For Demo 1, registration activates your account immediately.
+            <br /> Please return to login.
+          </p>
+        </div>
+
+        {/* Footer Avatars */}
+        <div className="auth-avatar-container">
+          <div className="auth-avatar-group">
+            <div className="auth-avatar-item">
+              <div className="auth-avatar-img-wrap">
+                <img
+                  src={`https://api.dicebear.com/9.x/notionists/svg?seed=Alice&backgroundColor=ffffff`}
+                  alt="avatar"
+                  className="rounded-full"
+                />
+              </div>
+            </div>
+            <div className="auth-avatar-item">
+              <div className="auth-avatar-img-wrap">
+                <img
+                  src={`https://api.dicebear.com/9.x/notionists/svg?seed=Bob&backgroundColor=ffffff`}
+                  alt="avatar"
+                  className="rounded-full"
+                />
+              </div>
+            </div>
+            <div className="auth-avatar-item">
+              <div className="auth-avatar-img-wrap">
+                <img
+                  src={`https://api.dicebear.com/9.x/notionists/svg?seed=Charlie&backgroundColor=ffffff`}
+                  alt="avatar"
+                  className="rounded-full"
+                />
+              </div>
+            </div>
+            <div className="auth-avatar-placeholder">
+              <div className="auth-avatar-counter">
+                +10k
+              </div>
+            </div>
+          </div>
+          <span className="auth-avatar-label">Join active residents</span>
+        </div>
+      </div>
+
+      {/* Right Section (Form) */}
+      <div className="auth-form-panel">
+        <div className="auth-form-card">
+          <h2 className="auth-heading">
+            OTP disabled for Demo 1
+          </h2>
+          <p className="auth-subheading">
+            Continue by signing in with your email and password.
+          </p>
+          <Link href="/users/login" className="auth-btn block text-center mt-8">
+            Back to Login
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}

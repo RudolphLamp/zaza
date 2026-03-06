@@ -1,8 +1,286 @@
 @import "tailwindcss";
+
+@custom-variant dark (&:is(.dark *));
+
 @plugin "daisyui" {
-  themes: light --default, dark --prefersdark;
+  themes: light --default, dark;
+}
+
+/* Base Light Theme Overrides */
+:root {
+  --color-base-100: #ffffff;
+  --color-base-200: #F0F2F5;
+  --color-base-300: #E5E7EB;
+  --color-base-content: #1C1F33;
+  --color-primary: #FF3B4B;
+  --color-primary-content: #ffffff;
+  --color-neutral: #2D1B2E;
+  --color-neutral-content: #ffffff;
+  --color-success: #10b981;
+  --color-error: #ef4444;
+  
+  /* Generic object sizing and roundness */
+  --radius-box: 2rem;
+  --radius-btn: 9999px; /* Fully rounded buttons */
+}
+
+/* Dark Theme Overrides */
+[data-theme="dark"] {
+  --color-base-100: #130C1A;
+  --color-base-200: #24172B;
+  --color-base-300: #342642;
+  --color-base-content: #ffffff;
+  --color-primary: #8D4EA7;
+  --color-primary-content: #ffffff;
+  --color-neutral: #8D4EA7;
+  --color-neutral-content: #ffffff;
+  --color-success: #10b981;
+  --color-error: #ef4444;
 }
 
 body {
   min-height: 100vh;
+}
+
+@layer components {
+  /* ================== */
+  /* Dashboard Layout   */
+  /* ================== */
+  .dashboard-wrapper {
+    @apply h-screen bg-base-200/50 font-sans flex flex-col md:flex-row transition-colors duration-300 overflow-hidden;
+  }
+  .dashboard-sidebar {
+    @apply w-full md:w-80 bg-base-100 border-r border-base-200 flex flex-col hidden md:flex h-full transition-colors duration-300;
+  }
+  .dashboard-nav-link {
+    @apply flex items-center gap-4 px-4 py-3 text-base-content/60 hover:text-base-content hover:bg-base-200/50 rounded-2xl font-bold transition-all;
+  }
+  .dashboard-nav-link-active {
+    @apply flex items-center gap-4 px-4 py-3 bg-primary/10 text-primary rounded-2xl font-bold transition-all;
+  }
+  .dashboard-main {
+    @apply flex-1 flex flex-col h-full overflow-y-auto overflow-x-hidden;
+  }
+  .dashboard-mobile-nav {
+    @apply md:hidden bg-base-100 px-6 py-4 flex items-center justify-between sticky top-0 z-50 border-b border-base-200 transition-colors duration-300;
+  }
+  .dashboard-content-pad {
+    @apply p-6 md:p-10 lg:p-14 max-w-6xl mx-auto w-full;
+  }
+  .dashboard-header {
+    @apply mb-10 lg:mb-14 flex flex-col md:flex-row md:items-end justify-between gap-6;
+  }
+  .dashboard-stat-card {
+    @apply bg-base-100 p-6 rounded-[2rem] shadow-sm border border-base-200 transition-transform hover:-translate-y-1;
+  }
+  .dashboard-stat-primary {
+    @apply bg-primary p-6 rounded-[2rem] shadow-lg text-primary-content transition-transform hover:-translate-y-1 relative overflow-hidden;
+  }
+  .dashboard-activity-panel {
+    @apply bg-base-100 rounded-[2rem] p-8 shadow-sm border border-base-200;
+  }
+  .dashboard-activity-item {
+    @apply flex items-center justify-between p-4 hover:bg-base-200/50 rounded-2xl transition-colors;
+  }
+
+  /* ================== */
+  /* Profile Layout     */
+  /* ================== */
+  .profile-content-pad {
+    @apply p-6 md:p-10 lg:p-14 max-w-4xl mx-auto w-full;
+  }
+  .profile-card {
+    @apply bg-base-100 rounded-[3rem] p-8 md:p-12 shadow-sm border border-base-200 transition-colors duration-300;
+  }
+
+  /* ================== */
+  /* Home Page Layout   */
+  /* ================== */
+  .home-wrapper {
+    @apply min-h-screen bg-base-100 font-sans flex flex-col transition-colors duration-300;
+  }
+  .home-nav {
+    @apply navbar bg-base-100 px-4 md:px-8 py-4 sticky top-0 z-50 transition-colors duration-300;
+  }
+  .home-hero {
+    @apply flex-grow flex flex-col items-center justify-center px-4 py-16 md:py-24 text-center;
+  }
+  .home-title {
+    @apply text-5xl md:text-7xl lg:text-8xl font-extrabold leading-tight mb-8 text-base-content max-w-4xl tracking-tight;
+  }
+  .home-subtitle {
+    @apply text-xl md:text-2xl leading-relaxed max-w-2xl text-base-content/70 font-medium mb-12;
+  }
+  .home-features-grid {
+    @apply grid md:grid-cols-3 gap-8 mt-24 max-w-6xl w-full text-left;
+  }
+  .home-feature-card {
+    @apply bg-base-200 p-8 rounded-[2rem] border-2 border-base-200 shadow-sm transition-transform hover:-translate-y-2;
+  }
+  .home-feature-card-primary {
+    @apply bg-primary p-8 rounded-[2rem] shadow-lg text-primary-content transition-transform hover:-translate-y-2 relative overflow-hidden;
+  }
+  .home-feature-icon {
+    @apply w-14 h-14 bg-base-100 rounded-2xl flex items-center justify-center mb-6 shadow-sm;
+  }
+  .home-feature-icon-primary {
+    @apply w-14 h-14 bg-white/20 rounded-2xl flex items-center justify-center mb-6 backdrop-blur-sm relative z-10;
+  }
+
+  /* ================== */
+  /* Auth Pages Layout  */
+  /* ================== */
+  .auth-wrapper {
+    @apply grid md:grid-cols-2 min-h-screen bg-base-100 font-sans transition-colors duration-300;
+  }
+  .auth-hero-panel {
+    @apply bg-primary text-primary-content rounded-b-[3rem] md:rounded-b-none md:rounded-r-[3rem] p-8 md:p-16 lg:p-24 flex flex-col justify-between;
+  }
+  .auth-form-panel {
+    @apply flex items-center justify-center p-8 md:p-12 lg:p-24 relative bg-base-100;
+  }
+  .auth-form-card {
+    @apply w-full max-w-lg border-2 border-base-200 dark:border-none bg-base-100 dark:bg-base-200 rounded-[3rem] p-8 md:p-12 shadow-sm;
+  }
+
+  /* Auth UI Elements */
+  .auth-logo-badge {
+    @apply w-12 h-12 bg-base-content rounded-full flex items-center justify-center text-base-100 font-bold text-2xl;
+  }
+  .auth-logo-text {
+    @apply text-3xl font-extrabold tracking-tight text-base-content;
+  }
+  .auth-secure-badge {
+    @apply inline-block bg-base-100 text-base-content font-bold px-6 py-2 rounded-full mb-8 text-sm;
+  }
+  .auth-title {
+    @apply text-5xl lg:text-7xl font-extrabold leading-tight mb-8;
+  }
+  .auth-subtitle {
+    @apply text-lg lg:text-xl leading-relaxed max-w-md text-primary-content/90 font-medium;
+  }
+
+  /* Auth Form Elements */
+  .auth-heading {
+    @apply text-4xl font-extrabold text-base-content mb-2 tracking-tight;
+  }
+  .auth-subheading {
+    @apply text-base-content/60 mb-8 text-lg;
+  }
+  .auth-label {
+    @apply text-sm font-bold text-base-content/80 px-1;
+  }
+  .auth-input {
+    @apply input bg-base-200 dark:bg-base-300 border-none w-full rounded-full focus:outline-none focus:ring-2 focus:ring-primary/50 text-base-content placeholder:text-base-content/40 px-6 font-medium h-14;
+  }
+  .auth-btn {
+    @apply btn btn-neutral text-neutral-content border-none w-full rounded-full h-14 text-lg mt-4 font-bold;
+  }
+  .auth-footer {
+    @apply mt-6 text-center text-sm font-medium text-base-content/70;
+  }
+  .auth-link {
+    @apply text-neutral font-bold hover:underline;
+  }
+  
+  /* Auth Avatars */
+  .auth-avatar-container {
+    @apply flex items-center gap-4 mt-12 md:mt-0;
+  }
+  .auth-avatar-group {
+    @apply avatar-group -space-x-4 rtl:space-x-reverse;
+  }
+  .auth-avatar-item {
+    @apply avatar border-none;
+  }
+  .auth-avatar-img-wrap {
+    @apply w-12 bg-base-100 rounded-full p-1;
+  }
+  .auth-avatar-placeholder {
+    @apply avatar border-none;
+  }
+  .auth-avatar-counter {
+    @apply w-12 bg-base-content text-base-100 rounded-full flex items-center justify-center text-xs font-bold;
+  }
+  .auth-avatar-label {
+    @apply font-bold text-lg;
+  }
+  
+  /* OTP Elements */
+  .otp-input {
+    @apply w-12 h-14 sm:w-14 sm:h-16 text-center text-2xl font-bold rounded-xl md:rounded-2xl border-none focus:outline-none focus:ring-2 focus:ring-primary/50 bg-base-200 dark:bg-base-300 text-base-content shadow-inner block;
+  }
+}
+
+/* The main wrapper, hides overflow */
+.embla {
+  overflow: hidden;
+  position: relative;
+  width: 100%;
+}
+
+/* The runner - holds the slides in a row */
+.embla__container {
+  display: flex;
+  backface-visibility: hidden;
+  touch-action: pan-y;
+  margin-left: -1rem; 
+}
+
+/* The individual slide */
+.embla__slide {
+  flex: 0 0 100%; /* Each slide takes up 100% of the width */
+  min-width: 0;
+  padding-left: 1rem; /* The gap between slides */
+  position: relative;
+}
+
+/* Buttons and Controls */
+.embla__controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 1rem;
+}
+
+.embla__buttons {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.embla__button {
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #ccc;
+  cursor: pointer;
+  color: #333;
+}
+
+.embla__button--disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.embla__button__svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.embla__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background-color: #d1d5db; /* gray-300 */
+  border: none;
+  cursor: pointer;
+  margin: 0 4px;
+}
+
+.embla__dot--selected {
+  background-color: #3b82f6; /* blue-500 */
 }

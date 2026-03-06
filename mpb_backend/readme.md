@@ -67,6 +67,20 @@ yarn dev
 # server default: http://localhost:3001
 ```
 
+4) Running prisma studio
+
+cd mpb_backend
+
+starts DB containers (from repo root compose file): docker compose -f ../docker-compose.yml up -d postgres postgres_user
+stops containers (from repo root compose file): docker compose -f ../docker-compose.yml down
+
+docker ps (this is to check if the docker engine is running)
+
+Database GUI:
+npx prisma studio --config=src/prisma.config.ts
+
+What you should see : http://localhost:51212/
+
 Endpoints and documentation
 ---------------------------
 
