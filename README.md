@@ -23,7 +23,7 @@ The Municipal Integrated Service Portal (MISP) is a digital platform — both we
 |------|--------------|
 | **Users** | [Users Project Board](https://github.com/orgs/COS301-SE-2026/projects/13)|
 | **Accounts** | [Accounts Project Board](https://github.com/orgs/COS301-SE-2026/projects/16) |
-| **Services** |  |
+| **Services** | [Services Project Board](https://github.com/orgs/COS301-SE-2026/projects/21) |
 | **Dispatch** | [Dispatch Project Board](https://github.com/orgs/COS301-SE-2026/projects/12) |
 | **FieldOps** | [FieldOps Project Board](https://github.com/orgs/COS301-SE-2026/projects/24) |
 
@@ -71,7 +71,18 @@ The Municipal Integrated Service Portal (MISP) is a digital platform — both we
 
 ### Services Team
 
-<!-- ⚠️ PLACEHOLDER: Services team members to be added -->
+| Name | Role | GitHub | LinkedIn | Profile Summary |
+|------|------|--------|----------|-----------------|
+| **Brayden Butler** | Team Lead | [GitHub](https://github.com/Brayden-ux) | [LinkedIn](https://za.linkedin.com/in/brayden-butler-b96591328) | Responsible for integration, task delegation, and coordination with other teams. |
+| **Rene Reddy** | Designer | [GitHub](https://github.com/REDD-debug) | [LinkedIn](#) | Focused on UI/UX design for fault logging interface and tracking dashboard. |
+| **Kundai Ndemera** | UI Engineer | [GitHub](https://github.com/kundaindemera) | [LinkedIn](#) | Implements frontend components for fault submission and tracking. |
+| **Flippie Venter** | UI Engineer | [GitHub](https://github.com/FlipVenter) | [LinkedIn](#) | Works on mobile-responsive interfaces and map integration. |
+| **Bandile Mnyandu** | Services Engineer | [GitHub](https://github.com/bandilem-git) | [LinkedIn](#) | Develops backend APIs for fault CRUD operations and status management. |
+| **Aaron Kim** | Services Engineer | [GitHub](https://github.com/Ronny-CS) | [LinkedIn](#) | Implements reference number generation and categorization logic. |
+| **Neo Bosoga** | Services Engineer | [GitHub](https://github.com/u23591732) | [LinkedIn](#) | Works on image upload handling and GPS location services. |
+| **Paul Hofmeyr** | Integration Engineer | [GitHub](https://github.com/PaulHofmeyr) | [LinkedIn](#) | Ensures smooth integration between front and backend - responsible for Swagger documentation. |
+| **Nosandiso Mzoneli** | Data Engineer | [GitHub](https://github.com/kikoketchup) | [LinkedIn](#) | Designs and maintains fault database schema and migrations. |
+| **Ofentse Modika** | Tester | [GitHub](https://github.com/Ofentse360) | [LinkedIn](#) | Develops test cases and ensures quality through comprehensive testing. |
 
 ---
 
@@ -140,7 +151,7 @@ main
 └── dev
     ├── users-main / users/dev / users/feature/*
     ├── accounts-main / accounts/dev / accounts/feature/*
-    ├── services-main / services/dev / services/feature/*
+    ├── services-main / services-dev / services/feature/* (alternatively feat/Services-*)
     ├── dispatch-main / dispatch/dev / dispatch/feature/*
     └── fieldOps-main / fieldOps/dev / fieldOps/feature/*
 ```

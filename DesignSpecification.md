@@ -22,7 +22,7 @@ This file provides links to the design specification documents for each team mod
 
 - [API Documentation](services_documentation/services_api_doc.pdf)
 
-> ⚠️ *If a dedicated design specification document exists, please update this link accordingly.*
+- [View Wireframes](./Wireframes%20-%20MP.fig), [View Mockups](./Mockups.md)
 
 ---
 
