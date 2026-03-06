@@ -1,6 +1,8 @@
 import { Router } from "express";
+import "reflect-metadata" // (should be)included globally somewhere somehow
 
 const router = Router();
+
 
 // Example: GET /services
 router.get("/", (req, res) => {

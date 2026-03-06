@@ -1,0 +1,405 @@
+## 📁 Your Current Structure
+```
+MPB/
+├── src/
+│   └── Services/                          # Your team's directory
+│       ├── prisma/
+│       │   └── schema.prisma              # Your fault logging schema
+│       ├── src/generated/prisma/           # Your generated client
+│       ├── prisma.config.ts
+│       ├── .env
+│       ├── (uses ~/MPB/docker-compose.yml) # Root PostgreSQL compose
+│       ├── index.ts                         # Your service entry point
+│       ├── swagger.ts                        # Your API documentation
+│       └── ResidentSide_Tracking/           # Your fault tracking module
+```
+
+---
+
+##  How to Run Your Database (Working Setup)
+
+### 1. **Start PostgreSQL**
+```bash
+cd ~/MPB
+docker compose up -d postgres
+```
+
+### 2. **Set your database URL**
+```bash
+export DATABASE_URL="postgresql://mpb:mpbpassword@localhost:5432/mpb_database"
+```
+
+### 3. **Run migrations (when you change schema)**
+```bash
+cd ~/MPB/mpb_backend
+yarn db:migrate --name init
+```
+
+### 4. **Generate Prisma Client**
+```bash
+cd ~/MPB/mpb_backend
+yarn db:generate
+```
+
+### 5. **Use in your code**
+```typescript
+// Import from your generated client
+import { PrismaClient } from './src/generated/prisma'
+
+const prisma = new PrismaClient()
+
+// Your fault logging operations
+async function createFault(data: any) {
+  return await prisma.fault.create({
+    data: {
+      category: data.category,
+      description: data.description,
+      location: data.location,
+      images: data.images,
+      referenceNumber: generateRefNumber(),
+      status: 'PENDING',
+      userId: data.userId
+    }
+  })
+}
+```
+
+---
+
+## 🔧 Fixing Your Import Issue (The Test File)
+
+Since Prisma generated TypeScript files (`.ts`) but you're trying to import with Node.js, use this **working test file**:
+
+Create `~/MPB/src/Services/test-working.ts`:
+
+```typescript
+// This works with ts-node
+import { PrismaClient } from './src/generated/prisma'
+
+const prisma = new PrismaClient()
+
+async function main() {
+  console.log('✅ Services Team DB Connected!')
+  console.log('Database:', process.env.DATABASE_URL?.split('@')[1]) // Hide password
+  
+  try {
+    // Test connection
+    const result = await prisma.$queryRaw`SELECT current_database() as db_name`
+    console.log('Connected to database:', result)
+    
+    // Check if your fault table exists
+    const tables = await prisma.$queryRaw`
+      SELECT table_name 
+      FROM information_schema.tables 
+      WHERE table_schema = 'public'
+    `
+    console.log('Tables in database:', tables)
+    
+  } catch (error) {
+    console.error('Database error:', error)
+  }
+}
+
+main()
+  .catch(console.error)
+  .finally(() => prisma.$disconnect())
+```
+
+Run it:
+```bash
+cd ~/MPB/src/Services
+npx ts-node test-working.ts
+```
+
+---
+
+## Your Schema Should Look Like This
+
+`~/MPB/mpb_backend/prisma/schema.prisma`:
+
+-----Currently in repo
+---
+
+## How to Merge with Other Teams' Databases
+
+###  **The Monorepo Structure (What the Project Needs)**
+
+```
+MPB/
+├── prisma/                              # CENTRAL Prisma folder (at root)
+│   ├── schema.prisma                    # Main schema that imports all teams
+│   └── migrations/                       # Single source of truth for DB
+├── src/
+│   ├── generated/prisma/                  # CENTRAL Prisma client (one for all)
+│   ├── teams/
+│   │   ├── UserTeam/
+│   │   │   └── prisma/
+│   │   │       └── schema.prisma          # User models
+│   │   ├── AccountsTeam/
+│   │   │   └── prisma/
+│   │   │       └── schema.prisma          # Billing models
+│   │   ├── ServicesTeam/                  # YOU ARE HERE
+│   │   │   ├── prisma/
+│   │   │   │   └── schema.prisma          # Fault models
+│   │   │   ├── src/
+│   │   │   ├── index.ts
+│   │   │   └── ...
+│   │   ├── DispatchTeam/
+│   │   │   └── prisma/
+│   │   │       └── schema.prisma          # Work order models
+│   │   └── FieldOpsTeam/
+│   │       └── prisma/
+│   │           └── schema.prisma          # Field worker models
+│   └── ...
+├── docker-compose.yml                      # Single docker-compose for all
+├── .env                                    # Single .env at root
+└── package.json
+```
+
+### 📋 **Step-by-Step Merge Process**
+
+#### Step 1: **Move your schema to the team structure**
+```bash
+# Create the teams structure
+mkdir -p ~/MPB/src/teams/ServicesTeam
+
+# Move your Service team code
+mv ~/MPB/src/Services/* ~/MPB/src/teams/ServicesTeam/
+
+# Remove old empty directory
+rmdir ~/MPB/src/Services
+```
+
+#### Step 2: **Create central Prisma schema at root**
+```bash
+mkdir -p ~/MPB/prisma
+```
+
+Create `~/MPB/prisma/schema.prisma`:
+
+```prisma
+// CENTRAL SCHEMA - Imports all team schemas
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"  // Single client for all
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Import all team schemas
+import "../src/teams/UserTeam/prisma/schema.prisma"
+import "../src/teams/AccountsTeam/prisma/schema.prisma"
+import "../src/teams/ServicesTeam/prisma/schema.prisma"    // YOUR SCHEMA
+import "../src/teams/DispatchTeam/prisma/schema.prisma"
+import "../src/teams/FieldOpsTeam/prisma/schema.prisma"
+```
+
+#### Step 3: **Clean up team schemas**
+Each team's schema should ONLY contain models, NO generator/datasource:
+
+`~/MPB/src/teams/ServicesTeam/prisma/schema.prisma`:
+```prisma
+// Services Team Models ONLY (remove generator and datasource)
+
+enum FaultCategory {
+  WATER
+  ELECTRICITY
+  ROADS
+  SANITATION
+  OTHER
+}
+
+enum FaultStatus {
+  PENDING
+  IN_PROGRESS
+  RESOLVED
+  REJECTED
+}
+
+model Fault {
+  id              String         @id @default(cuid())
+  referenceNumber String         @unique
+  category        FaultCategory
+  description     String
+  location        String
+  images          String[]
+  status          FaultStatus    @default(PENDING)
+  priority        Int?
+  userId          String         // Will reference User.id
+  
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  
+  assignedTo      String?        // Will reference User.id
+  resolutionNotes String?
+  resolvedAt      DateTime?
+  
+  // These relations will work once UserTeam schema is imported
+  // user           User           @relation(fields: [userId], references: [id])
+  // assignee       User?          @relation(fields: [assignedTo], references: [id])
+  
+  @@index([userId])
+  @@index([status])
+  @@index([createdAt])
+}
+```
+
+#### Step 4: **Single .env at root**
+Create `~/MPB/.env`:
+```
+DATABASE_URL="postgresql://mpb:mpbpassword@localhost:5432/mpb_database"
+```
+
+#### Step 5: **Single docker-compose at root**
+Create `~/MPB/docker-compose.yml`:
+```yaml
+version: '3.8'
+services:
+  postgres:
+    image: postgres:15
+    container_name: mpb_postgres
+    environment:
+      POSTGRES_USER: mpb
+      POSTGRES_PASSWORD: mpbpassword
+      POSTGRES_DB: mpb_database
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+```
+
+#### Step 6: **Update package.json scripts**
+In `~/MPB/package.json`:
+```json
+{
+  "scripts": {
+    "db:migrate": "prisma migrate dev --name",
+    "db:generate": "prisma generate",
+    "db:studio": "prisma studio",
+    "db:reset": "prisma migrate reset --force",
+    "dev:services": "cd src/teams/ServicesTeam && ts-node index.ts",
+    "dev:user": "cd src/teams/UserTeam && ts-node index.ts",
+    "dev:accounts": "cd src/teams/AccountsTeam && ts-node index.ts",
+    "dev:dispatch": "cd src/teams/DispatchTeam && ts-node index.ts",
+    "dev:fieldops": "cd src/teams/FieldOpsTeam && ts-node index.ts"
+  }
+}
+```
+
+---
+
+## **How to Run After Merge**
+
+### First time setup:
+```bash
+cd ~/MPB
+
+# Install dependencies
+npm install
+
+# Start database
+docker compose up -d postgres
+
+# Run initial migration (creates all tables)
+npx prisma migrate dev --name init
+
+# Generate Prisma client
+npx prisma generate
+```
+
+### Your daily workflow:
+```bash
+cd ~/MPB
+
+# 1. If you changed your schema:
+npx prisma migrate dev --name services_add_field
+
+# 2. Generate updated client
+npx prisma generate
+
+# 3. Run your service
+cd src/teams/ServicesTeam
+npx ts-node index.ts
+```
+
+### Import in your service code:
+```typescript
+// Now you import from the CENTRAL client
+import { PrismaClient } from '../../../generated/prisma'
+// or
+import { PrismaClient } from '@prisma/client'  // If you use default output
+
+const prisma = new PrismaClient()
+
+// You can query across ALL teams' models
+async function getFaultWithUser(faultId: string) {
+  return await prisma.fault.findUnique({
+    where: { id: faultId },
+    include: {
+      user: true,        // From UserTeam
+      workOrders: true   // From DispatchTeam (if relation exists)
+    }
+  })
+}
+```
+
+---
+
+##  **Communication Between Teams -- SUGGESTION**
+
+### How Services Team interacts with others:
+
+1. **User Team**: Get resident information
+```typescript
+// You'll have access to User model
+const resident = await prisma.user.findUnique({
+  where: { id: fault.userId }
+})
+```
+
+2. **Dispatch Team**: Create work orders from faults
+```typescript
+// After fault is logged, Dispatch Team picks it up
+// They'll query your Fault model to find pending faults
+const pendingFaults = await prisma.fault.findMany({
+  where: { status: 'PENDING' }
+})
+```
+
+3. **FieldOps Team**: Update fault status
+```typescript
+// Field workers update fault when resolved
+await prisma.fault.update({
+  where: { id: faultId },
+  data: { 
+    status: 'RESOLVED',
+    resolutionNotes: 'Fixed',
+    resolvedAt: new Date()
+  }
+})
+```
+
+---
+
+## 🆘 **If You're Still Stuck with the Import**
+
+Quick fix for your current setup:
+
+```bash
+# 1. Check where Prisma client really is
+ls -la ~/MPB/src/Services/src/generated/prisma/
+
+# 2. If you see index.ts, use this import:
+import { PrismaClient } from './src/generated/prisma/index.ts'
+
+# 3. Run with ts-node --files to include TypeScript files
+npx ts-node --files test-working.ts
+```

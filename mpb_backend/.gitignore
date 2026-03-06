@@ -1,0 +1,20 @@
+node_modules/
+
+# Keep environment variables out of version control
+.env
+.env.*
+!.env.example
+!.env*.example
+
+# Prisma generated client
+src/generatedPrisma/
+
+# Logs
+*.log
+yarn-debug.log*
+yarn-error.log*
+node_modules
+# Keep environment variables out of version control
+.env
+
+/src/generated/prisma

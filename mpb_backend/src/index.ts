@@ -1,5 +1,9 @@
+import dotenv from "dotenv";
+dotenv.config();
+
 import express from "express";
 import cors from "cors";
+import { createProxyMiddleware, fixRequestBody } from "http-proxy-middleware";
 import swaggerUi from "swagger-ui-express";
 import swaggerDocument from "./swagger";
 import userRoutes from "./user";
@@ -10,30 +14,87 @@ import fieldOpsRoutes from "./FieldOps";
 
 const app = express();
 const PORT = process.env.PORT || 3001;
+const USER_SERVICE_URL = process.env.USER_SERVICE_URL;
 
-app.use(cors());
+const defaultDevOrigins = [
+  "http://localhost:3000",
+  "http://localhost:3001",
+  "http://127.0.0.1:3000",
+  "http://127.0.0.1:3001",
+];
+
+const configuredOrigins = (process.env.CORS_ORIGIN || "")
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
+const allowedOrigins = Array.from(
+  new Set([...defaultDevOrigins, ...configuredOrigins])
+);
+
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      // Allow non-browser clients like curl/Postman (no Origin header).
+      if (!origin || allowedOrigins.includes(origin)) {
+        callback(null, true);
+        return;
+      }
+      callback(new Error("Not allowed by CORS"));
+    },
+    credentials: true,
+  })
+);
 app.use(express.json());
 
-// Example route
+
+
+/**
+ * Example route
+ */
 app.get("/api/hello", (req, res) => {
   res.json({ message: "Hello from backend!" });
 });
 
-app.use("/api/users", userRoutes);
+/**
+ * Your existing domain routes
+ */
+if (USER_SERVICE_URL) {
+  app.use(
+    "/api/users",
+    createProxyMiddleware({
+      target: USER_SERVICE_URL,
+      changeOrigin: true,
+      on: {
+        proxyReq: fixRequestBody,
+      },
+    })
+  );
+} else {
+  app.use("/api/users", userRoutes);
+}
 app.use("/api/accounts", accountsRoutes);
 app.use("/api/services", servicesRoutes);
 app.use("/api/dispatch", dispatchRoutes);
 app.use("/api/field-ops", fieldOpsRoutes);
 
-// Serve raw OpenAPI JSON for tooling (e.g. openapi-typescript)
+/**
+ * Serve raw OpenAPI JSON
+ */
 app.get("/openapi.json", (req, res) => {
   res.json(swaggerDocument);
 });
 
-// Swagger docs
+/**
+ * Swagger docs
+ */
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument));
-
-app.listen(PORT, () => {
-  console.log(`Backend running on http://localhost:${PORT}`);
-  console.log(`Swagger docs available at http://localhost:${PORT}/api-docs`);
-});
+if (process.env.NODE_ENV !== "test") {
+  app.listen(PORT, () => {
+    console.log(`Backend running on http://localhost:${PORT}`);
+    if (USER_SERVICE_URL) {
+      console.log(`User requests are proxied to ${USER_SERVICE_URL}`);
+    }
+    console.log(`Swagger docs available at http://localhost:${PORT}/api-docs`);
+  });
+}
