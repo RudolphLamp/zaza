@@ -1,6 +1,4 @@
-<p align="center">
-  <img src="https://github.com/COS301-SE-2026/MPB/blob/User/Docs-Team-Readme/User-Documentation/Public/WhatsApp%20Image%202026-03-02%20at%206.41.03%20PM.jpeg" alt="MISP Logo" width="150"/>
-</p>
+
 
 <div align="center">
 <h1>Municipal Identity & Services Portal (MISP)</h1>
@@ -32,23 +30,23 @@ The goal of Demo 1 is to deliver a fully working authentication flow integrated 
 
 ## Key Features
 
-### 🔐 Authentication Suite
+### Authentication Suite
 - Password hashing using <strong>bcrypt</strong>  
 - OTP verification before account activation  
 - Secure login with JWT  
 - Refresh token session handling  
 - Logout and session invalidation  
 
-### 🛡 Role-Based Access Control
+### Role-Based Access Control
 - Database-driven Roles & Permissions  
 - Many-to-Many Role–Permission mapping  
 - Middleware-protected routes  
 
-### 🏠 Account Linking
+### Account Linking
 - Users can link multiple Municipal Account IDs  
 - Designed for integration with the Accounts Team  
 
-### 📊 Audit & Logging
+### Audit & Logging
 - Logs important actions (login, verification, linking)  
 - Supports compliance and traceability requirements  
 
