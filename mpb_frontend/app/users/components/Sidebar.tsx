@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import React, { useEffect, useState } from "react";
-import { usePathname, useRouter } from "next/router";
+import { useRouter } from "next/router";
 import { AlertTriangle, ClipboardList, LayoutDashboard } from "lucide-react";
 
 export default function Sidebar({
@@ -10,9 +10,8 @@ export default function Sidebar({
 }: {
   activePath?: string;
 }) {
-  const pathname = usePathname();
   const router = useRouter();
-  const currentPath = activePath || pathname;
+  const currentPath = activePath || router.pathname;
   
   const [user, setUser] = useState<any>(null);
   const [roles, setRoles] = useState<string[]>([]);
