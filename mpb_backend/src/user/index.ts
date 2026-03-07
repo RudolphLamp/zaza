@@ -1,8 +1,8 @@
 import { Router, Request, Response, NextFunction } from "express";
 import bcrypt from "bcrypt";
 import jwt, { JwtPayload } from "jsonwebtoken";
-import { PoolClient } from "pg";
-import { pool } from "./db";
+import { Prisma } from "../generatedPrisma/client";
+import { prisma } from "../prisma";
 
 const router = Router();
 
@@ -26,6 +26,26 @@ type PublicUser = {
   status: string | null;
   created_at: string | null;
   updated_at: string | null;
+};
+
+type UserPublicRecord = {
+  south_african_id: string;
+  first_name: string;
+  last_name: string;
+  email: string;
+  phone_number: string | null;
+  home_address: string | null;
+  status: string | null;
+  created_at: Date | null;
+  updated_at: Date | null;
+};
+
+class InvalidRefreshTokenError extends Error {}
+
+type RoleLookupClient = {
+  userRole: {
+    findMany: typeof prisma.userRole.findMany;
+  };
 };
 
 const rateLimitStore = new Map<string, RateLimitRecord>();
@@ -92,7 +112,7 @@ function normalizePhone(phone: unknown): string | null {
   return normalized.length > 0 ? normalized : null;
 }
 
-function toPublicUser(row: any): PublicUser {
+function toPublicUser(row: UserPublicRecord): PublicUser {
   return {
     south_african_id: row.south_african_id,
     first_name: row.first_name,
@@ -106,43 +126,37 @@ function toPublicUser(row: any): PublicUser {
   };
 }
 
-async function getUserRoles(client: PoolClient, southAfricanId: string): Promise<string[]> {
-  const rolesResult = await client.query(
-    `
-      SELECT r.name
-      FROM user_roles ur
-      INNER JOIN roles r ON r.role_id = ur.role_id
-      WHERE ur.south_african_id = $1
-      ORDER BY r.name ASC
-    `,
-    [southAfricanId]
-  );
+async function getUserRoles(
+  client: RoleLookupClient,
+  southAfricanId: string
+): Promise<string[]> {
+  const roles = await client.userRole.findMany({
+    where: { south_african_id: southAfricanId },
+    include: { role: true },
+    orderBy: { role: { name: "asc" } },
+  });
 
-  return rolesResult.rows.map((row) => row.name as string);
+  return roles.map((entry) => entry.role.name);
 }
 
 async function logAudit(
-  client: PoolClient,
+  tx: Prisma.TransactionClient,
   southAfricanId: string,
   action: string,
   req: Request,
   details: Record<string, unknown> = {}
 ): Promise<void> {
-  await client.query(
-    `
-      INSERT INTO audit_logs (south_african_id, action, details)
-      VALUES ($1, $2, $3::jsonb)
-    `,
-    [
-      southAfricanId,
+  await tx.auditLog.create({
+    data: {
+      south_african_id: southAfricanId,
       action,
-      JSON.stringify({
+      details: {
         ip: req.ip || null,
         userAgent: req.get("user-agent") || null,
         ...details,
-      }),
-    ]
-  );
+      } as Prisma.InputJsonValue,
+    },
+  });
 }
 
 function signAccessToken(southAfricanId: string, roles: string[]): string {
@@ -172,15 +186,22 @@ function verifyRefreshToken(token: string): JwtPayload {
 
 export const getUsers = async (_req: Request, res: Response) => {
   try {
-    const result = await pool.query(
-      `
-        SELECT south_african_id, first_name, last_name, email, phone_number, home_address, status, created_at, updated_at
-        FROM users
-        ORDER BY created_at DESC
-      `
-    );
+    const users = await prisma.user.findMany({
+      select: {
+        south_african_id: true,
+        first_name: true,
+        last_name: true,
+        email: true,
+        phone_number: true,
+        home_address: true,
+        status: true,
+        created_at: true,
+        updated_at: true,
+      },
+      orderBy: { created_at: "desc" },
+    });
 
-    return res.status(200).json(result.rows.map(toPublicUser));
+    return res.status(200).json(users.map(toPublicUser));
   } catch (error) {
     console.error("GET /api/users failed:", error);
     return res.status(500).json({ error: "Failed to fetch users" });
@@ -231,82 +252,76 @@ export const register = async (req: Request, res: Response) => {
     return res.status(429).json({ error: "Too many registration attempts" });
   }
 
-  const client = await pool.connect();
-
   try {
     const passwordHash = await bcrypt.hash(password, 12);
 
-    await client.query("BEGIN");
+    const createdUser = await prisma.$transaction(async (tx) => {
+      const residentRole = await tx.role.findFirst({
+        where: { name: "Resident" },
+        select: { role_id: true },
+      });
 
-    const userResult = await client.query(
-      `
-        INSERT INTO users (
-          south_african_id,
-          password_hash,
-          first_name,
-          last_name,
+      if (!residentRole) {
+        throw new Error("Default role Resident is missing in roles table");
+      }
+
+      const user = await tx.user.create({
+        data: {
+          south_african_id: southAfricanId,
+          password_hash: passwordHash,
+          first_name: firstName,
+          last_name: lastName,
           email,
-          phone_number,
-          home_address,
-          status
-        )
-        VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
-        RETURNING south_african_id, first_name, last_name, email, phone_number, home_address, status, created_at, updated_at
-      `,
-      [
-        southAfricanId,
-        passwordHash,
-        firstName,
-        lastName,
-        email,
-        phoneNumber,
-        homeAddress,
-        "active",
-      ]
-    );
+          phone_number: phoneNumber,
+          home_address: homeAddress,
+          status: "active",
+        },
+        select: {
+          south_african_id: true,
+          first_name: true,
+          last_name: true,
+          email: true,
+          phone_number: true,
+          home_address: true,
+          status: true,
+          created_at: true,
+          updated_at: true,
+        },
+      });
 
-    const roleResult = await client.query(
-      `SELECT role_id FROM roles WHERE name = $1 LIMIT 1`,
-      ["Resident"]
-    );
+      await tx.userRole.create({
+        data: {
+          south_african_id: southAfricanId,
+          role_id: residentRole.role_id,
+        },
+      });
 
-    if (roleResult.rowCount === 0) {
-      throw new Error("Default role Resident is missing in roles table");
-    }
+      await logAudit(tx, southAfricanId, "USER_REGISTERED", req, { email });
 
-    await client.query(
-      `
-        INSERT INTO user_roles (south_african_id, role_id)
-        VALUES ($1, $2)
-      `,
-      [southAfricanId, roleResult.rows[0].role_id]
-    );
-
-    await logAudit(client, southAfricanId, "USER_REGISTERED", req, { email });
-
-    await client.query("COMMIT");
+      return user;
+    });
 
     const response: Record<string, unknown> = {
       message: "User registered successfully.",
-      user: toPublicUser(userResult.rows[0]),
+      user: toPublicUser(createdUser),
     };
 
     return res.status(201).json(response);
-  } catch (error: any) {
-    await client.query("ROLLBACK");
-
-    if (error?.code === "23505") {
+  } catch (error: unknown) {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2002"
+    ) {
       return res.status(409).json({ error: "User already exists" });
     }
 
     console.error("POST /api/users/register failed:", error);
     return res.status(500).json({ error: "Registration failed" });
-  } finally {
-    client.release();
   }
 };
 
-export const verifyOtp = async (req: Request, res: Response) => {
+export const verifyOtp = async (_req: Request, res: Response) => {
+  // Demo 1 keeps OTP disabled while preserving auth_otps table mapping in Prisma.
   return res.status(410).json({ error: "OTP_DISABLED" });
 };
 
@@ -327,25 +342,28 @@ export const login = async (req: Request, res: Response) => {
     return res.status(429).json({ error: "Too many login attempts" });
   }
 
-  const client = await pool.connect();
-
   try {
-    const userResult = await client.query(
-      `
-        SELECT south_african_id, password_hash, first_name, last_name, email, phone_number, home_address, status, created_at, updated_at
-        FROM users
-        WHERE email = $1
-        LIMIT 1
-      `,
-      [email]
-    );
+    const user = await prisma.user.findUnique({
+      where: { email },
+      select: {
+        south_african_id: true,
+        password_hash: true,
+        first_name: true,
+        last_name: true,
+        email: true,
+        phone_number: true,
+        home_address: true,
+        status: true,
+        created_at: true,
+        updated_at: true,
+      },
+    });
 
-    if (userResult.rowCount === 0) {
+    if (!user) {
       await bcrypt.compare(password, DUMMY_PASSWORD_HASH);
       return res.status(401).json({ error: "Invalid credentials" });
     }
 
-    const user = userResult.rows[0];
     const isMatch = await bcrypt.compare(password, user.password_hash);
     if (!isMatch) {
       return res.status(401).json({ error: "Invalid credentials" });
@@ -355,27 +373,24 @@ export const login = async (req: Request, res: Response) => {
       return res.status(403).json({ error: "ACCOUNT_INACTIVE" });
     }
 
-    const roles = await getUserRoles(client, user.south_african_id);
+    const roles = await getUserRoles(prisma, user.south_african_id);
     const accessToken = signAccessToken(user.south_african_id, roles);
     const refreshToken = signRefreshToken(user.south_african_id, roles);
 
-    await client.query("BEGIN");
+    await prisma.$transaction(async (tx) => {
+      await tx.user.update({
+        where: { south_african_id: user.south_african_id },
+        data: {
+          refresh_token: refreshToken,
+          updated_at: new Date(),
+        },
+      });
 
-    await client.query(
-      `
-        UPDATE users
-        SET refresh_token = $1, updated_at = NOW()
-        WHERE south_african_id = $2
-      `,
-      [refreshToken, user.south_african_id]
-    );
-
-    await logAudit(client, user.south_african_id, "USER_LOGIN", req, {
-      email,
-      roles,
+      await logAudit(tx, user.south_african_id, "USER_LOGIN", req, {
+        email,
+        roles,
+      });
     });
-
-    await client.query("COMMIT");
 
     return res.status(200).json({
       accessToken,
@@ -384,11 +399,8 @@ export const login = async (req: Request, res: Response) => {
       roles,
     });
   } catch (error) {
-    await client.query("ROLLBACK");
     console.error("POST /api/users/login failed:", error);
     return res.status(500).json({ error: "Login failed" });
-  } finally {
-    client.release();
   }
 };
 
@@ -407,24 +419,21 @@ export const newToken = async (req: Request, res: Response) => {
   }
 
   const southAfricanId = String(decoded.sub);
-  const client = await pool.connect();
 
   try {
-    const userResult = await client.query(
-      `
-        SELECT south_african_id, refresh_token, status
-        FROM users
-        WHERE south_african_id = $1
-        LIMIT 1
-      `,
-      [southAfricanId]
-    );
+    const user = await prisma.user.findUnique({
+      where: { south_african_id: southAfricanId },
+      select: {
+        south_african_id: true,
+        refresh_token: true,
+        status: true,
+      },
+    });
 
-    if (userResult.rowCount === 0) {
+    if (!user) {
       return res.status(401).json({ error: "Invalid refresh token" });
     }
 
-    const user = userResult.rows[0];
     if (user.status !== "active") {
       return res.status(403).json({ error: "ACCOUNT_INACTIVE" });
     }
@@ -433,15 +442,13 @@ export const newToken = async (req: Request, res: Response) => {
       return res.status(401).json({ error: "Invalid refresh token" });
     }
 
-    const roles = await getUserRoles(client, southAfricanId);
+    const roles = await getUserRoles(prisma, southAfricanId);
     const accessToken = signAccessToken(southAfricanId, roles);
 
     return res.status(200).json({ accessToken });
   } catch (error) {
     console.error("POST /api/users/new-token failed:", error);
     return res.status(500).json({ error: "Token refresh failed" });
-  } finally {
-    client.release();
   }
 };
 
@@ -460,35 +467,35 @@ export const logout = async (req: Request, res: Response) => {
   }
 
   const southAfricanId = String(decoded.sub);
-  const client = await pool.connect();
 
   try {
-    await client.query("BEGIN");
+    await prisma.$transaction(async (tx) => {
+      const updateResult = await tx.user.updateMany({
+        where: {
+          south_african_id: southAfricanId,
+          refresh_token: refreshToken,
+        },
+        data: {
+          refresh_token: null,
+          updated_at: new Date(),
+        },
+      });
 
-    const updateResult = await client.query(
-      `
-        UPDATE users
-        SET refresh_token = NULL, updated_at = NOW()
-        WHERE south_african_id = $1
-          AND refresh_token = $2
-      `,
-      [southAfricanId, refreshToken]
-    );
+      if (updateResult.count === 0) {
+        throw new InvalidRefreshTokenError("Invalid refresh token");
+      }
 
-    if (updateResult.rowCount === 0) {
-      await client.query("ROLLBACK");
+      await logAudit(tx, southAfricanId, "USER_LOGOUT", req);
+    });
+
+    return res.status(200).json({ message: "Logged out successfully" });
+  } catch (error: unknown) {
+    if (error instanceof InvalidRefreshTokenError) {
       return res.status(401).json({ error: "Invalid refresh token" });
     }
 
-    await logAudit(client, southAfricanId, "USER_LOGOUT", req);
-    await client.query("COMMIT");
-    return res.status(200).json({ message: "Logged out successfully" });
-  } catch (error) {
-    await client.query("ROLLBACK");
     console.error("DELETE /api/users/logout failed:", error);
     return res.status(500).json({ error: "Logout failed" });
-  } finally {
-    client.release();
   }
 };
 
