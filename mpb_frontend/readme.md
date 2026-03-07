@@ -2,7 +2,7 @@
 
 This folder contains a Next.js app (App Router) that consumes the backend APIs. Tailwind CSS and DaisyUI are included for styling.
 
-Quick start — run locally
+Quick start - run locally
 -------------------------
 
 1) Install Node (use `nvm` as recommended in the backend README)

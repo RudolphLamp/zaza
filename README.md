@@ -7,7 +7,7 @@
 
 **MPB - Municipal Integrated Service Portal - **
 
-The Municipal Integrated Service Portal (MISP) is a digital platform — both website and app — designed to improve the interaction between residents and their municipality. It allows residents easier, faster access to municipal services such as fault reporting, billing, and account management, while enabling the municipality to deliver services faster and more efficiently. The system is divided into five modules: User authentication and access control, Accounts and billing, Services and fault management, Dispatch and work order coordination, and FieldOps for field worker management.
+The Municipal Integrated Service Portal (MISP) is a digital platform - both website and app - designed to improve the interaction between residents and their municipality. It allows residents easier, faster access to municipal services such as fault reporting, billing, and account management, while enabling the municipality to deliver services faster and more efficiently. The system is divided into five modules: User authentication and access control, Accounts and billing, Services and fault management, Dispatch and work order coordination, and FieldOps for field worker management.
 
 ---
 
@@ -127,7 +127,7 @@ The Municipal Integrated Service Portal (MISP) is a digital platform — both we
 
 ### Repository Structure
 
-A **mono-repo** is used. All 5 teams — Users, Accounts, Services, Dispatch, and FieldOps — have their projects within the MPB repository.
+A **mono-repo** is used. All 5 teams - Users, Accounts, Services, Dispatch, and FieldOps - have their projects within the MPB repository.
 
 ---
 
@@ -158,11 +158,11 @@ main
     └── fieldOps-main / fieldOps/dev / fieldOps/feature/*
 ```
 
-- **`main`** — Production-ready code only. No bugs permitted. Only team leads may merge here.
-- **`dev`** — Main integration branch shared across all 5 teams.
-- **`<team>-main`** — Each team's stable branch.
-- **`<team>/dev`** — Each team's integration branch.
-- **`<team>/feature/*`** — Individual feature branches for team members.
+- **`main`** - Production-ready code only. No bugs permitted. Only team leads may merge here.
+- **`dev`** - Main integration branch shared across all 5 teams.
+- **`<team>-main`** - Each team's stable branch.
+- **`<team>/dev`** - Each team's integration branch.
+- **`<team>/feature/*`** - Individual feature branches for team members.
 
 **Branch Naming Convention:**
 

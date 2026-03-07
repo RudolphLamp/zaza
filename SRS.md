@@ -311,8 +311,8 @@
 > [View Use Case Diagram](fieldOps-docs/fieldOps-diagrams/use_case_diagram.pdf)
 
 **Acronyms:**
-- **TUCBW** — This use case begins with
-- **TUCEW** — This use case ends with
+- **TUCBW** - This use case begins with
+- **TUCEW** - This use case ends with
 
 ---
 
@@ -418,7 +418,7 @@ TUCEW the worker sees a list of all their notifications, including new work orde
 
 ### NF5: Offline Resilience
 
-- **NF5.1** The system shall queue and preserve all offline actions — including evidence captures, status updates, and resource assignments — in local device storage without data loss, regardless of network availability. *(FieldOps)*
+- **NF5.1** The system shall queue and preserve all offline actions - including evidence captures, status updates, and resource assignments - in local device storage without data loss, regardless of network availability. *(FieldOps)*
 
 ---
 

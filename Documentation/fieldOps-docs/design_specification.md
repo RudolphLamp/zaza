@@ -1,4 +1,4 @@
-# FieldOps — Design Specification
+# FieldOps - Design Specification
 
 ---
 

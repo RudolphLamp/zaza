@@ -8,7 +8,7 @@ What’s in this folder
 - Source: TypeScript Express app that mounts modular routers under `/api`.
 - OpenAPI assembly: per-module swagger fragments are merged and served as JSON.
 
-Quick start — run locally
+Quick start - run locally
 -------------------------
 
 1) Install Node (recommended: use `nvm`)
