@@ -8,10 +8,14 @@
     "repo:db:up": "docker compose up -d postgres postgres_user",
     "repo:db:down": "docker compose down",
     "repo:db:reset": "yarn repo:db:up && yarn --cwd mpb_backend db:reset && yarn --cwd mpb_backend db:generate",
-    "repo:containers:up": "docker compose up -d postgres postgres_user",
-    "repo:containers:down": "docker compose down",
-    "repo:bootstrap": "yarn repo:update && yarn repo:db:up && yarn --cwd mpb_backend db:deploy && yarn --cwd mpb_backend db:generate",
-    "repo:rebuild": "yarn repo:clean && yarn repo:update && yarn repo:db:reset"
+    "repo:db:logs": "docker compose logs -f postgres postgres_user",
+    "setup:step1": "yarn repo:update",
+    "setup:step2": "yarn repo:db:up",
+    "setup:step3": "yarn --cwd mpb_backend db:deploy",
+    "setup:step4": "yarn --cwd mpb_backend db:generate",
+    "setup:from-scratch": "yarn setup:step1 && yarn setup:step2 && yarn setup:step3 && yarn setup:step4",
+    "setup:fresh-reset": "yarn setup:step1 && yarn setup:step2 && yarn --cwd mpb_backend db:reset && yarn setup:step4",
+    "repo:rebuild": "yarn repo:clean && yarn setup:fresh-reset"
   },
   "devDependencies": {
     "@types/pdfkit": "^0.17.5",
