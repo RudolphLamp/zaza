@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import React, { useEffect, useState } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/router";
 import { AlertTriangle, ClipboardList, LayoutDashboard } from "lucide-react";
 
 export default function Sidebar({
