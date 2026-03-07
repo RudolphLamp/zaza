@@ -1,4 +1,4 @@
-# Relationship Documentation — User Identity System
+# Relationship Documentation - User Identity System
 
 ---
 

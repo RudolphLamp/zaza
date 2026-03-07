@@ -49,7 +49,7 @@ Scope focuses on **Demo 1**: identity/authentication + role-based navigation int
 
 # 4. Use Case Specifications
 
-## UC-01 — Register Account
+## UC-01 - Register Account
 
 **Primary Actor:** Any User (typically Resident)  
 **Goal:** Create a new user account with secure password storage and OTP verification.  
@@ -63,7 +63,7 @@ Scope focuses on **Demo 1**: identity/authentication + role-based navigation int
 
 ---
 
-## UC-02 — Verify OTP
+## UC-02 - Verify OTP
 
 **Primary Actor:** Any User  
 **Goal:** Activate the account by verifying the OTP.  
@@ -75,7 +75,7 @@ Scope focuses on **Demo 1**: identity/authentication + role-based navigation int
 
 ---
 
-## UC-03 — Log In
+## UC-03 - Log In
 
 **Primary Actor:** Any User  
 **Goal:** Authenticate and receive tokens + role(s) for frontend routing.  
@@ -88,7 +88,7 @@ Scope focuses on **Demo 1**: identity/authentication + role-based navigation int
 
 ---
 
-## UC-04 — Log Out
+## UC-04 - Log Out
 
 **Primary Actor:** Any User  
 **Goal:** Invalidate refresh token and end the session.  
@@ -99,7 +99,7 @@ Scope focuses on **Demo 1**: identity/authentication + role-based navigation int
 
 ---
 
-## UC-05 — View Profile
+## UC-05 - View Profile
 
 **Primary Actor:** Any User  
 **Goal:** View personal details and linked accounts (where applicable).  
@@ -108,7 +108,7 @@ Scope focuses on **Demo 1**: identity/authentication + role-based navigation int
 
 ---
 
-## UC-06 — Edit Profile
+## UC-06 - Edit Profile
 
 **Primary Actor:** Resident  
 **Goal:** Update profile details like address/phone.  
@@ -117,7 +117,7 @@ Scope focuses on **Demo 1**: identity/authentication + role-based navigation int
 
 ---
 
-## UC-07 — Link Municipal Account
+## UC-07 - Link Municipal Account
 
 **Primary Actor:** Resident  
 **Goal:** Link one or more municipal accounts to user profile.  
@@ -126,7 +126,7 @@ Scope focuses on **Demo 1**: identity/authentication + role-based navigation int
 
 ---
 
-## UC-08 — Manage Users and Roles
+## UC-08 - Manage Users and Roles
 
 **Primary Actor:** Admin  
 **Goal:** Assign/modify user roles for system administration.  
