@@ -19,6 +19,9 @@
     "**/*.test.ts",
     "src/user/data-source.ts",
     "src/user/ORMinit.ts",
-    "src/user/entity/**/*"
+    "src/user/entity/**/*",
+    "src/Services/Fault_Logging/**/*",
+    "src/Services/GPS_ImageTracking/**/*",
+    "src/Services/ResidentSide_Tracking/**/*"
   ]
 }

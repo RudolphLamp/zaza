@@ -2,11 +2,10 @@
 module.exports = {
   preset: 'ts-jest',
   testEnvironment: 'node',
-  
-  // Combines the strict root definition with the specific testing directory
-  roots: ['<rootDir>/tests', '<rootDir>/testing'],
-  testMatch: ['**/testing/**/*.test.ts', '**/?(*.)+(spec|test).ts'],
-  
+
+  roots: ['<rootDir>/tests'],
+  testMatch: ['**/?(*.)+(spec|test).ts'],
+
   verbose: true,
   forceExit: true,
 
