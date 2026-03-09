@@ -17,6 +17,7 @@ Run these from the repository root:
 - `yarn repo:clean` - remove generated folders (`node_modules`, backend `dist`, Prisma generated client, frontend `.next`)
 - `yarn repo:db:up` - start both current database containers (`postgres`, `postgres_user`)
 - `yarn repo:db:reset` - reset Prisma DB and regenerate Prisma client
+- `yarn --cwd mpb_backend db:seed` - run Prisma seed data (roles, permissions, demo users)
 - `yarn repo:containers:up` - start both DB containers and both backend containers (`backend_main`, `backend_users`)
 - `yarn repo:rebuild` - full clean + reinstall + DB reset
 

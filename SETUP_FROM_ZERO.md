@@ -25,10 +25,11 @@ This starts both database containers currently used:
 - `postgres` on port `5432`
 - `postgres_user` on port `5433`
 
-## 5) Apply Prisma migrations and generate client
+## 5) Apply Prisma migrations, generate client, and seed demo users
 ```bash
 yarn --cwd mpb_backend db:deploy
 yarn --cwd mpb_backend db:generate
+yarn --cwd mpb_backend db:seed
 ```
 
 ## 6) Start application services
