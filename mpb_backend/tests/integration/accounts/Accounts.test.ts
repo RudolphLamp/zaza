@@ -1,5 +1,5 @@
 import request from 'supertest';
-import { app } from '../../src/index'; 
+import { app } from '../../../src/index'; 
 
 // TODO: Temporary skip for Demo 1; re-enable once accounts endpoints/contract are finalized.
 describe.skip('Accounts API Integration (Swagger Match)', () => {
