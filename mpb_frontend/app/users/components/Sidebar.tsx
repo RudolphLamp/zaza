@@ -3,6 +3,7 @@
 import Link from "next/link";
 import React, { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import { AlertTriangle, ClipboardList, LayoutDashboard } from "lucide-react";
 
 export default function Sidebar({
   activePath,
@@ -11,7 +12,7 @@ export default function Sidebar({
 }) {
   const pathname = usePathname();
   const router = useRouter();
-  const currentPath = activePath || pathname;
+  const currentPath = activePath ?? pathname;
   
   const [user, setUser] = useState<any>(null);
   const [roles, setRoles] = useState<string[]>([]);
@@ -201,15 +202,9 @@ export default function Sidebar({
       id: "dispatch",
       title: "Dispatch",
       links: [
-        { 
-          label: "Dispatches", 
-          href: "/dispatches", 
-          icon: (
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01m-.01 4h.01" />
-            </svg>
-          ) 
-        },
+        { label: "Dispatch Dashboard", href: "/dispatch", icon: <LayoutDashboard className="h-6 w-6" /> },
+        { label: "Logged Faults", href: "/dispatch/loggedFaults", icon: <AlertTriangle className="h-6 w-6" /> },
+        { label: "Work Orders", href: "/dispatch/WorkOrders", icon: <ClipboardList className="h-6 w-6" /> },
       ]
     },
     {

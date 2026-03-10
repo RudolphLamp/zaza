@@ -46,9 +46,8 @@ npm install --save-dev jest supertest ts-jest @types/jest @types/supertest types
 ## Test Directory Structure
 
 ```
-src/Services/Tests/
-├── jest.config.ts
-├── package.json
+tests/services/
+├── README.md
 │
 ├── mocks/
 │   ├── mockData.js           # Data factories (mockFault, mockCategory, etc.)
@@ -64,28 +63,31 @@ src/Services/Tests/
     └── Categorygpsimageendpoints.test.ts
 ```
 
-> All test commands must be run from the `src/Services/Tests/` directory.
+> Tests are run from the `mpb_backend` root using the centralized Jest configuration.
 
 ---
 
 ## Test Commands
 
 ```bash
-# Run all tests (unit + integration)
-npm run test
+# Run all backend tests
+yarn test
 
-# Run unit tests only
-npm run test:unit
+# Run Services tests only
+yarn jest --testPathPattern=tests/services
 
-# Run integration tests only
-npm run test:integration
+# Run Services unit tests only
+yarn jest --testPathPattern=tests/services/unit
+
+# Run Services integration tests only
+yarn jest --testPathPattern=tests/services/integration
 ```
 
 | Command | What it does |
 |---|---|
-| `npm run test` | Runs the full test suite across all files using the Jest config |
-| `npm run test:unit` | Runs only files matching the `unit/` path pattern |
-| `npm run test:integration` | Runs only files matching the `integration/` path pattern |
+| `yarn test` | Runs the full backend test suite |
+| `yarn jest --testPathPattern=tests/services/unit` | Runs only Services unit tests |
+| `yarn jest --testPathPattern=tests/services/integration` | Runs only Services integration tests |
 
 ---
 

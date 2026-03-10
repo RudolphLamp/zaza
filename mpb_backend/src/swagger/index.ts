@@ -21,7 +21,7 @@ const mergedSchemas = Object.assign(
       {}
   )
 );
-const mergedTags = modules.flatMap((module) => module.tags || []);
+const mergedTags = modules.flatMap((module) => (module as { tags?: unknown[] }).tags || []);
 
 const swaggerDocument = {
   openapi: "3.0.0",

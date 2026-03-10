@@ -1,4 +1,4 @@
-# Entity and Attribute Documentation — User Identity System
+# Entity and Attribute Documentation - User Identity System
 
 ---
 

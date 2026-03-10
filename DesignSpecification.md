@@ -1,4 +1,4 @@
-# Municipal Integrated Service Portal (MISP) — Design Specifications
+# Municipal Integrated Service Portal (MISP) - Design Specifications
 
 This file provides links to the design specification documents for each team module.
 

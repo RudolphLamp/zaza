@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation"; // For redirection
 import dynamic from "next/dynamic";
 import Dropdown from "@/serviceComponents/dropdown";
 import ImageUploadDnD from "@/serviceComponents/imageUploadDnD";
-import { CATEGORIES, FALLBACK_LOCATION } from "@/app/logfault/constants";
+import { CATEGORIES, FALLBACK_LOCATION } from "@/app/services/logfault/constants";
 import InfoTooltip from "@/serviceComponents/infoTooltip";
 
 const MapComponent = dynamic(() => import("@/serviceComponents/map"), { ssr: false }) as any;

@@ -23,7 +23,7 @@ The **Municipal Integrated Service Portal (MISP)** aims to provide a user-friend
 
 | Section | Responsibility |
 |---|---|
-| **User** | Manages types of users — citizens and municipal workers — and their respective permissions |
+| **User** | Manages types of users - citizens and municipal workers - and their respective permissions |
 | **Accounts** | Deals with payments and payment histories of user accounts |
 | **Services** | Manages faults logged by citizens in the community |
 | **Dispatch** | Creates and manages work orders based on fault logs |
@@ -58,9 +58,9 @@ These processes are streamlined to improve the running of the municipal area and
 
 ### Repository Structure
 
-A **mono-repo** was used. All 5 teams — Users, Accounts, Services, Dispatch, and FieldOps — have their projects within the MPB repository.
+A **mono-repo** was used. All 5 teams - Users, Accounts, Services, Dispatch, and FieldOps - have their projects within the MPB repository.
 
-### Branching Strategy — Git Flow
+### Branching Strategy - Git Flow
 
 ```
 main
@@ -70,11 +70,11 @@ main
             └── fieldOps/feature/*
 ```
 
-- **`main`** — Production-ready code only. No bugs permitted.
-- **`dev`** — Main integration branch shared across all 5 teams.
-- **`fieldOps-main`** — FieldOps team's stable branch.
-- **`fieldOps/dev`** — FieldOps integration branch.
-- **`fieldOps/feature/*`** — Individual feature branches for team members.
+- **`main`** - Production-ready code only. No bugs permitted.
+- **`dev`** - Main integration branch shared across all 5 teams.
+- **`fieldOps-main`** - FieldOps team's stable branch.
+- **`fieldOps/dev`** - FieldOps integration branch.
+- **`fieldOps/feature/*`** - Individual feature branches for team members.
 
 Integration follows a **hierarchical flow**: team members work in feature branches → merge to `fieldOps/dev` → Team Lead merges to `fieldOps-main` → then into the shared `dev` and `main` when ready.
 
