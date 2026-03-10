@@ -7,7 +7,7 @@
 
 **MPB - Municipal Integrated Service Portal - **
 
-The Municipal Integrated Service Portal (MISP) is a digital platform — both website and app — designed to improve the interaction between residents and their municipality. It allows residents easier, faster access to municipal services such as fault reporting, billing, and account management, while enabling the municipality to deliver services faster and more efficiently. The system is divided into five modules: User authentication and access control, Accounts and billing, Services and fault management, Dispatch and work order coordination, and FieldOps for field worker management.
+The Municipal Integrated Service Portal (MISP) is a digital platform - both website and app - designed to improve the interaction between residents and their municipality. It allows residents easier, faster access to municipal services such as fault reporting, billing, and account management, while enabling the municipality to deliver services faster and more efficiently. The system is divided into five modules: User authentication and access control, Accounts and billing, Services and fault management, Dispatch and work order coordination, and FieldOps for field worker management.
 
 ---
 
@@ -92,11 +92,11 @@ The Municipal Integrated Service Portal (MISP) is a digital platform — both we
 
 | Name | Sprint One Role | Image | LinkedIn | Profile Summary |
 |------|----------------|-------|----------|-----------------|
-| **Wilmar Smit (u24584216)** | Team Lead | <img src="dispatch_Docs/Dispatch Demo 1 Docs/images/Wilmar.png" width="120"/> | [Wilmar Smit](https://www.linkedin.com/in/wilmar-smit-3b11842a3/) | Passionate about planning, architecture, and system design. Focused on clean, reliable solutions and collaborative teamwork. |
-| **Edwin Küsel (u24670058)** | Services Engineer | <img src="dispatch_Docs/Dispatch Demo 1 Docs/images/Edwin.jpeg" width="120"/> | [Edwin Küsel](https://www.linkedin.com/in/edwin-k%C3%BCsel-642b762a2/) | Loves building software, thrives on collaboration, and values growth and good code. |
-| **Aidan Dawson (u24593542)** | Tester | <img src="dispatch_Docs/Dispatch Demo 1 Docs/images/aiden.jpeg" width="120"/> | [Aidan Dawson](https://www.linkedin.com/in/aidan-dawson-3514692ba) | Passionate about practical software, efficient solutions, and collaborative problem‑solving. |
-| **Nomzi Phosa** | Frontend Engineer | <img src="dispatch_Docs/Dispatch Demo 1 Docs/images/Nomzi.png" width="120"/> | [Nomzi Phosa](http://www.linkedin.com/in/nomzi-phosa-361200372) | Interested in software development, system architecture, and technical education. Aspires to be a Software Engineer and educator. |
-| **Cleopatra Kwenda** | Services Engineer | <img src="dispatch_Docs/Dispatch Demo 1 Docs/images/Cleo.png" width="120"/> | [Cleopatra Kwenda](https://www.linkedin.com/in/cleopatra-kwenda/) | Focused on backend services and reliable system integration. |
+| **Wilmar Smit (u24584216)** | Team Lead | <img src="Documentation/dispatch_Docs/Dispatch%20Demo%201%20Docs/images/Wilmar.png" width="120"/> | [Wilmar Smit](https://www.linkedin.com/in/wilmar-smit-3b11842a3/) | Passionate about planning, architecture, and system design. Focused on clean, reliable solutions and collaborative teamwork. |
+| **Edwin Küsel (u24670058)** | Services Engineer | <img src="Documentation/dispatch_Docs/Dispatch%20Demo%201%20Docs/images/Edwin.jpeg" width="120"/> | [Edwin Küsel](https://www.linkedin.com/in/edwin-k%C3%BCsel-642b762a2/) | Loves building software, thrives on collaboration, and values growth and good code. |
+| **Aidan Dawson (u24593542)** | Tester | <img src="Documentation/dispatch_Docs/Dispatch%20Demo%201%20Docs/images/aiden.jpeg" width="120"/> | [Aidan Dawson](https://www.linkedin.com/in/aidan-dawson-3514692ba) | Passionate about practical software, efficient solutions and collaborative problem‑solving. |
+| **Nomzi Phosa** | Frontend Engineer | <img src="Documentation/dispatch_Docs/Dispatch%20Demo%201%20Docs/images/Nomzi.png" width="120"/> | [Nomzi Phosa](http://www.linkedin.com/in/nomzi-phosa-361200372) | Interested in software development, system architecture, and technical education. Aspires to be a Software Engineer and educator. |
+| **Cleopatra Kwenda** | Services Engineer | <img src="Documentation/dispatch_Docs/Dispatch%20Demo%201%20Docs/images/Cleo.png" width="120"/> | [Cleopatra Kwenda](https://www.linkedin.com/in/cleopatra-kwenda/) | Focused on backend services and reliable system integration. |
 | **Ryan Matthew Lynn (u23541912)** | UI Designer | | [Ryan Lynn](https://www.linkedin.com/in/ryan-lynn-152319286/) | Exploring full‑stack development and networking servers. Interested in collaborative engineering challenges. |
 | **Fabio Berrino** | Integration Engineer | | | Works on system integration and ensuring smooth communication between modules. |
 | **Sabira Karie** | Database Engineer | | | Responsible for database design, schema management, and data reliability. |
@@ -127,7 +127,7 @@ The Municipal Integrated Service Portal (MISP) is a digital platform — both we
 
 ### Repository Structure
 
-A **mono-repo** is used. All 5 teams — Users, Accounts, Services, Dispatch, and FieldOps — have their projects within the MPB repository.
+A **mono-repo** is used. All 5 teams - Users, Accounts, Services, Dispatch, and FieldOps - have their projects within the MPB repository.
 
 ---
 
@@ -158,11 +158,11 @@ main
     └── fieldOps-main / fieldOps/dev / fieldOps/feature/*
 ```
 
-- **`main`** — Production-ready code only. No bugs permitted. Only team leads may merge here.
-- **`dev`** — Main integration branch shared across all 5 teams.
-- **`<team>-main`** — Each team's stable branch.
-- **`<team>/dev`** — Each team's integration branch.
-- **`<team>/feature/*`** — Individual feature branches for team members.
+- **`main`** - Production-ready code only. No bugs permitted. Only team leads may merge here.
+- **`dev`** - Main integration branch shared across all 5 teams.
+- **`<team>-main`** - Each team's stable branch.
+- **`<team>/dev`** - Each team's integration branch.
+- **`<team>/feature/*`** - Individual feature branches for team members.
 
 **Branch Naming Convention:**
 

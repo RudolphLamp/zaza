@@ -1,0 +1,329 @@
+import path from "node:path";
+import { config as loadEnv } from "dotenv";
+import bcrypt from "bcrypt";
+import { PrismaPg } from "@prisma/adapter-pg";
+import { PrismaClient } from "../src/generatedPrisma/client";
+
+loadEnv({ path: path.resolve(process.cwd(), "../.env") });
+loadEnv();
+
+const connectionString = process.env.DATABASE_URL;
+
+if (!connectionString) {
+  throw new Error("DATABASE_URL is required to run Prisma seed.");
+}
+
+const adapter = new PrismaPg({ connectionString });
+const prisma = new PrismaClient({ adapter });
+
+const permissions = [
+  {
+    permission_name: "view_profile",
+    description: "Ability to view own profile information",
+  },
+  {
+    permission_name: "edit_profile",
+    description: "Ability to update own profile information",
+  },
+  {
+    permission_name: "link_account",
+    description: "Ability to link a municipal account to a user profile",
+  },
+  {
+    permission_name: "report_fault",
+    description: "Ability to report a municipal fault (leak, outage, etc.)",
+  },
+  {
+    permission_name: "view_assigned_tasks",
+    description: "Ability to view assigned work orders/tasks",
+  },
+  {
+    permission_name: "update_task_status",
+    description: "Ability to update progress on a work order",
+  },
+  {
+    permission_name: "dispatch_artisan",
+    description:
+      "Ability to create/assign/dispatch work orders to field staff",
+  },
+  {
+    permission_name: "manage_users",
+    description: "System-wide user and role management",
+  },
+] as const;
+
+const roles = [
+  {
+    name: "Resident",
+    description:
+      "Citizen portal user: manages profile, links accounts, reports faults",
+  },
+  {
+    name: "Worker",
+    description: "FieldOps user: views assigned tasks and updates task status",
+  },
+  {
+    name: "Artisan",
+    description: "Dispatcher user: dispatches/assigns tasks and manages workflow",
+  },
+  {
+    name: "Admin",
+    description: "System administrator: manages users and roles",
+  },
+] as const;
+
+const rolePermissionMatrix: Record<string, string[]> = {
+  Resident: ["view_profile", "edit_profile", "link_account", "report_fault"],
+  Worker: ["view_profile", "view_assigned_tasks", "update_task_status"],
+  Artisan: ["view_profile", "dispatch_artisan", "report_fault"],
+  Admin: ["manage_users", "view_profile"],
+};
+
+const users = [
+  {
+    south_african_id: "9001015001081",
+    first_name: "Sarah",
+    last_name: "Mbeki",
+    email: "sarah.m@email.co.za",
+    home_address: "123 Silver Lakes, Pretoria",
+    phone_number: "0821234567",
+    status: "active",
+  },
+  {
+    south_african_id: "8505205123085",
+    first_name: "Thabo",
+    last_name: "Dlamini",
+    email: "thabo.d@pretoria.gov.za",
+    home_address: "45 Burnett St, Hatfield",
+    phone_number: "0712345678",
+    status: "active",
+  },
+  {
+    south_african_id: "7811125001089",
+    first_name: "John",
+    last_name: "Smith",
+    email: "jsmith@pretoria.gov.za",
+    home_address: "12 Dispatch Ave, Arcadia",
+    phone_number: "0823456789",
+    status: "active",
+  },
+  {
+    south_african_id: "9503155001084",
+    first_name: "Admin",
+    last_name: "User",
+    email: "admin@misp.co.za",
+    home_address: "1 Municipal Plaza, Pretoria",
+    phone_number: "0121111111",
+    status: "active",
+  },
+] as const;
+
+const userRoleMap: Record<string, string> = {
+  "9001015001081": "Resident",
+  "8505205123085": "Worker",
+  "7811125001089": "Artisan",
+  "9503155001084": "Admin",
+};
+
+const accountLinks = [
+  { south_african_id: "9001015001081", municipal_account_id: 1, is_active: true },
+  { south_african_id: "9001015001081", municipal_account_id: 2, is_active: true },
+] as const;
+
+const auditLogs = [
+  {
+    south_african_id: "9001015001081",
+    action: "USER_SEEDED",
+    details: { note: "Seeded demo resident" },
+  },
+  {
+    south_african_id: "8505205123085",
+    action: "USER_SEEDED",
+    details: { note: "Seeded demo worker" },
+  },
+  {
+    south_african_id: "7811125001089",
+    action: "USER_SEEDED",
+    details: { note: "Seeded demo artisan" },
+  },
+  {
+    south_african_id: "9503155001084",
+    action: "USER_SEEDED",
+    details: { note: "Seeded demo admin" },
+  },
+] as const;
+
+async function seedPermissionsAndRoles() {
+  for (const permission of permissions) {
+    await prisma.permission.upsert({
+      where: { permission_name: permission.permission_name },
+      update: {},
+      create: permission,
+    });
+  }
+
+  for (const role of roles) {
+    await prisma.role.upsert({
+      where: { name: role.name },
+      update: {},
+      create: role,
+    });
+  }
+}
+
+async function seedRolePermissions() {
+  const existingRoles = await prisma.role.findMany({
+    select: { role_id: true, name: true },
+  });
+  const existingPermissions = await prisma.permission.findMany({
+    select: { permission_id: true, permission_name: true },
+  });
+
+  const roleIdByName = new Map(existingRoles.map((role) => [role.name, role.role_id]));
+  const permissionIdByName = new Map(
+    existingPermissions.map((permission) => [permission.permission_name, permission.permission_id])
+  );
+
+  const records: Array<{ role_id: number; permission_id: number }> = [];
+
+  for (const [roleName, permissionNames] of Object.entries(rolePermissionMatrix)) {
+    const roleId = roleIdByName.get(roleName);
+    if (!roleId) {
+      continue;
+    }
+
+    for (const permissionName of permissionNames) {
+      const permissionId = permissionIdByName.get(permissionName);
+      if (!permissionId) {
+        continue;
+      }
+      records.push({ role_id: roleId, permission_id: permissionId });
+    }
+  }
+
+  if (records.length > 0) {
+    await prisma.rolePermission.createMany({
+      data: records,
+      skipDuplicates: true,
+    });
+  }
+}
+
+async function seedUsers() {
+  for (const user of users) {
+    const password_hash = await bcrypt.hash("StrongP@ss1", 10);
+
+    await prisma.user.upsert({
+      where: { south_african_id: user.south_african_id },
+      update: {},
+      create: {
+        ...user,
+        password_hash,
+      },
+    });
+  }
+}
+
+async function seedUserRoles() {
+  const existingRoles = await prisma.role.findMany({
+    select: { role_id: true, name: true },
+  });
+
+  const roleIdByName = new Map(existingRoles.map((role) => [role.name, role.role_id]));
+  const records: Array<{ south_african_id: string; role_id: number }> = [];
+
+  for (const [southAfricanId, roleName] of Object.entries(userRoleMap)) {
+    const roleId = roleIdByName.get(roleName);
+    if (!roleId) {
+      continue;
+    }
+
+    records.push({ south_african_id: southAfricanId, role_id: roleId });
+  }
+
+  if (records.length > 0) {
+    await prisma.userRole.createMany({
+      data: records,
+      skipDuplicates: true,
+    });
+  }
+}
+
+async function seedAccountLinks() {
+  const seededSouthAfricanIds = Array.from(
+    new Set(accountLinks.map((record) => record.south_african_id))
+  );
+
+  const existing = await prisma.accountLink.findMany({
+    where: {
+      south_african_id: { in: seededSouthAfricanIds },
+    },
+    select: {
+      south_african_id: true,
+      municipal_account_id: true,
+    },
+  });
+
+  const existingKeys = new Set(
+    existing.map(
+      (record) => `${record.south_african_id}:${record.municipal_account_id}`
+    )
+  );
+
+  const missing = accountLinks.filter(
+    (record) => !existingKeys.has(`${record.south_african_id}:${record.municipal_account_id}`)
+  );
+
+  if (missing.length > 0) {
+    await prisma.accountLink.createMany({ data: [...missing] });
+  }
+}
+
+async function seedAuditLogs() {
+  const seededSouthAfricanIds = Array.from(
+    new Set(auditLogs.map((record) => record.south_african_id))
+  );
+
+  const existing = await prisma.auditLog.findMany({
+    where: {
+      south_african_id: { in: seededSouthAfricanIds },
+      action: "USER_SEEDED",
+    },
+    select: {
+      south_african_id: true,
+      action: true,
+    },
+  });
+
+  const existingKeys = new Set(
+    existing.map((record) => `${record.south_african_id}:${record.action}`)
+  );
+
+  const missing = auditLogs.filter(
+    (record) => !existingKeys.has(`${record.south_african_id}:${record.action}`)
+  );
+
+  if (missing.length > 0) {
+    await prisma.auditLog.createMany({ data: [...missing] });
+  }
+}
+
+async function main() {
+  await seedPermissionsAndRoles();
+  await seedRolePermissions();
+  await seedUsers();
+  await seedUserRoles();
+  await seedAccountLinks();
+  await seedAuditLogs();
+}
+
+main()
+  .then(async () => {
+    await prisma.$disconnect();
+    console.log("Prisma seed completed successfully.");
+  })
+  .catch(async (error) => {
+    await prisma.$disconnect();
+    console.error("Prisma seed failed:", error);
+    process.exit(1);
+  });

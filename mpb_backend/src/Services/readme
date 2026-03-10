@@ -108,7 +108,7 @@ main()
 Run it:
 ```bash
 cd ~/MPB/src/Services
-npx ts-node test-working.ts
+yarn ts-node test-working.ts
 ```
 
 ---
@@ -309,10 +309,10 @@ npm install
 docker compose up -d postgres
 
 # Run initial migration (creates all tables)
-npx prisma migrate dev --name init
+yarn --cwd mpb_backend db:migrate --name init
 
 # Generate Prisma client
-npx prisma generate
+yarn --cwd mpb_backend db:generate
 ```
 
 ### Your daily workflow:
@@ -320,14 +320,14 @@ npx prisma generate
 cd ~/MPB
 
 # 1. If you changed your schema:
-npx prisma migrate dev --name services_add_field
+yarn --cwd mpb_backend db:migrate --name services_add_field
 
 # 2. Generate updated client
-npx prisma generate
+yarn --cwd mpb_backend db:generate
 
 # 3. Run your service
 cd src/teams/ServicesTeam
-npx ts-node index.ts
+yarn ts-node index.ts
 ```
 
 ### Import in your service code:
@@ -401,5 +401,5 @@ ls -la ~/MPB/src/Services/src/generated/prisma/
 import { PrismaClient } from './src/generated/prisma/index.ts'
 
 # 3. Run with ts-node --files to include TypeScript files
-npx ts-node --files test-working.ts
+yarn ts-node --files test-working.ts
 ```

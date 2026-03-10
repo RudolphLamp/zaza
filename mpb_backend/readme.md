@@ -8,7 +8,7 @@ What’s in this folder
 - Source: TypeScript Express app that mounts modular routers under `/api`.
 - OpenAPI assembly: per-module swagger fragments are merged and served as JSON.
 
-Quick start — run locally
+Quick start - run locally
 -------------------------
 
 1) Install Node (recommended: use `nvm`)
@@ -77,7 +77,7 @@ stops containers (from repo root compose file): docker compose -f ../docker-comp
 docker ps (this is to check if the docker engine is running)
 
 Database GUI:
-npx prisma studio --config=src/prisma.config.ts
+yarn studio
 
 What you should see : http://localhost:51212/
 

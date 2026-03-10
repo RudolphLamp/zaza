@@ -87,12 +87,12 @@
 
 | ID | Requirement |
 |---|---|
-| **NFR1** | **Mobile Responsiveness** — The system shall provide a fully mobile-responsive and operable interface optimised for use on smartphones and tablets in the field. |
-| **NFR2** | **Performance** — The system shall process standard user actions, load work order lists and details within a reasonable and acceptable (within 3 seconds) timeframe under normal network conditions. |
-| **NFR3** | **Scalability** — The system shall be able to support growth in the number of field workers and daily work orders without response times exceeding the threshold defined in NFR2. |
-| **NFR4** | **Integratability** — The system shall be designed to allow seamless data exchange between different parts of the broader overall system, and its interconnected subsystems, such as the Dispatch subsystem. |
-| **NFR5** | **Maintainability** — The system's codebase and structure must be well documented to ensure that future development teams can add new features or troubleshoot issues successfully. |
-| **NFR6** | **Compliance and Legal** — The system shall comply with the Protection of Personal Information Act (POPIA) in the collection, storage, and transmission of all field worker personal data, including location data captured during evidence submission. |
-| **NFR7** | **Security** — The system shall ensure that all sensitive data, including user credentials and location information, is protected using industry-standard encryption both in transit and at rest. |
-| **NFR8** | **Reliability** — The system shall maintain a very high level of availability (high uptime of at least 99%), ensuring field workers can rely on the system to perform their daily duties without frequent interruptions. |
-| **NFR9** | **Offline Resilience** — The system shall queue and preserve all offline actions, including but not limited to evidence captures, status updates, and resource assignments in local device storage without data loss, regardless of network availability. |
+| **NFR1** | **Mobile Responsiveness** - The system shall provide a fully mobile-responsive and operable interface optimised for use on smartphones and tablets in the field. |
+| **NFR2** | **Performance** - The system shall process standard user actions, load work order lists and details within a reasonable and acceptable (within 3 seconds) timeframe under normal network conditions. |
+| **NFR3** | **Scalability** - The system shall be able to support growth in the number of field workers and daily work orders without response times exceeding the threshold defined in NFR2. |
+| **NFR4** | **Integratability** - The system shall be designed to allow seamless data exchange between different parts of the broader overall system, and its interconnected subsystems, such as the Dispatch subsystem. |
+| **NFR5** | **Maintainability** - The system's codebase and structure must be well documented to ensure that future development teams can add new features or troubleshoot issues successfully. |
+| **NFR6** | **Compliance and Legal** - The system shall comply with the Protection of Personal Information Act (POPIA) in the collection, storage, and transmission of all field worker personal data, including location data captured during evidence submission. |
+| **NFR7** | **Security** - The system shall ensure that all sensitive data, including user credentials and location information, is protected using industry-standard encryption both in transit and at rest. |
+| **NFR8** | **Reliability** - The system shall maintain a very high level of availability (high uptime of at least 99%), ensuring field workers can rely on the system to perform their daily duties without frequent interruptions. |
+| **NFR9** | **Offline Resilience** - The system shall queue and preserve all offline actions, including but not limited to evidence captures, status updates, and resource assignments in local device storage without data loss, regardless of network availability. |

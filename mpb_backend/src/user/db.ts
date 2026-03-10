@@ -1,12 +1,12 @@
 import { Pool } from "pg";
-import dotenv from "dotenv";
+import { prisma } from "../prisma";
 
-dotenv.config();
+const connectionString = process.env.DATABASE_URL;
 
-export const pool = new Pool({
-    host: process.env.DB_HOST,
-    port: parseInt(process.env.DB_PORT || "5432", 10),
-    user: process.env.DB_USER,
-    password: process.env.DB_PASSWORD,
-    database: process.env.DB_NAME,
-});
+if (!connectionString) {
+  throw new Error("DATABASE_URL is required for user DB access.");
+}
+
+// Compatibility export for Better Auth config; User API handlers use Prisma.
+export const pool = new Pool({ connectionString });
+export { prisma };

@@ -1,5 +1,5 @@
 import request from 'supertest';
-import { app } from '../../src/index'; 
+import { app } from '../../../src/index'; 
 
 // TODO: Temporary skip for Demo 1; re-enable once /api/workOrders endpoints are implemented.
 describe.skip('Dispatch API Integration (based of Swagger)', () => {
