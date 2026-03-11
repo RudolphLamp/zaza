@@ -320,9 +320,114 @@ export const register = async (req: Request, res: Response) => {
   }
 };
 
-export const verifyOtp = async (_req: Request, res: Response) => {
-  // Demo 1 keeps OTP disabled while preserving auth_otps table mapping in Prisma.
-  return res.status(410).json({ error: "OTP_DISABLED" });
+// export const verifyOtp = async (_req: Request, res: Response) => {
+//   // Demo 1 keeps OTP disabled while preserving auth_otps table mapping in Prisma.
+//   return res.status(410).json({ error: "OTP_DISABLED" });
+// };
+
+export const verifyOtp = async (req: Request, res: Response) => {
+  const email = sanitizeText(req.body?.email)?.toLowerCase() || null;
+  const otp = sanitizeText(req.body?.otp);
+
+  if (!email || !otp) {
+    return res.status(400).json({ error: "email and otp are required" });
+  }
+
+  if (!isValidEmail(email)) {
+    return res.status(400).json({ error: "Invalid email format" });
+  }
+
+  const rateLimitKey = getRateLimitKey(req, "verify-otp", email);
+  if (consumeRateLimit(rateLimitKey, 5, 15 * 60 * 1000)) {
+    return res.status(429).json({ error: "Too many verification attempts" });
+  }
+
+  try {
+    // Find user by email
+    const user = await prisma.user.findUnique({
+      where: { email },
+      select: {
+        south_african_id: true,
+        first_name: true,
+        last_name: true,
+        email: true,
+        phone_number: true,
+        home_address: true,
+        status: true,
+        created_at: true,
+        updated_at: true,
+      },
+    });
+
+    if (!user) {
+      return res.status(401).json({ error: "Invalid or expired OTP" });
+    }
+
+    if (user.status !== "active") {
+      return res.status(403).json({ error: "ACCOUNT_INACTIVE" });
+    }
+
+    // Find the OTP record
+    const otpRecord = await prisma.authOtp.findFirst({
+      where: {
+        south_african_id: user.south_african_id,
+        purpose: "LOGIN",
+        is_used: false,
+        expires_at: {
+          gt: new Date(),
+        },
+      },
+      orderBy: {
+        created_at: "desc", // Get the most recent one
+      },
+    });
+
+    if (!otpRecord) {
+      return res.status(401).json({ error: "Invalid or expired OTP" });
+    }
+
+    // Verify the OTP against the hash
+    const isValidOtp = await bcrypt.compare(otp, otpRecord.otp_hash);
+    
+    if (!isValidOtp) {
+      return res.status(401).json({ error: "Invalid OTP" });
+    }
+
+    // Mark OTP as used
+    await prisma.authOtp.update({
+      where: { auth_id: otpRecord.auth_id },
+      data: { is_used: true },
+    });
+
+    // Get user roles and generate tokens
+    const roles = await getUserRoles(prisma, user.south_african_id);
+    const accessToken = signAccessToken(user.south_african_id, roles);
+    const refreshToken = signRefreshToken(user.south_african_id, roles);
+
+    // Update user's refresh token
+    await prisma.user.update({
+      where: { south_african_id: user.south_african_id },
+      data: {
+        refresh_token: refreshToken,
+        updated_at: new Date(),
+      },
+    });
+
+    await logAudit(prisma, user.south_african_id, "USER_LOGIN_VIA_OTP", req, {
+      email,
+      roles,
+    });
+
+    return res.status(200).json({
+      accessToken,
+      refreshToken,
+      user: toPublicUser(user),
+      roles,
+    });
+  } catch (error) {
+    console.error("POST /api/users/verify-otp failed:", error);
+    return res.status(500).json({ error: "OTP verification failed" });
+  }
 };
 
 export const login = async (req: Request, res: Response) => {
