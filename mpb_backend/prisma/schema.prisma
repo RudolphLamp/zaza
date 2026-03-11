@@ -359,6 +359,8 @@ model work_group{
 
   work_orders   work_order[]     @relation("work_order_group")
   members       group_members[]  @relation("group_members_relation")
+  assigned_vehicles assigned_vehicles[]
+  assigned_equipment assigned_equipment[]
 }
 
 model group_members{
@@ -369,4 +371,55 @@ model group_members{
   skill_type String
 
   work_group    work_group @relation("group_members_relation",fields:[group_id],references:[group_id])
+}
+
+model vehicles {
+  vehicle_reg String @id
+  make        String
+  model       String
+  colour      String [] //multivalued attribute
+  
+  assigned_vehicles assigned_vehicles? //? makes it optional not every vehicle has to be assigned
+}
+
+model assigned_vehicles {
+  group_id    Int
+  vehicle_reg String  @unique  //a vehicle assigned to one group
+
+  work_group  work_group @relation(fields: [group_id], references: [group_id])
+  vehicles     vehicles    @relation(fields: [vehicle_reg], references: [vehicle_reg])
+
+  @@id([group_id, vehicle_reg]) //composite primary key
+  @@map("assigned_vehicles")
+}
+
+model equipment {
+  equip_id          Int  @id @default(autoincrement())
+  equip_name        String
+  equip_category_id Int
+
+  category           equipment_category   @relation(fields: [equip_category_id], references: [equip_category_id])
+  assigned_equipment assigned_equipment?
+
+  @@map("equipment")
+}
+
+model equipment_category {
+  equip_category_id   Int         @id @default(autoincrement())
+  category_name String      @unique
+
+  equipment     equipment[]
+
+  @@map("equipment_categories")
+}
+
+model assigned_equipment {
+  group_id    Int
+  equip_id    Int  @unique  //piece of equipment assigned to one group
+
+  work_group  work_group   @relation(fields: [group_id], references: [group_id])
+  equipment   equipment    @relation(fields: [equip_id], references: [equip_id])
+
+  @@id([group_id, equip_id]) //composite primary key
+  @@map("assigned_equipment")
 }
