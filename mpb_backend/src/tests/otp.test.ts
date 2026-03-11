@@ -1,11 +1,14 @@
 import request from 'supertest';
+import express from 'express';
 import bcrypt from 'bcrypt';
 import { prisma } from '../prisma';
-import { sendEmail } from '../sendEmail';
-import app from '../app'; // Your Express app
-import { rateLimitStore } from '../index';
+import { sendEmail } from '../_mocks_/sendEmail';
+import usersRouter from '../user/index'; 
 
-// Mock dependencies
+const app = express();
+app.use(express.json());
+app.use('/api/users', usersRouter);
+
 jest.mock('../sendEmail');
 jest.mock('bcrypt');
 
@@ -21,7 +24,6 @@ describe('OTP Authentication', () => {
 
   beforeEach(async () => {
     jest.clearAllMocks();
-    rateLimitStore.clear();
     
     // Create test user
     await prisma.user.create({
