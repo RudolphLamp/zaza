@@ -3,6 +3,7 @@ import bcrypt from "bcrypt";
 import jwt, { JwtPayload } from "jsonwebtoken";
 import { Prisma } from "../generatedPrisma/client";
 import { prisma } from "../prisma";
+import { sendEmail } from "./sendEmail";
 
 const router = Router();
 
@@ -430,6 +431,100 @@ export const verifyOtp = async (req: Request, res: Response) => {
   }
 };
 
+
+export const requestOtp = async (req: Request, res: Response) => {
+  const email = sanitizeText(req.body?.email)?.toLowerCase() || null;
+
+  if (!email) {
+    return res.status(400).json({ error: "email is required" });
+  }
+
+  if (!isValidEmail(email)) {
+    return res.status(400).json({ error: "Invalid email format" });
+  }
+
+  const rateLimitKey = getRateLimitKey(req, "request-otp", email);
+  if (consumeRateLimit(rateLimitKey, 3, 15 * 60 * 1000)) {
+    return res.status(429).json({ error: "Too many OTP requests" });
+  }
+
+  try {
+    // First, find the user by email
+    const user = await prisma.user.findUnique({
+      where: { email },
+      select: { 
+        south_african_id: true,
+        first_name: true 
+      },
+    });
+
+    if (!user) {
+      // For security, don't reveal that user doesn't exist
+      // Just return success but don't actually send OTP
+      return res.status(200).json({ 
+        message: "If an account exists with this email, an OTP will be sent",
+        expiresIn: 300
+      });
+    }
+
+    // Delete any existing unused OTPs for this user
+    await prisma.authOtp.deleteMany({
+      where: {
+        south_african_id: user.south_african_id,
+        is_used: false,
+        expires_at: {
+          gt: new Date(),
+        },
+      },
+    });
+
+    // Generate OTP (6 digits)
+    const otp = Math.floor(100000 + Math.random() * 900000).toString();
+    
+    // Hash the OTP before storing (for security)
+    const otpHash = await bcrypt.hash(otp, 10);
+    
+    const expiresAt = new Date(Date.now() + 5 * 60 * 1000); // 5 minutes
+
+    // Store OTP in database
+    await prisma.authOtp.create({
+      data: {
+        south_african_id: user.south_african_id,
+        otp_hash: otpHash,
+        purpose: "LOGIN",
+        expires_at: expiresAt,
+        is_used: false,
+      },
+    });
+
+    // Send email with OTP
+    await sendEmail({
+      to: email,
+      subject: "Login verification",
+      html: `
+        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+            <h2 style="color: #333;">Login Verification</h2>
+            <p>Hello ${user.first_name},</p>
+            <p>Please verify your login by entering the one time pin provided below:</p>
+            <h3>${otp}</h3>
+            <p>If you didn't make this login attempt, please ignore this email.</p>
+            <p>This code will expire in 5 minutes.</p>
+            <p>Best regards,<br>Your User-App Team</p>
+        </div>
+      `,
+      text: `Hello ${user.first_name},\n\nPlease verify your login by entering the one time pin: ${otp}\n\nIf you didn't make this login attempt, please ignore this email.\n\nThis code will expire in 5 minutes.`,
+    });
+
+    return res.status(200).json({ 
+      message: "OTP sent successfully",
+      expiresIn: 300
+    });
+  } catch (error) {
+    console.error("POST /api/users/request-otp failed:", error);
+    return res.status(500).json({ error: "Failed to send OTP" });
+  }
+};
+
 export const login = async (req: Request, res: Response) => {
   const email = sanitizeText(req.body?.email)?.toLowerCase() || null;
   const password = typeof req.body?.password === "string" ? req.body.password : null;
@@ -606,6 +701,7 @@ export const logout = async (req: Request, res: Response) => {
 
 router.get("/", getUsers);
 router.post("/register", register);
+router.post("/request-otp", requestOtp);
 router.post("/verify-otp", verifyOtp);
 router.post("/login", login);
 router.post("/new-token", newToken);
