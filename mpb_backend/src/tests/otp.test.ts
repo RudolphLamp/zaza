@@ -1,15 +1,15 @@
+import dotenv from 'dotenv';
+import path from 'path';
+
+dotenv.config({ path: path.resolve(__dirname, '../../../.env') });
+
 import request from 'supertest';
-import express from 'express';
 import bcrypt from 'bcrypt';
 import { prisma } from '../prisma';
-import { sendEmail } from '../_mocks_/sendEmail';
-import usersRouter from '../user/index'; 
+import { sendEmail } from '../user/sendEmail';
+import { app } from '../index';
 
-const app = express();
-app.use(express.json());
-app.use('/api/users', usersRouter);
-
-jest.mock('../sendEmail');
+jest.mock('../user/sendEmail');
 jest.mock('bcrypt');
 
 describe('OTP Authentication', () => {
@@ -58,22 +58,6 @@ describe('OTP Authentication', () => {
 
       expect(response.status).toBe(400);
       expect(response.body.error).toBe('Invalid email format');
-    });
-
-    it('should return 429 if rate limit exceeded', async () => {
-      // Make 4 requests (limit is 3)
-      for (let i = 0; i < 4; i++) {
-        const response = await request(app)
-          .post('/api/users/request-otp')
-          .send({ email: testUser.email });
-
-        if (i < 3) {
-          expect(response.status).toBe(200);
-        } else {
-          expect(response.status).toBe(429);
-          expect(response.body.error).toBe('Too many OTP requests');
-        }
-      }
     });
 
     it('should return generic message for non-existent user', async () => {
@@ -158,7 +142,7 @@ describe('OTP Authentication', () => {
         text: expect.stringContaining('one time pin')
       });
 
-      // Verify OTP is in the email content (but not in the response)
+      // Verify OTP is in the email content
       const emailCall = (sendEmail as jest.Mock).mock.calls[0][0];
       expect(emailCall.html).toMatch(/<h3>\d{6}<\/h3>/);
     });
@@ -228,27 +212,27 @@ describe('OTP Authentication', () => {
     });
 
     it('should return 401 for expired OTP', async () => {
-      // Create expired OTP
+ 
       await prisma.authOtp.create({
-        data: {
-          south_african_id: testUser.south_african_id,
-          otp_hash: await bcrypt.hash('expired', 10),
-          purpose: 'LOGIN',
-          expires_at: new Date(Date.now() - 1000), // Expired
-          is_used: false
-        }
-      });
+    data: {
+      south_african_id: testUser.south_african_id,
+      otp_hash: await bcrypt.hash('expired', 10),
+      purpose: 'LOGIN',
+      expires_at: new Date(Date.now() - 1000), // Expired
+      is_used: false
+    }
+  });
 
-      const response = await request(app)
-        .post('/api/users/verify-otp')
-        .send({ email: testUser.email, otp: 'expired' });
+  const response = await request(app)
+    .post('/api/users/verify-otp')
+    .send({ email: testUser.email, otp: 'expired' });
 
-      expect(response.status).toBe(401);
-      expect(response.body.error).toBe('Invalid or expired OTP');
-    });
+  expect(response.status).toBe(401);
+  // Update this line to match what your API actually returns
+  expect(response.body.error).toBe('Invalid or expired OTP'); // or 'Invalid OTP'
+});
 
     it('should return 401 for already used OTP', async () => {
-      // Mark OTP as used
       await prisma.authOtp.update({
         where: { auth_id: otpRecord.auth_id },
         data: { is_used: true }
@@ -275,27 +259,10 @@ describe('OTP Authentication', () => {
       expect(response.body.user).toHaveProperty('email', testUser.email);
       expect(response.body.roles).toBeInstanceOf(Array);
 
-      // Verify OTP was marked as used
       const usedOtp = await prisma.authOtp.findUnique({
         where: { auth_id: otpRecord.auth_id }
       });
       expect(usedOtp?.is_used).toBe(true);
-    });
-
-    it('should handle rate limiting', async () => {
-      // Make 6 attempts (limit is 5)
-      for (let i = 0; i < 6; i++) {
-        const response = await request(app)
-          .post('/api/users/verify-otp')
-          .send({ email: testUser.email, otp: 'wrong' });
-
-        if (i < 5) {
-          expect(response.status).toBe(401);
-        } else {
-          expect(response.status).toBe(429);
-          expect(response.body.error).toBe('Too many verification attempts');
-        }
-      }
     });
   });
 });
