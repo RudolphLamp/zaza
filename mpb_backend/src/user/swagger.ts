@@ -157,6 +157,53 @@ const userSwagger = {
         },
       },
     },
+
+    "/api/users/get-profile": {
+      get: {
+        tags: ["Users"],
+        summary: "Get the authenticated user's profile",
+        responses: {
+          200: {
+            description: "Profile retrieved successfully",
+            content: {
+              "application/json": {
+                schema: { $ref: "#/components/schemas/PublicUser" }
+              }
+            }
+          },
+          401: { description: "Unauthorized" },
+          404: { description: "User not found" }
+        }
+      }
+    },
+    "/api/users/update-profile": {
+      put: {
+        tags: ["Users"],
+        summary: "Update the authenticated user's profile",
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                properties: {
+                  first_name: { type: "string" },
+                  last_name: { type: "string" },
+                  email: { type: "string", format: "email" },
+                  phone_number: { type: "string" },
+                  home_address: { type: "string" }
+                }
+              }
+            }
+          }
+        },
+        responses: {
+          200: { description: "Profile updated successfully" },
+          400: { description: "Invalid input" },
+          401: { description: "Unauthorized" }
+        }
+      }
+    }, 
   },
   components: {
     schemas: {
