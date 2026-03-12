@@ -540,6 +540,68 @@ export const getProfile = async (req: Request, res: Response) => {
   }
 };
 
+export const updateProfile = async (req: Request, res: Response) => {
+  const authHeader = req.headers.authorization;
+
+  if (!authHeader || !authHeader.startsWith("Bearer ")) {
+    return res.status(401).json({ error: "Missing or invalid authorization header" });
+  }
+
+  const token = authHeader.split(" ")[1];
+
+  try {
+    const accessSecret = getRequiredEnv("ACCESS_TOKEN_SECRET");
+    const decoded = jwt.verify(token, accessSecret) as JwtPayload;
+
+    const southAfricanId = String(decoded.sub);
+
+    const firstName = sanitizeText(req.body?.first_name);
+    const lastName = sanitizeText(req.body?.last_name);
+    const phoneNumber = normalizePhone(req.body?.phone_number);
+    const homeAddress = sanitizeText(req.body?.home_address);
+
+    if (firstName && !isValidName(firstName)) {
+      return res.status(400).json({ error: "Invalid first_name" });
+    }
+
+    if (lastName && !isValidName(lastName)) {
+      return res.status(400).json({ error: "Invalid last_name" });
+    }
+
+    if (phoneNumber && !isValidPhoneNumber(phoneNumber)) {
+      return res.status(400).json({ error: "Invalid phone_number" });
+    }
+
+    const updatedUser = await prisma.user.update({
+      where: { south_african_id: southAfricanId },
+      data: {
+        first_name: firstName ?? undefined,
+        last_name: lastName ?? undefined,
+        phone_number: phoneNumber ?? undefined,
+        home_address: homeAddress ?? undefined,
+        updated_at: new Date(),
+      },
+      select: {
+        south_african_id: true,
+        first_name: true,
+        last_name: true,
+        email: true,
+        phone_number: true,
+        home_address: true,
+        status: true,
+        created_at: true,
+        updated_at: true,
+      },
+    });
+
+    return res.status(200).json(toPublicUser(updatedUser));
+
+  } catch (error) {
+    console.error("PUT /api/users/update-profile failed:", error);
+    return res.status(401).json({ error: "Invalid or expired token" });
+  }
+};
+
 router.get("/", getUsers);
 router.get("/get-profile",getProfile);
 router.post("/register", register);
