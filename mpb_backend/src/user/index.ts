@@ -514,20 +514,20 @@ export const getProfile = async (req: Request, res: Response) => {
     const accessSecret = getRequiredEnv("ACCESS_TOKEN_SECRET");
     const decoded = jwt.verify(token, accessSecret) as JwtPayload;
 
+    if (!decoded.sub || decoded.type !== "access") {
+      return res.status(401).json({ error: "Invalid or expired token" });
+    }
+
     const southAfricanId = String(decoded.sub);
 
     const user = await prisma.user.findUnique({
       where: { south_african_id: southAfricanId },
       select: {
-        south_african_id: true,
         first_name: true,
         last_name: true,
         email: true,
         phone_number: true,
         home_address: true,
-        status: true,
-        created_at: true,
-        updated_at: true,
       },
     });
 
@@ -535,9 +535,9 @@ export const getProfile = async (req: Request, res: Response) => {
       return res.status(404).json({ error: "User not found" });
     }
 
-    return res.status(200).json(toPublicUser(user));
-
+    return res.status(200).json(user);
   } catch (error) {
+    console.error("GET /api/users/profile failed:", error);
     return res.status(401).json({ error: "Invalid or expired token" });
   }
 };
