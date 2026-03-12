@@ -40,7 +40,7 @@ type UserPublicRecord = {
   updated_at: Date | null;
 };
 
-class InvalidRefreshTokenError extends Error {}
+class InvalidRefreshTokenError extends Error { }
 
 type RoleLookupClient = {
   userRole: {
@@ -557,58 +557,85 @@ export const updateProfile = async (req: Request, res: Response) => {
     const accessSecret = getRequiredEnv("ACCESS_TOKEN_SECRET");
     const decoded = jwt.verify(token, accessSecret) as JwtPayload;
 
+    if (!decoded.sub || decoded.type !== "access") {
+      return res.status(401).json({ error: "Invalid or expired token" });
+    }
+
     const southAfricanId = String(decoded.sub);
 
     const firstName = sanitizeText(req.body?.first_name);
     const lastName = sanitizeText(req.body?.last_name);
+    const email = sanitizeText(req.body?.email)?.toLowerCase() || null;
     const phoneNumber = normalizePhone(req.body?.phone_number);
     const homeAddress = sanitizeText(req.body?.home_address);
 
-    if (firstName && !isValidName(firstName)) {
+    if (
+      firstName === null &&
+      lastName === null &&
+      email === null &&
+      phoneNumber === null &&
+      homeAddress === null
+    ) {
+      return res.status(400).json({
+        error: "At least one of first_name, last_name, email, phone_number or home_address must be provided",
+      });
+    }
+
+    if (firstName !== null && !isValidName(firstName)) {
       return res.status(400).json({ error: "Invalid first_name" });
     }
 
-    if (lastName && !isValidName(lastName)) {
+    if (lastName !== null && !isValidName(lastName)) {
       return res.status(400).json({ error: "Invalid last_name" });
     }
 
-    if (phoneNumber && !isValidPhoneNumber(phoneNumber)) {
-      return res.status(400).json({ error: "Invalid phone_number" });
+    if (email !== null && !isValidEmail(email)) {
+      return res.status(400).json({ error: "Invalid email format" });
+    }
+
+    if (phoneNumber !== null && !isValidPhoneNumber(phoneNumber)) {
+      return res.status(400).json({ error: "Invalid phone_number format" });
     }
 
     const updatedUser = await prisma.user.update({
       where: { south_african_id: southAfricanId },
       data: {
-        first_name: firstName ?? undefined,
-        last_name: lastName ?? undefined,
-        phone_number: phoneNumber ?? undefined,
-        home_address: homeAddress ?? undefined,
+        ...(firstName !== null ? { first_name: firstName } : {}),
+        ...(lastName !== null ? { last_name: lastName } : {}),
+        ...(email !== null ? { email } : {}),
+        ...(phoneNumber !== null ? { phone_number: phoneNumber } : {}),
+        ...(homeAddress !== null ? { home_address: homeAddress } : {}),
         updated_at: new Date(),
       },
       select: {
-        south_african_id: true,
         first_name: true,
         last_name: true,
         email: true,
         phone_number: true,
         home_address: true,
-        status: true,
-        created_at: true,
-        updated_at: true,
       },
     });
 
-    return res.status(200).json(toPublicUser(updatedUser));
+    return res.status(200).json({
+      message: "Profile updated successfully",
+      user: updatedUser,
+    });
+  } catch (error: unknown) {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2002"
+    ) {
+      return res.status(409).json({ error: "Email already in use" });
+    }
 
-  } catch (error) {
-    console.error("PUT /api/users/update-profile failed:", error);
-    return res.status(401).json({ error: "Invalid or expired token" });
+    console.error("PUT /api/users/profile failed:", error);
+    return res.status(500).json({ error: "Profile update failed" });
   }
 };
 
 router.get("/", getUsers);
-router.get("/get-profile",getProfile);
-router.get("update-profile",updateProfile);
+router.get("/get-profile", getProfile);
+router.get("update-profile", updateProfile);
 router.post("/register", register);
 router.post("/verify-otp", verifyOtp);
 router.post("/login", login);
