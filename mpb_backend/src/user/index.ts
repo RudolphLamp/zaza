@@ -604,6 +604,7 @@ export const updateProfile = async (req: Request, res: Response) => {
 
 router.get("/", getUsers);
 router.get("/get-profile",getProfile);
+router.get("update-profile",updateProfile);
 router.post("/register", register);
 router.post("/verify-otp", verifyOtp);
 router.post("/login", login);
