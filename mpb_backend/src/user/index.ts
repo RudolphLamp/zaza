@@ -499,6 +499,8 @@ export const logout = async (req: Request, res: Response) => {
   }
 };
 
+//this method should be called on load when the user enters their profile page.
+
 export const getProfile = async (req: Request, res: Response) => {
   const authHeader = req.headers.authorization;
 
