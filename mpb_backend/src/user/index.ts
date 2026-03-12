@@ -540,6 +540,8 @@ export const getProfile = async (req: Request, res: Response) => {
   }
 };
 
+//This method should be called when the user submits changes to their profile on the profile page.
+
 export const updateProfile = async (req: Request, res: Response) => {
   const authHeader = req.headers.authorization;
 
