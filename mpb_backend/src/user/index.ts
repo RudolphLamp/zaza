@@ -499,7 +499,49 @@ export const logout = async (req: Request, res: Response) => {
   }
 };
 
+export const getProfile = async (req: Request, res: Response) => {
+  const authHeader = req.headers.authorization;
+
+  if (!authHeader || !authHeader.startsWith("Bearer ")) {
+    return res.status(401).json({ error: "Missing or invalid authorization header" });
+  }
+
+  const token = authHeader.split(" ")[1];
+
+  try {
+    const accessSecret = getRequiredEnv("ACCESS_TOKEN_SECRET");
+    const decoded = jwt.verify(token, accessSecret) as JwtPayload;
+
+    const southAfricanId = String(decoded.sub);
+
+    const user = await prisma.user.findUnique({
+      where: { south_african_id: southAfricanId },
+      select: {
+        south_african_id: true,
+        first_name: true,
+        last_name: true,
+        email: true,
+        phone_number: true,
+        home_address: true,
+        status: true,
+        created_at: true,
+        updated_at: true,
+      },
+    });
+
+    if (!user) {
+      return res.status(404).json({ error: "User not found" });
+    }
+
+    return res.status(200).json(toPublicUser(user));
+
+  } catch (error) {
+    return res.status(401).json({ error: "Invalid or expired token" });
+  }
+};
+
 router.get("/", getUsers);
+router.get("/get-profile",getProfile);
 router.post("/register", register);
 router.post("/verify-otp", verifyOtp);
 router.post("/login", login);
