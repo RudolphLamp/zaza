@@ -252,7 +252,16 @@ const userSwagger = {
             description: "Profile updated successfully",
             content: {
               "application/json": {
-                schema: { $ref: "#/components/schemas/UserProfile" }
+                schema: {
+                  type: "object",
+                  properties: {
+                    message: { type: "string" }
+                  },
+                  required: ["message"]
+                },
+                example: {
+                  message: "Profile updated successfully"
+                }
               }
             }
           },
@@ -342,7 +351,7 @@ const userSwagger = {
         },
       },
 
-       UserProfile: {
+      UserProfile: {
         type: "object",
         properties: {
           first_name: { type: "string" },
