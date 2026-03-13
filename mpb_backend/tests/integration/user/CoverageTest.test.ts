@@ -464,3 +464,194 @@ describe("POST /api/users/verify-otp — [WRONG STATUS in User.test.ts] OTP disa
 });
 
 
+// =============================================================================
+// POST /api/users/login
+// =============================================================================
+/**
+ * WHAT User.test.ts is missing for this endpoint
+ * ------------------------------------------------
+ * User.test.ts checks: 200, has accessToken, has refreshToken, has user, roles contains Resident.
+ * It does NOT test the real validator, credential checking, or error paths:
+ *
+ *   ✗ Missing email or password → 400
+ *   ✗ Malformed email → 400
+ *   ✗ User not found → 401 (+ timing-safe bcrypt.compare still called)
+ *   ✗ Wrong password → 401
+ *   ✗ Suspended / banned account → 403
+ *   ✗ DB error → 500
+ *   ✗ Audit transaction error → 500
+ *   ✗ password_hash never returned in response
+ */
+describe("POST /api/users/login — [PARTIALLY covered in User.test.ts] Login", () => {
+  let app: Application;
+
+  beforeEach(() => {
+    app = makeApp();
+    jest.clearAllMocks();
+
+    // Default: successful login
+    (prisma.user.findUnique as jest.Mock).mockResolvedValue(DB_USER_ROW);
+    (bcrypt.compare as jest.Mock).mockResolvedValue(true);
+    (prisma.userRole.findMany as jest.Mock).mockResolvedValue([
+      { role: { name: "Resident" } },
+    ]);
+    (prisma.$transaction as jest.Mock).mockImplementation(async (fn: Function) =>
+      fn({ user: { update: jest.fn() }, auditLog: { create: jest.fn() } })
+    );
+  });
+
+  // ── Happy path (also tested in User.test.ts, but here against real code) ─────
+
+  it("should return 200 with accessToken, refreshToken, user and roles", async () => {
+    const res = await request(app)
+      .post("/api/users/login")
+      .send({ email: "jane.doe@example.com", password: "Str0ng!Pass" });
+
+    expect(res.status).toBe(200);
+    expect(res.body).toHaveProperty("accessToken");
+    expect(res.body).toHaveProperty("refreshToken");
+    expect(res.body).toHaveProperty("user");
+    expect(res.body.roles).toContain("Resident");
+  });
+
+  // Verifies toPublicUser() strips the hash — NOT checked in User.test.ts
+  it("[MISSING] should never include password_hash in the login response user object", async () => {
+    const res = await request(app)
+      .post("/api/users/login")
+      .send({ email: "jane.doe@example.com", password: "Str0ng!Pass" });
+
+    expect(res.body.user).not.toHaveProperty("password_hash");
+  });
+
+  // Covers the email.toLowerCase() normalisation branch
+  it("[MISSING] should accept email provided in uppercase", async () => {
+    const res = await request(app)
+      .post("/api/users/login")
+      .send({ email: "JANE.DOE@EXAMPLE.COM", password: "Str0ng!Pass" });
+
+    expect(res.status).toBe(200);
+  });
+
+  // ── Missing field validation — NOT in User.test.ts ────────────────────────
+
+  it("[MISSING] should return 400 when email is missing", async () => {
+    const res = await request(app)
+      .post("/api/users/login")
+      .send({ password: "Str0ng!Pass" });
+
+    expect(res.status).toBe(400);
+    expect(res.body.error).toMatch(/required/i);
+  });
+
+  it("[MISSING] should return 400 when password is missing", async () => {
+    const res = await request(app)
+      .post("/api/users/login")
+      .send({ email: "jane.doe@example.com" });
+
+    expect(res.status).toBe(400);
+  });
+
+  it("[MISSING] should return 400 for a malformed email", async () => {
+    const res = await request(app)
+      .post("/api/users/login")
+      .send({ email: "not-an-email", password: "Str0ng!Pass" });
+
+    expect(res.status).toBe(400);
+    expect(res.body.error).toMatch(/email/i);
+  });
+
+  // ── Auth failure paths — NOT in User.test.ts ──────────────────────────────
+
+  it("[MISSING] should return 401 when the email is not registered", async () => {
+    (prisma.user.findUnique as jest.Mock).mockResolvedValue(null);
+    (bcrypt.compare as jest.Mock).mockResolvedValue(false);
+
+    const res = await request(app)
+      .post("/api/users/login")
+      .send({ email: "ghost@example.com", password: "Str0ng!Pass" });
+
+    expect(res.status).toBe(401);
+    expect(res.body).toHaveProperty("error", "Invalid credentials");
+  });
+
+  /**
+   * Timing-safe path: even when the user does not exist, the real handler
+   * still calls bcrypt.compare() against a dummy hash to prevent timing attacks
+   * that would let an attacker enumerate registered emails.
+   */
+  it("[MISSING] should still call bcrypt.compare when user is not found (timing-safe)", async () => {
+    (prisma.user.findUnique as jest.Mock).mockResolvedValue(null);
+    (bcrypt.compare as jest.Mock).mockResolvedValue(false);
+
+    await request(app)
+      .post("/api/users/login")
+      .send({ email: "ghost@example.com", password: "Str0ng!Pass" });
+
+    expect(bcrypt.compare).toHaveBeenCalled();
+  });
+
+  it("[MISSING] should return 401 when the password does not match", async () => {
+    (bcrypt.compare as jest.Mock).mockResolvedValue(false);
+
+    const res = await request(app)
+      .post("/api/users/login")
+      .send({ email: "jane.doe@example.com", password: "WrongPass1!" });
+
+    expect(res.status).toBe(401);
+    expect(res.body).toHaveProperty("error", "Invalid credentials");
+  });
+
+  // ── Account status guard — NOT in User.test.ts ────────────────────────────
+
+  // Covers the user.status !== "active" branch → 403 ACCOUNT_INACTIVE
+  it("[MISSING] should return 403 with ACCOUNT_INACTIVE for a suspended account", async () => {
+    (prisma.user.findUnique as jest.Mock).mockResolvedValue({
+      ...DB_USER_ROW, status: "suspended",
+    });
+
+    const res = await request(app)
+      .post("/api/users/login")
+      .send({ email: "jane.doe@example.com", password: "Str0ng!Pass" });
+
+    expect(res.status).toBe(403);
+    expect(res.body).toHaveProperty("error", "ACCOUNT_INACTIVE");
+  });
+
+  it("[MISSING] should return 403 with ACCOUNT_INACTIVE for a banned account", async () => {
+    (prisma.user.findUnique as jest.Mock).mockResolvedValue({
+      ...DB_USER_ROW, status: "banned",
+    });
+
+    const res = await request(app)
+      .post("/api/users/login")
+      .send({ email: "jane.doe@example.com", password: "Str0ng!Pass" });
+
+    expect(res.status).toBe(403);
+  });
+
+  // ── DB / server error paths — NOT in User.test.ts ────────────────────────
+
+  it("[MISSING] should return 500 when Prisma findUnique throws", async () => {
+    (prisma.user.findUnique as jest.Mock).mockRejectedValue(new Error("DB down"));
+
+    const res = await request(app)
+      .post("/api/users/login")
+      .send({ email: "jane.doe@example.com", password: "Str0ng!Pass" });
+
+    expect(res.status).toBe(500);
+    expect(res.body).toHaveProperty("error", "Login failed");
+  });
+
+  it("[MISSING] should return 500 when the audit transaction throws after a valid login", async () => {
+    (prisma.$transaction as jest.Mock).mockRejectedValue(new Error("Tx failed"));
+
+    const res = await request(app)
+      .post("/api/users/login")
+      .send({ email: "jane.doe@example.com", password: "Str0ng!Pass" });
+
+    expect(res.status).toBe(500);
+  });
+});
+
+
+
