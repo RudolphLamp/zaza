@@ -159,20 +159,26 @@ const userSwagger = {
     },
 
     "/api/users/get-profile": {
-      get: {
+      post: {
         tags: ["Users"],
         summary: "Get the authenticated user's profile",
-        parameters: [
-          {
-            in: "header",
-            name: "Authorization",
-            required: true,
-            schema: {
-              type: "string",
-              example: "Bearer eyJhbGciOiJIUzI1NiIs..."
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                required: ["access_token"],
+                properties: {
+                  access_token: {
+                    type: "string",
+                    example: "eyJhbGciOiJIUzI1NiIs..."
+                  }
+                }
+              }
             }
           }
-        ],
+        },
         responses: {
           200: {
             description: "Profile retrieved successfully",
@@ -187,28 +193,23 @@ const userSwagger = {
         }
       }
     },
+
     "/api/users/update-profile": {
       put: {
         tags: ["Users"],
         summary: "Update the authenticated user's profile",
-        parameters: [
-          {
-            in: "header",
-            name: "Authorization",
-            required: true,
-            schema: {
-              type: "string",
-              example: "Bearer eyJhbGciOiJIUzI1NiIs..."
-            }
-          }
-        ],
         requestBody: {
           required: true,
           content: {
             "application/json": {
               schema: {
                 type: "object",
+                required: ["access_token"],
                 properties: {
+                  access_token: {
+                    type: "string",
+                    example: "eyJhbGciOiJIUzI1NiIs..."
+                  },
                   first_name: { type: "string" },
                   last_name: { type: "string" },
                   email: { type: "string", format: "email" },
@@ -222,7 +223,9 @@ const userSwagger = {
         responses: {
           200: { description: "Profile updated successfully" },
           400: { description: "Invalid input" },
-          401: { description: "Unauthorized" }
+          401: { description: "Unauthorized" },
+          404: { description: "User not found" },
+          409: { description: "Email already in use" }
         }
       }
     },

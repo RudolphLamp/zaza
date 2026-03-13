@@ -502,14 +502,11 @@ export const logout = async (req: Request, res: Response) => {
 //this method should be called on load when the user enters their profile page.
 
 export const getProfile = async (req: Request, res: Response) => {
-  const authHeader = req.headers.authorization;
+  const token = req.body?.access_token;
 
-  if (!authHeader || !authHeader.startsWith("Bearer ")) {
-    return res.status(401).json({ error: "Missing or invalid authorization header" });
+  if (!token) {
+    return res.status(401).json({ error: "Missing access_token in request body" });
   }
-
-  const token = authHeader.split(" ")[1];
-
   try {
     const accessSecret = getRequiredEnv("ACCESS_TOKEN_SECRET");
     const decoded = jwt.verify(token, accessSecret) as JwtPayload;
@@ -541,6 +538,7 @@ export const getProfile = async (req: Request, res: Response) => {
     return res.status(401).json({ error: "Invalid or expired token" });
   }
 };
+
 
 //This method should be called when the user submits changes to their profile on the profile page.
 
@@ -632,7 +630,7 @@ export const updateProfile = async (req: Request, res: Response) => {
 };
 
 router.get("/", getUsers);
-router.get("/get-profile", getProfile);
+router.post("/get-profile", getProfile);
 router.put("/update-profile", updateProfile);
 router.post("/register", register);
 router.post("/verify-otp", verifyOtp);
