@@ -71,8 +71,16 @@ const createAndLoginUser = async () => {
 
     })
 
-    it('should return correct error responsse for invalid update payload', async ()=> {
-      expect(true).toBe(true);
+    it.skip('should return correct error responsse for invalid update payload', async ()=> {
+      const {user, token} = await createAndLoginUser();
+      const updatePayload = {
+        first_name: ""
+      };
+
+      const updateRequest = request(app).put('/api/users/profile').set('Authorization', `Bearer ${token}`).send(updatePayload);
+      const response = await updateRequest;
+
+      expect(response.status).toBe(401);
     })
 
     it.skip('should reject unauthenticated requests to profile endpoints', async () => {
@@ -105,9 +113,9 @@ const createAndLoginUser = async () => {
         password: 'StrongPassword123!' 
       };
 
-      const response = await request(app).post('api/users/register').send(registerPayload);
+      const response = await request(app).post('/api/users/register').send(registerPayload);
 
-      expect(response.status).toBe(200);
+      expect(response.status).toBe(201);
       expect(response.body.message).toBe('User registered successfully.');
       expect(response.body.user.email).toBe(registerPayload.email);
 
@@ -117,12 +125,14 @@ const createAndLoginUser = async () => {
       expect(dbUser).not.toBeNull();
     })
 
-    it('should success only when a valid OTP is provided', async () => {
-      expect(true).toBe(true);
+    it.skip('should success only when a valid OTP is provided', async () => {
+      const response = await request(app).post('/api/users/verify-otp').send({ otp: '123456'});
+      expect(response).toBe(200);
     })
 
-    it('should fail if an invalid or expire OTP is provided', async () => {
-      expect(true).toBe(true);
+    it.skip('should fail if an invalid or expire OTP is provided', async () => {
+      const response = await request(app).post('/api/users/verify-otp').send({ otp: '000000'});
+      expect(response).toBe(400);
     })
 
     it('should fail registration with invalid email format', async () => {
@@ -138,8 +148,12 @@ const createAndLoginUser = async () => {
       expect(response.body.error).toBe('Invalid email format');
     })
 
-    it('should not trigger OTP for the standard login', async () => {
-      expect(true).toBe(true);
+    //i should ask about the tokens thing
+    it.skip('should not trigger OTP for the standard login', async () => {
+      const {token} = await createAndLoginUser();
+
+      expect(token).toBeDefined();
+      expect(typeof token).toBe('string');
     })
   });
 
