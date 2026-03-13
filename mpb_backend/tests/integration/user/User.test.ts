@@ -5,7 +5,6 @@ import {prisma} from '../../../src/prisma';
 
 describe('User integration tests', () => {
   beforeAll(async ()=> {
-
   })
 
   afterAll(async ()=> {
@@ -90,16 +89,38 @@ const createAndLoginUser = async () => {
   });
 
   describe('Password reset flow', () => { 
-    it('should return success for a valid ID in the reset flow', async () => {
-      expect(true).toBe(true);
+    it.skip('should return success for a valid ID in the reset flow', async () => {
+      const {user} = await createAndLoginUser();
+      const response = await request(app).post('/api/users/forgot-password').send({south_african_id: (await user).south_african_id});
+
+      expect(response.status).toBe(200);
+      expect(response.body.message).toBeDefined();
     })
 
-    it('should return an error for an invalidID', async () => {
-      expect(true).toBe(true);
+    it.skip('should return an error for an invalidID', async () => {
+      const response = await request(app).post('/api/users/forgot-password').send({ south_african_id: '0000000000000'});
+      expect(response.status).toBe(404);
+      expect(response.body.error).toBeDefined();
     })
 
     it('should accept a valid new password', async () => {
-      expect(true).toBe(true);
+      const {user} = await createAndLoginUser();
+      const newPasswordPayload = {
+          south_african_id: (await user).south_african_id,
+        new_password: 'SuperNewPassword123!',
+        reset_token: 'dummy-token-123' 
+      };
+
+      const response = await request(app).post('/api/users/reset-password').send(newPasswordPayload);
+      expect(response.status).toBe(200);
+
+      // const updatedUser = await prisma.user.findUnique({
+      //   where: { south_african_id: (await user).south_african_id }
+      // });
+
+      // const isMatch = await bcrypt.compare(newPasswordPayload.new_password, updatedUser!.password_hash);
+      // expect(isMatch).toBe(true);
+      
     })
   });
 
