@@ -161,7 +161,7 @@ const userSwagger = {
     "/api/users/get-profile": {
       get: {
         tags: ["Users"],
-        summary: "Get the authenticated user's profile",
+        summary: "Takes a JWT token and returns the User's first_name, last_name, phone_number, home_address and email.",
         requestBody: {
           required: true,
           content: {
@@ -181,10 +181,10 @@ const userSwagger = {
         },
         responses: {
           200: {
-            description: "Profile retrieved successfully",
+            description: "Profile fields retrieved successfully",
             content: {
               "application/json": {
-                schema: { $ref: "#/components/schemas/PublicUser" }
+                schema: { $ref: "#/components/schemas/UserProfile" }
               }
             }
           },
@@ -224,7 +224,7 @@ const userSwagger = {
     "/api/users/update-profile": {
       put: {
         tags: ["Users"],
-        summary: "Update the authenticated user's profile",
+        summary: "Updates the authenticated user's profile",
         requestBody: {
           required: true,
           content: {
@@ -252,7 +252,7 @@ const userSwagger = {
             description: "Profile updated successfully",
             content: {
               "application/json": {
-                schema: { $ref: "#/components/schemas/PublicUser" }
+                schema: { $ref: "#/components/schemas/UserProfile" }
               }
             }
           },
@@ -340,6 +340,24 @@ const userSwagger = {
           created_at: { type: "string", format: "date-time", nullable: true },
           updated_at: { type: "string", format: "date-time", nullable: true },
         },
+      },
+
+       UserProfile: {
+        type: "object",
+        properties: {
+          first_name: { type: "string" },
+          last_name: { type: "string" },
+          email: { type: "string", format: "email" },
+          phone_number: { type: "string" },
+          home_address: { type: "string" }
+        },
+        required: [
+          "first_name",
+          "last_name",
+          "email",
+          "phone_number",
+          "home_address"
+        ]
       },
     },
   },
