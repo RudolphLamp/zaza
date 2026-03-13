@@ -923,5 +923,55 @@ describe("DELETE /api/users/logout — [PARTIALLY covered in User.test.ts] Logou
   });
 });
 
+// =============================================================================
+// toPublicUser() helper — date serialisation
+// =============================================================================
+/**
+ * WHAT User.test.ts is missing
+ * ----------------------------
+ * User.test.ts hardcodes ISO strings in its fake response so the helper is
+ * never exercised. These tests verify the real conversion logic.
+ */
+describe("toPublicUser() — [MISSING from User.test.ts] date serialisation", () => {
+  let app: Application;
+
+  beforeEach(() => {
+    app = makeApp();
+    jest.clearAllMocks();
+  });
+
+  it("[MISSING] GET /api/users should convert Date objects to ISO strings", async () => {
+    (prisma.user.findMany as jest.Mock).mockResolvedValue([{
+      ...DB_USER_ROW,
+      created_at: new Date("2025-06-01T10:00:00Z"),
+      updated_at: new Date("2025-06-02T10:00:00Z"),
+    }]);
+
+    const res = await request(app).get("/api/users");
+
+    expect(res.body[0].created_at).toBe("2025-06-01T10:00:00.000Z");
+    expect(res.body[0].updated_at).toBe("2025-06-02T10:00:00.000Z");
+  });
+
+  it("[MISSING] login response user object should have ISO date strings", async () => {
+    (prisma.user.findUnique as jest.Mock).mockResolvedValue({
+      ...DB_USER_ROW,
+      created_at: new Date("2025-06-01T10:00:00Z"),
+    });
+    (bcrypt.compare as jest.Mock).mockResolvedValue(true);
+    (prisma.userRole.findMany as jest.Mock).mockResolvedValue([
+      { role: { name: "Resident" } },
+    ]);
+    (prisma.$transaction as jest.Mock).mockImplementation(async (fn: Function) =>
+      fn({ user: { update: jest.fn() }, auditLog: { create: jest.fn() } })
+    );
+
+    const res = await request(app)
+      .post("/api/users/login")
+      .send({ email: "jane.doe@example.com", password: "Str0ng!Pass" });
+
+    expect(res.body.user.created_at).toBe("2025-06-01T10:00:00.000Z");
+  });
+});
 
 
