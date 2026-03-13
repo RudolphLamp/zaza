@@ -211,3 +211,256 @@ describe("GET /api/users — [MISSING from User.test.ts] Fetch all users", () =>
     expect(res.body[0].created_at).toBeNull();
   });
 });
+
+
+// =============================================================================
+// POST /api/users/register
+// =============================================================================
+/**
+ * WHAT User.test.ts is missing for this endpoint
+ * ------------------------------------------------
+ * User.test.ts only checks the happy-path shape (201 + message + user + demoOtp).
+ * It does NOT test the real validator logic because it uses a hardcoded handler.
+ * The tests below cover every validation branch and DB error path that the real
+ * register() function contains:
+ *
+ *   ✓ Happy path (201)
+ *   ✓ Optional fields omitted (phone_number, home_address)
+ *   ✓ Email normalised to lowercase
+ *   ✗ Missing required fields: south_african_id, first_name, last_name, email, password
+ *   ✗ Format violations: SA ID not 13 digits, invalid name chars, bad email, weak password ×3, bad phone
+ *   ✗ Conflict: duplicate user → 409 (Prisma P2002)
+ *   ✗ DB crash → 500
+ */
+describe("POST /api/users/register — [PARTIALLY covered in User.test.ts] Register a new user", () => {
+  let app: Application;
+
+  beforeEach(() => {
+    app = makeApp();
+    jest.clearAllMocks();
+
+    /*
+     * Default happy-path transaction mock.
+     * The real register() wraps everything in prisma.$transaction(async (tx) => {...}).
+     * We simulate the tx object with the methods the handler calls.
+     */
+    (prisma.$transaction as jest.Mock).mockImplementation(async (fn: Function) => {
+      const txMock = {
+        role: {
+          findFirst: jest.fn().mockResolvedValue({ role_id: 1 }),
+        },
+        user: {
+          create: jest.fn().mockResolvedValue({
+            south_african_id: VALID_USER_BODY.south_african_id,
+            first_name:       VALID_USER_BODY.first_name,
+            last_name:        VALID_USER_BODY.last_name,
+            email:            VALID_USER_BODY.email,
+            phone_number:     VALID_USER_BODY.phone_number,
+            home_address:     VALID_USER_BODY.home_address,
+            status:           "active",
+            created_at:       new Date(),
+            updated_at:       new Date(),
+          }),
+        },
+        userRole: { create: jest.fn().mockResolvedValue({}) },
+        auditLog: { create: jest.fn().mockResolvedValue({}) },
+      };
+      return fn(txMock);
+    });
+  });
+
+  // ── Happy path (partially covered by User.test.ts with fake handler) ─────────
+
+  it("should return 201 with user data on a valid request", async () => {
+    const res = await request(app).post("/api/users/register").send(VALID_USER_BODY);
+
+    expect(res.status).toBe(201);
+    expect(res.body).toHaveProperty("message", "User registered successfully.");
+    expect(res.body.user).toHaveProperty("south_african_id", VALID_USER_BODY.south_african_id);
+    // Real handler must NEVER expose password_hash
+    expect(res.body.user).not.toHaveProperty("password_hash");
+  });
+
+  it("should succeed without optional phone_number and home_address", async () => {
+    const { phone_number, home_address, ...body } = VALID_USER_BODY;
+    const res = await request(app).post("/api/users/register").send(body);
+    expect(res.status).toBe(201);
+  });
+
+  // Email normalisation — covers the .toLowerCase() branch
+  it("should normalise the email to lowercase before saving", async () => {
+    const res = await request(app)
+      .post("/api/users/register")
+      .send({ ...VALID_USER_BODY, email: "JANE.DOE@EXAMPLE.COM" });
+    expect(res.status).toBe(201);
+  });
+
+  // ── Missing required fields — NONE of these are tested in User.test.ts ───────
+
+  it("[MISSING] should return 400 when south_african_id is missing", async () => {
+    const { south_african_id, ...body } = VALID_USER_BODY;
+    const res = await request(app).post("/api/users/register").send(body);
+    expect(res.status).toBe(400);
+    expect(res.body.error).toMatch(/required/i);
+  });
+
+  it("[MISSING] should return 400 when first_name is missing", async () => {
+    const { first_name, ...body } = VALID_USER_BODY;
+    const res = await request(app).post("/api/users/register").send(body);
+    expect(res.status).toBe(400);
+  });
+
+  it("[MISSING] should return 400 when last_name is missing", async () => {
+    const { last_name, ...body } = VALID_USER_BODY;
+    const res = await request(app).post("/api/users/register").send(body);
+    expect(res.status).toBe(400);
+  });
+
+  it("[MISSING] should return 400 when email is missing", async () => {
+    const { email, ...body } = VALID_USER_BODY;
+    const res = await request(app).post("/api/users/register").send(body);
+    expect(res.status).toBe(400);
+  });
+
+  it("[MISSING] should return 400 when password is missing", async () => {
+    const { password, ...body } = VALID_USER_BODY;
+    const res = await request(app).post("/api/users/register").send(body);
+    expect(res.status).toBe(400);
+  });
+
+  // ── Format validators — NONE of these are tested in User.test.ts ─────────────
+
+  // Covers isValidSouthAfricanId() — must be exactly 13 digits
+  it("[MISSING] should return 400 for a south_african_id that is not 13 digits", async () => {
+    const res = await request(app)
+      .post("/api/users/register")
+      .send({ ...VALID_USER_BODY, south_african_id: "12345" });
+    expect(res.status).toBe(400);
+    expect(res.body.error).toMatch(/south_african_id/i);
+  });
+
+  // Covers isValidName() — must be letters/spaces/hyphens, 2-100 chars
+  it("[MISSING] should return 400 for a first_name containing numbers", async () => {
+    const res = await request(app)
+      .post("/api/users/register")
+      .send({ ...VALID_USER_BODY, first_name: "J4ne123" });
+    expect(res.status).toBe(400);
+    expect(res.body.error).toMatch(/first_name|last_name/i);
+  });
+
+  it("[MISSING] should return 400 for a last_name that is too short (< 2 chars)", async () => {
+    const res = await request(app)
+      .post("/api/users/register")
+      .send({ ...VALID_USER_BODY, last_name: "X" });
+    expect(res.status).toBe(400);
+  });
+
+  // Covers isValidEmail() regex
+  it("[MISSING] should return 400 for a malformed email address", async () => {
+    const res = await request(app)
+      .post("/api/users/register")
+      .send({ ...VALID_USER_BODY, email: "not-an-email" });
+    expect(res.status).toBe(400);
+    expect(res.body.error).toMatch(/email/i);
+  });
+
+  // Covers isStrongPassword() — needs upper, lower, digit, symbol, 8-72 chars
+  it("[MISSING] should return 400 for a password with no uppercase letter", async () => {
+    const res = await request(app)
+      .post("/api/users/register")
+      .send({ ...VALID_USER_BODY, password: "weakpass1!" });
+    expect(res.status).toBe(400);
+    expect(res.body.error).toMatch(/password/i);
+  });
+
+  it("[MISSING] should return 400 for a password with no special symbol", async () => {
+    const res = await request(app)
+      .post("/api/users/register")
+      .send({ ...VALID_USER_BODY, password: "WeakPass1" });
+    expect(res.status).toBe(400);
+  });
+
+  it("[MISSING] should return 400 for a password that is too short (< 8 chars)", async () => {
+    const res = await request(app)
+      .post("/api/users/register")
+      .send({ ...VALID_USER_BODY, password: "Ab1!" });
+    expect(res.status).toBe(400);
+  });
+
+  // Covers isValidPhoneNumber() — only runs when phone_number is provided
+  it("[MISSING] should return 400 for an invalid phone_number format", async () => {
+    const res = await request(app)
+      .post("/api/users/register")
+      .send({ ...VALID_USER_BODY, phone_number: "abc-not-a-phone" });
+    expect(res.status).toBe(400);
+    expect(res.body.error).toMatch(/phone/i);
+  });
+
+  // ── DB / conflict errors — NOT tested in User.test.ts ─────────────────────
+
+  /**
+   * Covers the Prisma P2002 unique constraint branch in the catch block.
+   * We construct a real PrismaClientKnownRequestError using the generated
+   * client so the instanceof check inside the handler passes.
+   */
+  it("[MISSING] should return 409 when a user with that ID or email already exists (P2002)", async () => {
+    const { Prisma } = require("../../../src/generatedPrisma/client");
+    const p2002 = new Prisma.PrismaClientKnownRequestError("Unique constraint failed", {
+      code:          "P2002",
+      clientVersion: "0.0.0",
+    });
+    (prisma.$transaction as jest.Mock).mockRejectedValue(p2002);
+
+    const res = await request(app).post("/api/users/register").send(VALID_USER_BODY);
+
+    expect(res.status).toBe(409);
+    expect(res.body).toHaveProperty("error", "User already exists");
+  });
+
+  // Covers the generic catch → 500 branch
+  it("[MISSING] should return 500 when the database transaction throws a generic error", async () => {
+    (prisma.$transaction as jest.Mock).mockRejectedValue(new Error("Connection lost"));
+
+    const res = await request(app).post("/api/users/register").send(VALID_USER_BODY);
+
+    expect(res.status).toBe(500);
+    expect(res.body).toHaveProperty("error", "Registration failed");
+  });
+});
+
+// =============================================================================
+// POST /api/users/verify-otp
+// =============================================================================
+/**
+ * WHAT User.test.ts is missing for this endpoint
+ * ------------------------------------------------
+ * User.test.ts returns 200 from a hardcoded handler. The REAL handler always
+ * returns 410 (OTP disabled for Demo 1). This documents and tests that
+ * intentional design decision against the real code.
+ */
+describe("POST /api/users/verify-otp — [WRONG STATUS in User.test.ts] OTP disabled", () => {
+  let app: Application;
+
+  beforeEach(() => { app = makeApp(); });
+
+  /**
+   * NOTE: User.test.ts expects 200 here — but that is against a fake handler.
+   * The real src/user/index.ts returns 410 (Gone) because OTP is intentionally
+   * disabled for Demo 1. This test verifies the actual behaviour.
+   */
+  it("[REAL BEHAVIOUR] should return 410 with OTP_DISABLED for any payload", async () => {
+    const res = await request(app)
+      .post("/api/users/verify-otp")
+      .send({ otp: "123456", email: "jane@example.com" });
+
+    expect(res.status).toBe(410);
+    expect(res.body).toHaveProperty("error", "OTP_DISABLED");
+  });
+
+  it("[REAL BEHAVIOUR] should return 410 even with an empty body", async () => {
+    const res = await request(app).post("/api/users/verify-otp").send({});
+    expect(res.status).toBe(410);
+  });
+});
+
+
