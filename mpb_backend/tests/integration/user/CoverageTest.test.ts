@@ -816,6 +816,112 @@ describe("POST /api/users/new-token — [PARTIALLY covered in User.test.ts] Toke
   });
 });
 
+// =============================================================================
+// DELETE /api/users/logout
+// =============================================================================
+/**
+ * WHAT User.test.ts is missing for this endpoint
+ * ------------------------------------------------
+ * User.test.ts only checks 200 + { message: "Logged out successfully" } from a
+ * hardcoded handler. The real handler validates the token and nullifies it in DB:
+ *
+ *   ✗ Missing refreshToken → 400
+ *   ✗ Invalid JWT string → 401
+ *   ✗ Expired JWT → 401
+ *   ✗ Token not in DB (updateMany returns count 0) → 401
+ *   ✗ Generic DB crash → 500
+ */
+describe("DELETE /api/users/logout — [PARTIALLY covered in User.test.ts] Logout", () => {
+  let app: Application;
+  let validToken: string;
+
+  beforeEach(() => {
+    app = makeApp();
+    jest.clearAllMocks();
+    validToken = makeValidRefreshToken();
+
+    // Default: token found and cleared successfully
+    (prisma.$transaction as jest.Mock).mockImplementation(async (fn: Function) =>
+      fn({
+        user:     { updateMany: jest.fn().mockResolvedValue({ count: 1 }) },
+        auditLog: { create:     jest.fn().mockResolvedValue({}) },
+      })
+    );
+  });
+
+  // ── Happy path (also in User.test.ts but against fake handler) ───────────
+
+  it("should return 200 with a success message on a valid logout", async () => {
+    const res = await request(app)
+      .delete("/api/users/logout")
+      .send({ refreshToken: validToken });
+
+    expect(res.status).toBe(200);
+    expect(res.body).toHaveProperty("message", "Logged out successfully");
+  });
+
+  // ── Input validation — NOT in User.test.ts ────────────────────────────────
+
+  it("[MISSING] should return 400 when refreshToken field is absent from the body", async () => {
+    const res = await request(app).delete("/api/users/logout").send({});
+
+    expect(res.status).toBe(400);
+    expect(res.body.error).toMatch(/refreshToken/i);
+  });
+
+  // ── JWT validation — NOT in User.test.ts ──────────────────────────────────
+
+  it("[MISSING] should return 401 for a completely invalid token string", async () => {
+    const res = await request(app)
+      .delete("/api/users/logout")
+      .send({ refreshToken: "garbage.token.value" });
+
+    expect(res.status).toBe(401);
+  });
+
+  it("[MISSING] should return 401 for a JWT that has expired", async () => {
+    const res = await request(app)
+      .delete("/api/users/logout")
+      .send({ refreshToken: makeExpiredRefreshToken() });
+
+    expect(res.status).toBe(401);
+  });
+
+  // ── DB token check — NOT in User.test.ts ──────────────────────────────────
+
+  /**
+   * When updateMany returns count: 0, the real handler throws InvalidRefreshTokenError
+   * which is caught and converted to a 401. This covers token reuse / double-logout.
+   */
+  it("[MISSING] should return 401 when the token is not found in the DB (already revoked / wrong token)", async () => {
+    (prisma.$transaction as jest.Mock).mockImplementation(async (fn: Function) =>
+      fn({
+        user:     { updateMany: jest.fn().mockResolvedValue({ count: 0 }) },
+        auditLog: { create:     jest.fn().mockResolvedValue({}) },
+      })
+    );
+
+    const res = await request(app)
+      .delete("/api/users/logout")
+      .send({ refreshToken: validToken });
+
+    expect(res.status).toBe(401);
+    expect(res.body).toHaveProperty("error", "Invalid refresh token");
+  });
+
+  // ── DB error — NOT in User.test.ts ────────────────────────────────────────
+
+  it("[MISSING] should return 500 when the database transaction throws a generic error", async () => {
+    (prisma.$transaction as jest.Mock).mockRejectedValue(new Error("DB crash"));
+
+    const res = await request(app)
+      .delete("/api/users/logout")
+      .send({ refreshToken: validToken });
+
+    expect(res.status).toBe(500);
+    expect(res.body).toHaveProperty("error", "Logout failed");
+  });
+});
 
 
 
