@@ -162,6 +162,17 @@ const userSwagger = {
       get: {
         tags: ["Users"],
         summary: "Get the authenticated user's profile",
+        parameters: [
+          {
+            in: "header",
+            name: "Authorization",
+            required: true,
+            schema: {
+              type: "string",
+              example: "Bearer eyJhbGciOiJIUzI1NiIs..."
+            }
+          }
+        ],
         responses: {
           200: {
             description: "Profile retrieved successfully",
@@ -180,6 +191,17 @@ const userSwagger = {
       put: {
         tags: ["Users"],
         summary: "Update the authenticated user's profile",
+        parameters: [
+          {
+            in: "header",
+            name: "Authorization",
+            required: true,
+            schema: {
+              type: "string",
+              example: "Bearer eyJhbGciOiJIUzI1NiIs..."
+            }
+          }
+        ],
         requestBody: {
           required: true,
           content: {
@@ -203,7 +225,7 @@ const userSwagger = {
           401: { description: "Unauthorized" }
         }
       }
-    }, 
+    },
   },
   components: {
     schemas: {
