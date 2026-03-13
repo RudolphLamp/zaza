@@ -653,5 +653,169 @@ describe("POST /api/users/login — [PARTIALLY covered in User.test.ts] Login", 
   });
 });
 
+// =============================================================================
+// POST /api/users/new-token
+// =============================================================================
+/**
+ * WHAT User.test.ts is missing for this endpoint
+ * ------------------------------------------------
+ * User.test.ts only checks 200 + { accessToken: "new_access_token" } from a
+ * hardcoded handler. The real handler has extensive JWT + DB validation:
+ *
+ *   ✗ Missing refreshToken body → 400
+ *   ✗ Completely invalid JWT string → 401
+ *   ✗ Expired JWT → 401
+ *   ✗ JWT with type: "access" instead of "refresh" → 401
+ *   ✗ Stored token mismatch (token rotation check) → 401
+ *   ✗ No token stored for user → 401
+ *   ✗ User not found → 401
+ *   ✗ Account inactive → 403
+ *   ✗ DB throws → 500
+ */
+describe("POST /api/users/new-token — [PARTIALLY covered in User.test.ts] Token refresh", () => {
+  let app: Application;
+  let validToken: string;
+
+  beforeEach(() => {
+    app = makeApp();
+    jest.clearAllMocks();
+    validToken = makeValidRefreshToken();
+
+    // Default: user found, token matches, account active
+    (prisma.user.findUnique as jest.Mock).mockResolvedValue({
+      south_african_id: "9001015009087",
+      refresh_token:    validToken,
+      status:           "active",
+    });
+    (prisma.userRole.findMany as jest.Mock).mockResolvedValue([
+      { role: { name: "Resident" } },
+    ]);
+  });
+
+  // ── Happy path (also in User.test.ts but against fake handler) ───────────
+
+  it("should return 200 with a new accessToken", async () => {
+    const res = await request(app)
+      .post("/api/users/new-token")
+      .send({ refreshToken: validToken });
+
+    expect(res.status).toBe(200);
+    expect(res.body).toHaveProperty("accessToken");
+    expect(typeof res.body.accessToken).toBe("string");
+  });
+
+  // ── Input validation — NOT in User.test.ts ────────────────────────────────
+
+  it("[MISSING] should return 400 when refreshToken field is absent from the body", async () => {
+    const res = await request(app).post("/api/users/new-token").send({});
+
+    expect(res.status).toBe(400);
+    expect(res.body.error).toMatch(/refreshToken/i);
+  });
+
+  // ── JWT validation — NOT in User.test.ts ──────────────────────────────────
+
+  it("[MISSING] should return 401 for a completely invalid token string", async () => {
+    const res = await request(app)
+      .post("/api/users/new-token")
+      .send({ refreshToken: "not.a.valid.jwt" });
+
+    expect(res.status).toBe(401);
+    expect(res.body.error).toMatch(/invalid|expired/i);
+  });
+
+  it("[MISSING] should return 401 for a JWT that has expired", async () => {
+    const res = await request(app)
+      .post("/api/users/new-token")
+      .send({ refreshToken: makeExpiredRefreshToken() });
+
+    expect(res.status).toBe(401);
+  });
+
+  // Covers the decoded.type !== "refresh" branch inside verifyRefreshToken()
+  it("[MISSING] should return 401 when the JWT type claim is 'access' not 'refresh'", async () => {
+    const res = await request(app)
+      .post("/api/users/new-token")
+      .send({ refreshToken: makeWrongTypeToken() });
+
+    expect(res.status).toBe(401);
+  });
+
+  // ── Token rotation security checks — NOT in User.test.ts ─────────────────
+
+  // Covers the stored token !== submitted token branch (detects token reuse)
+  it("[MISSING] should return 401 when the submitted token does not match what is stored", async () => {
+    (prisma.user.findUnique as jest.Mock).mockResolvedValue({
+      south_african_id: "9001015009087",
+      refresh_token:    "a_different_token_in_the_db",
+      status:           "active",
+    });
+
+    const res = await request(app)
+      .post("/api/users/new-token")
+      .send({ refreshToken: validToken });
+
+    expect(res.status).toBe(401);
+    expect(res.body).toHaveProperty("error", "Invalid refresh token");
+  });
+
+  // Covers the !user.refresh_token branch
+  it("[MISSING] should return 401 when no refresh token is stored for the user (already logged out)", async () => {
+    (prisma.user.findUnique as jest.Mock).mockResolvedValue({
+      south_african_id: "9001015009087",
+      refresh_token:    null,
+      status:           "active",
+    });
+
+    const res = await request(app)
+      .post("/api/users/new-token")
+      .send({ refreshToken: validToken });
+
+    expect(res.status).toBe(401);
+  });
+
+  // Covers the !user branch after DB lookup
+  it("[MISSING] should return 401 when the user record cannot be found", async () => {
+    (prisma.user.findUnique as jest.Mock).mockResolvedValue(null);
+
+    const res = await request(app)
+      .post("/api/users/new-token")
+      .send({ refreshToken: validToken });
+
+    expect(res.status).toBe(401);
+  });
+
+  // ── Account status guard — NOT in User.test.ts ────────────────────────────
+
+  it("[MISSING] should return 403 with ACCOUNT_INACTIVE for a suspended user", async () => {
+    (prisma.user.findUnique as jest.Mock).mockResolvedValue({
+      south_african_id: "9001015009087",
+      refresh_token:    validToken,
+      status:           "suspended",
+    });
+
+    const res = await request(app)
+      .post("/api/users/new-token")
+      .send({ refreshToken: validToken });
+
+    expect(res.status).toBe(403);
+    expect(res.body).toHaveProperty("error", "ACCOUNT_INACTIVE");
+  });
+
+  // ── DB error — NOT in User.test.ts ────────────────────────────────────────
+
+  it("[MISSING] should return 500 when Prisma findUnique throws", async () => {
+    (prisma.user.findUnique as jest.Mock).mockRejectedValue(new Error("DB error"));
+
+    const res = await request(app)
+      .post("/api/users/new-token")
+      .send({ refreshToken: validToken });
+
+    expect(res.status).toBe(500);
+    expect(res.body).toHaveProperty("error", "Token refresh failed");
+  });
+});
+
+
 
 
