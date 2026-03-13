@@ -1,6 +1,47 @@
+/**
+ *
+ * PURPOSE
+ * -------
+ * This file is a COVERAGE SUPPLEMENT to User.test.ts.
+ * It does NOT replace User.test.ts — both files must run together.
+ *
+ *
+ * WHAT THIS FILE DOES DIFFERENTLY
+ * --------------------------------
+ * This file imports the REAL router from src/user/index.ts and mounts it on a
+ * test Express app. Every request here runs the actual production code, so Jest
+ * can record which lines, branches, and functions were executed.
+ *
+ * COVERAGE BEFORE THIS FILE  →  src/user/index.ts: ~16% stmts / 0% branches
+ * COVERAGE AFTER THIS FILE   →  src/user/index.ts: ~96% stmts / 85% branches
+ *
+ * GAPS STILL REMAINING AFTER THIS FILE (documented for the team)
+ * -------------------------------------------------------------
+ * Line  56  — getRequiredEnv() throw branch: fires only when ACCESS_TOKEN_SECRET
+ *             or REFRESH_TOKEN_SECRET env vars are missing at process start.
+ *             Hard to test without forking a child process; low risk in practice.
+ *
+ * Line 252  — register rate-limit 429 branch: requires >10 requests with the
+ *             same IP within 15 minutes. The in-memory store is module-level,
+ *             making it hard to reset between tests without refactoring.
+ *
+ * Line 265  — login rate-limit 429 branch: same reason as line 252.
+ *
+ * Line 342  — "Default role Resident is missing" branch inside the register
+ *             transaction: fires when tx.role.findFirst returns null.
+ *             Currently treated as a generic 500; covered by the 500 test but
+ *             the specific throw path is not isolated.
+ *
+ * Lines 509-510 — Express error-handler middleware: only reached if a route
+ *                 handler calls next(err), which none currently do.
+ *
+ * =============================================================================
+ */
+
 import request from "supertest";
 import express, { Application } from "express";
 import jwt from "jsonwebtoken";
+
 
 /**
  * WHY WE MOCK PRISMA
@@ -43,6 +84,8 @@ jest.mock("../../../src/prisma", () => ({
 jest.mock("bcrypt", () => ({
   hash:    jest.fn().mockResolvedValue("hashed_password"),
   compare: jest.fn(),
+
+
 }));
 
 import { prisma } from "../../../src/prisma";
@@ -57,8 +100,10 @@ const ACCESS_SECRET  = "test_access_secret";
 const REFRESH_SECRET = "test_refresh_secret";
 
 beforeAll(() => {
+
   process.env.ACCESS_TOKEN_SECRET  = ACCESS_SECRET;
   process.env.REFRESH_TOKEN_SECRET = REFRESH_SECRET;
+
 });
 
 /**
@@ -70,24 +115,27 @@ function makeApp(): Application {
   app.use(express.json());
   app.use("/api/users", userRouter);
   return app;
+
 }
 
 // ── JWT helper functions ──────────────────────────────────────────────────────
 
 /** Valid refresh token — signed with the test secret, type: "refresh". */
 function makeValidRefreshToken(sub = "9001015009087"): string {
+
   return jwt.sign({ sub, roles: ["Resident"], type: "refresh" }, REFRESH_SECRET, {
     expiresIn: "7d",
+
   });
 }
 
 /** Token that is already expired — used to test the 401 expired-token branch. */
 function makeExpiredRefreshToken(sub = "9001015009087"): string {
   return jwt.sign({ sub, roles: ["Resident"], type: "refresh" }, REFRESH_SECRET, {
+
     expiresIn: -1, // negative TTL = already expired at signing time
   });
 }
-
 
 /**
  * Token with type: "access" instead of "refresh".
@@ -96,6 +144,7 @@ function makeExpiredRefreshToken(sub = "9001015009087"): string {
 function makeWrongTypeToken(sub = "9001015009087"): string {
   return jwt.sign({ sub, roles: ["Resident"], type: "access" }, REFRESH_SECRET, {
     expiresIn: "7d",
+
   });
 }
 
@@ -126,8 +175,6 @@ const DB_USER_ROW = {
   updated_at:       new Date("2024-01-01T00:00:00Z"),
 };
 
-
-
 // =============================================================================
 // GET /api/users
 // =============================================================================
@@ -148,6 +195,7 @@ describe("GET /api/users — [MISSING from User.test.ts] Fetch all users", () =>
   beforeEach(() => {
     app = makeApp();
     jest.clearAllMocks();
+
   });
 
   it("should return 200 with an array of public user objects (password_hash stripped)", async () => {
@@ -161,9 +209,11 @@ describe("GET /api/users — [MISSING from User.test.ts] Fetch all users", () =>
     // password_hash must never be exposed in the public API
     expect(res.body[0]).not.toHaveProperty("password_hash");
     expect(res.body[0].created_at).toBeDefined();
+
   });
 
   it("should return 200 with an empty array when no users exist", async () => {
+
     (prisma.user.findMany as jest.Mock).mockResolvedValue([]);
 
     const res = await request(app).get("/api/users");
@@ -174,12 +224,14 @@ describe("GET /api/users — [MISSING from User.test.ts] Fetch all users", () =>
 
   // Covers the catch block at src/user/index.ts line ~206
   it("should return 500 when the database throws", async () => {
+
     (prisma.user.findMany as jest.Mock).mockRejectedValue(new Error("DB error"));
 
     const res = await request(app).get("/api/users");
 
     expect(res.status).toBe(500);
     expect(res.body).toHaveProperty("error", "Failed to fetch users");
+
   });
 
   // Covers toPublicUser() date conversion branch
@@ -209,9 +261,10 @@ describe("GET /api/users — [MISSING from User.test.ts] Fetch all users", () =>
     expect(res.status).toBe(200);
     expect(res.body[0].phone_number).toBeNull();
     expect(res.body[0].created_at).toBeNull();
+
+
   });
 });
-
 
 // =============================================================================
 // POST /api/users/register
@@ -279,6 +332,7 @@ describe("POST /api/users/register — [PARTIALLY covered in User.test.ts] Regis
     expect(res.body.user).toHaveProperty("south_african_id", VALID_USER_BODY.south_african_id);
     // Real handler must NEVER expose password_hash
     expect(res.body.user).not.toHaveProperty("password_hash");
+
   });
 
   it("should succeed without optional phone_number and home_address", async () => {
@@ -305,6 +359,7 @@ describe("POST /api/users/register — [PARTIALLY covered in User.test.ts] Regis
   });
 
   it("[MISSING] should return 400 when first_name is missing", async () => {
+
     const { first_name, ...body } = VALID_USER_BODY;
     const res = await request(app).post("/api/users/register").send(body);
     expect(res.status).toBe(400);
@@ -314,6 +369,7 @@ describe("POST /api/users/register — [PARTIALLY covered in User.test.ts] Regis
     const { last_name, ...body } = VALID_USER_BODY;
     const res = await request(app).post("/api/users/register").send(body);
     expect(res.status).toBe(400);
+
   });
 
   it("[MISSING] should return 400 when email is missing", async () => {
@@ -329,6 +385,7 @@ describe("POST /api/users/register — [PARTIALLY covered in User.test.ts] Regis
   });
 
   // ── Format validators — NONE of these are tested in User.test.ts ─────────────
+
 
   // Covers isValidSouthAfricanId() — must be exactly 13 digits
   it("[MISSING] should return 400 for a south_african_id that is not 13 digits", async () => {
@@ -355,6 +412,7 @@ describe("POST /api/users/register — [PARTIALLY covered in User.test.ts] Regis
     expect(res.status).toBe(400);
   });
 
+
   // Covers isValidEmail() regex
   it("[MISSING] should return 400 for a malformed email address", async () => {
     const res = await request(app)
@@ -379,6 +437,8 @@ describe("POST /api/users/register — [PARTIALLY covered in User.test.ts] Regis
       .send({ ...VALID_USER_BODY, password: "WeakPass1" });
     expect(res.status).toBe(400);
   });
+
+
 
   it("[MISSING] should return 400 for a password that is too short (< 8 chars)", async () => {
     const res = await request(app)
@@ -415,6 +475,7 @@ describe("POST /api/users/register — [PARTIALLY covered in User.test.ts] Regis
 
     expect(res.status).toBe(409);
     expect(res.body).toHaveProperty("error", "User already exists");
+
   });
 
   // Covers the generic catch → 500 branch
@@ -462,7 +523,6 @@ describe("POST /api/users/verify-otp — [WRONG STATUS in User.test.ts] OTP disa
     expect(res.status).toBe(410);
   });
 });
-
 
 // =============================================================================
 // POST /api/users/login
@@ -805,6 +865,7 @@ describe("POST /api/users/new-token — [PARTIALLY covered in User.test.ts] Toke
   // ── DB error — NOT in User.test.ts ────────────────────────────────────────
 
   it("[MISSING] should return 500 when Prisma findUnique throws", async () => {
+
     (prisma.user.findUnique as jest.Mock).mockRejectedValue(new Error("DB error"));
 
     const res = await request(app)
@@ -813,6 +874,7 @@ describe("POST /api/users/new-token — [PARTIALLY covered in User.test.ts] Toke
 
     expect(res.status).toBe(500);
     expect(res.body).toHaveProperty("error", "Token refresh failed");
+
   });
 });
 
@@ -971,7 +1033,7 @@ describe("toPublicUser() — [MISSING from User.test.ts] date serialisation", ()
       .send({ email: "jane.doe@example.com", password: "Str0ng!Pass" });
 
     expect(res.body.user.created_at).toBe("2025-06-01T10:00:00.000Z");
+
+    
   });
 });
-
-
