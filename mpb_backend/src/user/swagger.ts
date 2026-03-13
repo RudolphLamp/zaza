@@ -255,7 +255,10 @@ const userSwagger = {
                 schema: {
                   type: "object",
                   properties: {
-                    message: { type: "string" }
+                    message: { type: "string" },
+                    user: {
+                      $ref: "#/components/schemas/UserProfile"
+                    }
                   },
                   required: ["message"]
                 },
