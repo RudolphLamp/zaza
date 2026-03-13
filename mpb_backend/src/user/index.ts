@@ -512,7 +512,7 @@ export const getProfile = async (req: Request, res: Response) => {
     const decoded = jwt.verify(token, accessSecret) as JwtPayload;
 
     if (!decoded.sub || decoded.type !== "access") {
-      return res.status(401).json({ error: "Invalid or expired token" });
+      return res.status(401).json({ error: "Invalid token type or missing token" });
     }
 
     const southAfricanId = String(decoded.sub);
@@ -529,13 +529,28 @@ export const getProfile = async (req: Request, res: Response) => {
     });
 
     if (!user) {
-      return res.status(404).json({ error: "User not found" });
+      return res.status(404).json({ error: "User with these credentials not found" });
     }
 
     return res.status(200).json(user);
   } catch (error) {
+
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2025"
+    ) {
+      return res.status(404).json({ error: "User with these credentials not found" });
+    }
+
+    if(error instanceof jwt.TokenExpiredError) {
+      return res.status(401).json({ error: "The access token has expired" });
+    }
+
+    if(error instanceof jwt.JsonWebTokenError) {
+      return res.status(401).json({ error: "Invalid token type or missing token" });
+    }
     console.error("GET /api/users/profile failed:", error);
-    return res.status(401).json({ error: "Invalid or expired token" });
+    return res.status(500).json({ error: "Failed to retrieve profile" });
   }
 };
 
@@ -554,7 +569,7 @@ export const updateProfile = async (req: Request, res: Response) => {
     const decoded = jwt.verify(token, accessSecret) as JwtPayload;
 
     if (!decoded.sub || decoded.type !== "access") {
-      return res.status(401).json({ error: "Invalid or expired token" });
+      return res.status(401).json({ error: "Invalid token type or missing token" });
     }
 
     const southAfricanId = String(decoded.sub);
@@ -573,24 +588,24 @@ export const updateProfile = async (req: Request, res: Response) => {
       homeAddress === null
     ) {
       return res.status(400).json({
-        error: "At least one of first_name, last_name, email, phone_number or home_address must be provided",
+        error: "No field has been provided for update. At least one of first_name, last_name, email, phone_number or home_address must be provided.",
       });
     }
 
     if (firstName !== null && !isValidName(firstName)) {
-      return res.status(400).json({ error: "Invalid first_name" });
+      return res.status(400).json({ error: "Invalid first_name. Cannot contain special characters." });
     }
 
     if (lastName !== null && !isValidName(lastName)) {
-      return res.status(400).json({ error: "Invalid last_name" });
+      return res.status(400).json({ error: "Invalid last_name. Cannot contain special characters." });
     }
 
     if (email !== null && !isValidEmail(email)) {
-      return res.status(400).json({ error: "Invalid email format" });
+      return res.status(400).json({ error: "Invalid email format. Must be in the format example@domain.com" });
     }
 
     if (phoneNumber !== null && !isValidPhoneNumber(phoneNumber)) {
-      return res.status(400).json({ error: "Invalid phone_number format" });
+      return res.status(400).json({ error: "Invalid phone_number format. Must be 10 digits in length with characters 0-9" });
     }
 
     const updatedUser = await prisma.user.update({
@@ -621,7 +636,22 @@ export const updateProfile = async (req: Request, res: Response) => {
       error instanceof Prisma.PrismaClientKnownRequestError &&
       error.code === "P2002"
     ) {
-      return res.status(409).json({ error: "Email already in use" });
+      return res.status(409).json({ error: "User with this email already exists" });
+    }
+
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2025"
+    ) {
+      return res.status(404).json({ error: "User with these credentials not found" });
+    }
+
+    if(error instanceof jwt.TokenExpiredError) {
+      return res.status(401).json({ error: "The access token has expired" });
+    }
+
+    if(error instanceof jwt.JsonWebTokenError) {
+      return res.status(401).json({ error: "Invalid token type or missing token" });
     }
 
     console.error("PUT /api/users/profile failed:", error);
@@ -630,7 +660,7 @@ export const updateProfile = async (req: Request, res: Response) => {
 };
 
 router.get("/", getUsers);
-router.post("/get-profile", getProfile);
+router.get("/get-profile", getProfile);
 router.put("/update-profile", updateProfile);
 router.post("/register", register);
 router.post("/verify-otp", verifyOtp);

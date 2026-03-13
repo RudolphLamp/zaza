@@ -159,7 +159,7 @@ const userSwagger = {
     },
 
     "/api/users/get-profile": {
-      post: {
+      get: {
         tags: ["Users"],
         summary: "Get the authenticated user's profile",
         requestBody: {
@@ -188,8 +188,35 @@ const userSwagger = {
               }
             }
           },
-          401: { description: "Unauthorized" },
-          404: { description: "User not found" }
+          401: {
+            description: "JWT authentication failed",
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: {
+                    error: { type: "string" }
+                  }
+                },
+                examples: {
+                  missingToken: {
+                    summary: "Missing token",
+                    value: { error: "Missing access_token in request body" }
+                  },
+                  expiredToken: {
+                    summary: "Expired token",
+                    value: { error: "The access token has expired" }
+                  },
+                  invalidToken: {
+                    summary: "Invalid token",
+                    value: { error: "Invalid token type or missing token" }
+                  }
+                }
+              }
+            }
+          },
+          404: { description: "User with these credentials not found" },
+          500: { description: "Failed to retrieve profile" }
         }
       }
     },
@@ -221,11 +248,79 @@ const userSwagger = {
           }
         },
         responses: {
-          200: { description: "Profile updated successfully" },
-          400: { description: "Invalid input" },
-          401: { description: "Unauthorized" },
-          404: { description: "User not found" },
-          409: { description: "Email already in use" }
+          200: {
+            description: "Profile updated successfully",
+            content: {
+              "application/json": {
+                schema: { $ref: "#/components/schemas/PublicUser" }
+              }
+            }
+          },
+          400: {
+            description: "Invalid input or no fields to update",
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: {
+                    error: { type: "string" }
+                  }
+                }, //  "Invalid token type or missing token" "The access token has expired" 
+                examples: {
+                  noFieldsToUpdate: {
+                    summary: "No fields to update",
+                    value: { error: "No field has been provided for update. At least one of first_name, last_name, email, phone_number or home_address must be provided." }
+                  },
+                  invalidFirstName: {
+                    summary: "Invalid first_name field",
+                    value: { error: "Invalid first_name. Cannot contain special characters." }
+                  },
+                  invalidLastName: {
+                    summary: "Invalid last_name field",
+                    value: { error: "Invalid last_name. Cannot contain special characters." }
+                  },
+                  invalidEmail: {
+                    summary: "Invalid email field",
+                    value: { error: "Invalid email format. Must be in the format example@domain.com" }
+                  },
+                  invalidPhoneNumber: {
+                    summary: "Invalid phone_number field",
+                    value: { error: "Invalid phone_number format. Must be 10 digits in length with characters 0-9" }
+                  },
+                }
+              }
+            }
+          },
+          401: {
+            description: "JWT authentication failed",
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: {
+                    error: { type: "string" }
+                  }
+                }, //  "Invalid token type or missing token" "The access token has expired" 
+                examples: {
+                  missingToken: {
+                    summary: "Missing token",
+                    value: { error: "Missing access_token in request body" }
+                  },
+                  expiredToken: {
+                    summary: "Expired token",
+                    value: { error: "The access token has expired" }
+                  },
+                  invalidToken: {
+                    summary: "Invalid token",
+                    value: { error: "Invalid token type or missing token" }
+                  }
+                }
+              }
+            }
+          },
+          404: { description: "User with these credentials not found" },
+          409: { description: "User with this email already exists" },
+          500: { description: "Profile update failed" }
         }
       }
     },
