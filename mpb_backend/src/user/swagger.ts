@@ -260,7 +260,7 @@ const userSwagger = {
                       $ref: "#/components/schemas/UserProfile"
                     }
                   },
-                  required: ["message"]
+                  required: ["message", "user"]
                 },
                 example: {
                   message: "Profile updated successfully"
@@ -360,8 +360,8 @@ const userSwagger = {
           first_name: { type: "string" },
           last_name: { type: "string" },
           email: { type: "string", format: "email" },
-          phone_number: { type: "string" },
-          home_address: { type: "string" }
+          phone_number: { type: "string", nullable: true },
+          home_address: { type: "string", nullable: true }
         },
         required: [
           "first_name",
