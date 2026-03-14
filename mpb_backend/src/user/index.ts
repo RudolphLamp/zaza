@@ -4,6 +4,7 @@ import jwt, { JwtPayload } from "jsonwebtoken";
 import { Prisma } from "../generatedPrisma/client";
 import { prisma } from "../prisma";
 import { sendEmail } from "./sendEmail";
+import { otp2fa } from "better-auth/plugins";
 
 const router = Router();
 
@@ -302,6 +303,49 @@ export const register = async (req: Request, res: Response) => {
       return user;
     });
 
+    try {
+      // Generate OTP (6 digits)
+      const otp = Math.floor(100000 + Math.random() * 900000).toString();
+      
+      // Hash the OTP before storing
+      const otpHash = await bcrypt.hash(otp, 10);
+      
+      const expiresAt = new Date(Date.now() + 5 * 60 * 1000); // 5 minutes
+
+      // Store OTP in database
+      await prisma.authOtp.create({
+        data: {
+          south_african_id: southAfricanId,
+          otp_hash: otpHash,
+          purpose: "LOGIN",
+          expires_at: expiresAt,
+          is_used: false,
+        },
+      });
+
+      // Send email with OTP
+      await sendEmail({
+        to: email,
+        subject: "Welcome! Verify your email",
+        html: `
+          <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+              <h2 style="color: #333;">Welcome ${firstName}!</h2>
+              <p>Thank you for registering. Please verify your email by entering the one time pin provided below:</p>
+              <h3>${otp}</h3>
+              <p>If you didn't make this registration, please ignore this email.</p>
+              <p>This code will expire in 5 minutes.</p>
+              <p>Best regards,<br>Your User-App Team</p>
+          </div>
+        `,
+        text: `Welcome ${firstName}! Thank you for registering. Please verify your email by entering the one time pin: ${otp}\n\nThis code will expire in 5 minutes.`,
+      });
+      
+      console.log(`✅ OTP sent to ${email} for registration verification`);
+    } catch (otpError) {
+      // Log OTP error but don't fail the registration
+      console.error(`⚠️ Failed to send OTP to ${email} after registration:`, otpError);
+    }
+
     const response: Record<string, unknown> = {
       message: "User registered successfully.",
       user: toPublicUser(createdUser),
@@ -320,11 +364,6 @@ export const register = async (req: Request, res: Response) => {
     return res.status(500).json({ error: "Registration failed" });
   }
 };
-
-// export const verifyOtp = async (_req: Request, res: Response) => {
-//   // Demo 1 keeps OTP disabled while preserving auth_otps table mapping in Prisma.
-//   return res.status(410).json({ error: "OTP_DISABLED" });
-// };
 
 export const verifyOtp = async (req: Request, res: Response) => {
   const email = sanitizeText(req.body?.email)?.toLowerCase() || null;
@@ -379,7 +418,7 @@ export const verifyOtp = async (req: Request, res: Response) => {
         },
       },
       orderBy: {
-        created_at: "desc", // Get the most recent one
+        created_at: "desc", // Get most recent one
       },
     });
 
@@ -449,7 +488,7 @@ export const requestOtp = async (req: Request, res: Response) => {
   }
 
   try {
-    // First, find the user by email
+    // Find the user by email
     const user = await prisma.user.findUnique({
       where: { email },
       select: { 
@@ -459,15 +498,12 @@ export const requestOtp = async (req: Request, res: Response) => {
     });
 
     if (!user) {
-      // For security, don't reveal that user doesn't exist
-      // Just return success but don't actually send OTP
       return res.status(200).json({ 
         message: "If an account exists with this email, an OTP will be sent",
         expiresIn: 300
       });
     }
 
-    // Delete any existing unused OTPs for this user
     await prisma.authOtp.deleteMany({
       where: {
         south_african_id: user.south_african_id,

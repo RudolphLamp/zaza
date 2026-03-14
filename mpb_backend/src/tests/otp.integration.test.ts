@@ -9,7 +9,7 @@ import { app } from '../index';
 
 describe('OTP Integration Tests', () => {
 const testUser = {
-  south_african_id: `1234567890${Date.now()}`,
+  south_african_id: `1234567890${Date.now()}`.slice(0, 13),
   email: `test-${Date.now()}@test.com`,
   first_name: "Integration",
   last_name: "Test",

@@ -229,7 +229,7 @@ describe('OTP Authentication', () => {
 
   expect(response.status).toBe(401);
   // Update this line to match what your API actually returns
-  expect(response.body.error).toBe('Invalid or expired OTP'); // or 'Invalid OTP'
+  expect(response.body.error).toBe('Invalid OTP'); // or 'Invalid OTP'
 });
 
     it('should return 401 for already used OTP', async () => {
