@@ -9,7 +9,7 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:3
 function getRouteByRoles(roles: string[]): string {
   if (roles.includes("Admin")) return "/admin";
   if (roles.includes("Artisan")) return "/dispatch";
-  if (roles.includes("Worker")) return "/field-ops";
+  if (roles.includes("Worker")) return "/fieldops";
   if (roles.includes("Resident")) return "/dashboard";
   return "/dashboard";
 }
@@ -50,8 +50,8 @@ export default function LoginPage() {
 
       const nextRoute = getRouteByRoles(data.roles || []);
       router.push(nextRoute);
-    } catch (err: any) {
-      setError(err.message || "An unexpected error occurred");
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "An unexpected error occurred");
     } finally {
       setIsLoading(false);
     }
