@@ -304,3 +304,67 @@ This is an automated message, please do not reply.
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   `;
 };
+
+
+// import { generateEmailHTML, generateEmailText } from './emailTemplate';
+
+//  In your requestOtp function, replace the email sending section with:
+
+// Send email with OTP using template
+// await sendEmail({
+//   to: email,
+//   subject: purpose === 'login' ? 'Login Verification' : 'Welcome! Verify Your Email',
+//   html: generateEmailHTML({ 
+//     firstName: user.first_name, 
+//     otp, 
+//     purpose: 'login' // or 'registration' for registration flow
+//   }),
+//   text: generateEmailText({ 
+//     firstName: user.first_name, 
+//     otp, 
+//     purpose: 'login' 
+//   }),
+// });
+
+// In your register function, after successful user creation:
+// try {
+//   Generate OTP (6 digits)
+//   const otp = Math.floor(100000 + Math.random() * 900000).toString();
+  
+//   Hash the OTP before storing
+//   const otpHash = await bcrypt.hash(otp, 10);
+  
+//   const expiresAt = new Date(Date.now() + 5 * 60 * 1000); // 5 minutes
+
+//   Store OTP in database
+//   await prisma.authOtp.create({
+//     data: {
+//       south_african_id: southAfricanId,
+//       otp_hash: otpHash,
+//       purpose: "REGISTRATION", // You might want to add this to your enum
+//       expires_at: expiresAt,
+//       is_used: false,
+//     },
+//   });
+
+//   Send welcome email with OTP using template
+//   await sendEmail({
+//     to: email,
+//     subject: "Welcome! Verify Your Email",
+//     html: generateEmailHTML({ 
+//       firstName, 
+//       otp, 
+//       purpose: 'registration' 
+//     }),
+//     text: generateEmailText({ 
+//       firstName, 
+//       otp, 
+//       purpose: 'registration' 
+//     }),
+//   });
+  
+//   console.log(`✅ Welcome email sent to ${email}`);
+// } catch (otpError) {
+//   console.error(`⚠️ Failed to send welcome email to ${email}:`, otpError);
+//
+
