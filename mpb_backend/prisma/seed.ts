@@ -116,6 +116,60 @@ const users = [
     phone_number: "0121111111",
     status: "active",
   },
+  {
+    south_african_id: "9201015001082",
+    first_name: "Lerato",
+    last_name: "Molefe",
+    email: "lerato.m@email.co.za",
+    home_address: "78 Baobab Street, Centurion",
+    phone_number: "0839876543",
+    status: "active",
+  },
+  {
+    south_african_id: "8809235001082",
+    first_name: "Sipho",
+    last_name: "Nkosi",
+    email: "sipho.n@pretoria.gov.za",
+    home_address: "21 Protea Ave, Mamelodi",
+    phone_number: "0765432109",
+    status: "active",
+  },
+  {
+    south_african_id: "8101155001083",
+    first_name: "David",
+    last_name: "Naidoo",
+    email: "david.n@pretoria.gov.za",
+    home_address: "55 Weaver Road, Irene",
+    phone_number: "0824445555",
+    status: "active",
+  },
+  {
+    south_african_id: "9204125001087",
+    first_name: "Thandi",
+    last_name: "Zulu",
+    email: "thandi.z@pretoria.gov.za",
+    home_address: "34 Acacia Street, Centurion",
+    phone_number: "0798765432",
+    status: "active",
+  },
+  {
+    south_african_id: "8809235001088",
+    first_name: "Sipho",
+    last_name: "Mani",
+    email: "sipho.m@email.co.za",
+    home_address: "21 Protea Ave, Mamelodi",
+    phone_number: "0765432109",
+    status: "active",
+  },
+  {
+    south_african_id: "8809235004397",
+    first_name: "Karen",
+    last_name: "Vespa",
+    email: "karen.v@email.co.za",
+    home_address: "60 Protea Ave, Mamelodi",
+    phone_number: "0765426109",
+    status: "active",
+  },
 ] as const;
 
 const userRoleMap: Record<string, string> = {
@@ -123,11 +177,19 @@ const userRoleMap: Record<string, string> = {
   "8505205123085": "Worker",
   "7811125001089": "Artisan",
   "9503155001084": "Admin",
+  "9201015001082": "Resident",
+  "8809235001082": "Worker",
+  "8101155001083": "Artisan",
+  "9204125001087": "Worker",
+  "8809235001088": "Resident",
+  "8809235004397": "Resident",
 };
 
 const accountLinks = [
   { south_african_id: "9001015001081", municipal_account_id: 1, is_active: true },
-  { south_african_id: "9001015001081", municipal_account_id: 2, is_active: true },
+  { south_african_id: "9201015001082", municipal_account_id: 2, is_active: true },
+  { south_african_id: "8809235001088", municipal_account_id: 3, is_active: true },
+  { south_african_id: "8809235004397", municipal_account_id: 4, is_active: true },
 ] as const;
 
 const auditLogs = [
@@ -151,6 +213,31 @@ const auditLogs = [
     action: "USER_SEEDED",
     details: { note: "Seeded demo admin" },
   },
+  { south_african_id: "9204125001087", 
+    action: "USER_SEEDED", 
+    details: { note: "Seeded demo resident 2" } 
+  },
+  { south_african_id: "8809235001082", 
+    action: "USER_SEEDED", 
+    details: { note: "Seeded demo worker 2" } 
+  },
+  { south_african_id: "8101155001083", 
+    action: "USER_SEEDED", 
+    details: { note: "Seeded demo artisan 2" } 
+  },
+  { south_african_id: "9204125001087", 
+    action: "USER_SEEDED", 
+    details: { note: "Seeded demo worker 3" } 
+  },
+  { south_african_id: "8809235001088", 
+    action: "USER_SEEDED", 
+    details: { note: "Seeded demo resident 3" } 
+  },
+   { south_african_id: "8809235004397", 
+    action: "USER_SEEDED", 
+    details: { note: "Seeded demo resident 4" } 
+  },
+
 ] as const;
 
 async function seedPermissionsAndRoles() {
