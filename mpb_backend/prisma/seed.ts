@@ -185,6 +185,66 @@ const userRoleMap: Record<string, string> = {
   "8809235004397": "Resident",
 };
 
+const faultCategories = [ // This is just sample data for potential fault categories and subcategories. Adjust as needed.
+  {
+    parent_category: "Water",
+    subcategory_name: "Burst Pipe",
+    description: "Major water leak or burst pipe",
+    default_priority: "High",
+    department_assigned: "Water & Sanitation",
+    estimated_resolution_time: 24,
+    active: true, 
+  },
+  {
+    parent_category: "Electricity",
+    subcategory_name: "Power Outage",
+    description: "No electricity in the area",
+    default_priority: "High",
+    department_assigned: "Energy",
+    estimated_resolution_time: 12,
+    active: true, 
+  },
+  {
+    parent_category: "Sanitation",
+    subcategory_name: "Blocked Sewer",
+    description: "Sewer blockage causing overflow",
+    default_priority: "Medium",
+    department_assigned: "Water & Sanitation",
+    estimated_resolution_time: 48,
+    active: true, 
+  },
+  {
+    parent_category: "Roads",
+    subcategory_name: "Pothole",
+    description: "Pothole causing traffic disruption",
+    default_priority: "Low",
+    department_assigned: "Roads & Transport",
+    estimated_resolution_time: 72,
+    active: true, 
+  },
+] as const;
+
+const faults = [ // Sample fault reports to seed the database with. Adjust as needed.
+  {
+    refNUM: "FLT-WAT-001",
+    priority: "High",
+    status: "pending",
+    description: "Water leaking from burst pipe on Main Street",
+    requires_field_work: true,
+    user_id: 1, // Assuming this references the user with south_african_id "9001015001081"
+    category_id: 1, // Assuming this references the "Burst Pipe" subcategory
+  },
+  {
+    refNUM: "FLT-ELE-001",
+    priority: "High",
+    status: "inProgress",
+    description: "Street-wide power outage in Silver Lakes neighborhood",
+    requires_field_work: true,
+    user_id: 2, 
+    category_id: 2,
+  },
+] as const;
+
 const accountLinks = [
   { south_african_id: "9001015001081", municipal_account_id: 1, is_active: true },
   { south_african_id: "9201015001082", municipal_account_id: 2, is_active: true },
