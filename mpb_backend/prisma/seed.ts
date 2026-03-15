@@ -226,7 +226,7 @@ const faultCategories = [ // This is just sample data for potential fault catego
 
 const faults = [ // Sample fault reports to seed the database with. Adjust as needed.
   {
-    refNUM: "FLT-WAT-001",
+    refNum: "FLT-WAT-001",
     priority: "High",
     status: "pending",
     description: "Water leaking from burst pipe on Main Street",
@@ -235,13 +235,31 @@ const faults = [ // Sample fault reports to seed the database with. Adjust as ne
     category_id: 1, // Assuming this references the "Burst Pipe" subcategory
   },
   {
-    refNUM: "FLT-ELE-001",
+    refNum: "FLT-ELE-001",
     priority: "High",
     status: "inProgress",
     description: "Street-wide power outage in Silver Lakes neighborhood",
     requires_field_work: true,
     user_id: 2, 
     category_id: 2,
+  },
+  {
+    refNum: "FLT-ROD-001",
+    priority: "Low",
+    status: "pending",
+    description: "Pothole on Burnett Street causing traffic issues",
+    requires_field_work: true,
+    user_id: 3, 
+    category_id: 1,
+  },
+  {
+    refNum: "FLT-SAN-001",
+    priority: "High",
+    status: "inProgress",
+    description: "Sewer overflow on Protea Ave, needs urgent attention",
+    requires_field_work: true,
+    user_id: 4, 
+    category_id: 1,
   },
 ] as const;
 
@@ -453,6 +471,42 @@ async function seedAuditLogs() {
   if (missing.length > 0) {
     await prisma.auditLog.createMany({ data: [...missing] });
   }
+}
+
+async function seedFaultCategories() { //Function to seed fault categories
+
+  for (const category of faultCategories) {
+    //Using "findFirst" to check if a category with the same parent_category and subcategory_name already exists in the database. This ensures that we don't create duplicate categories if the seed script is run multiple times.
+    const exists = await prisma.fault_Categories.findFirst({
+      where: {
+        parent_category: category.parent_category,
+        subcategory_name: category.subcategory_name,
+      },
+    });
+
+    if (!exists){
+
+      await prisma.fault_Categories.create({ //If the category doesn't exist, we create it using the "create" method of the Prisma client. We pass the category data to the "data" property of the create method.
+        data: category,
+      });
+
+    }
+
+  }
+
+}
+
+async function seedFaults() { //Function to seed faults
+
+  for (const fault of faults){
+
+    await prisma.fault.upsert({ //Using "upsert" to either create a new fault or update an existing one based on the unique "refNUM" field. This ensures that we don't create duplicate faults if the seed script is run multiple times.
+      where: { refNum: fault.refNum},
+      update: {},
+      create: fault,
+    });
+  }
+
 }
 
 async function main() {
