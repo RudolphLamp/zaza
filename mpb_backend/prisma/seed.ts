@@ -193,7 +193,7 @@ const faultCategories = [ // This is just sample data for potential fault catego
     default_priority: "High",
     department_assigned: "Water & Sanitation",
     estimated_resolution_time: 24,
-    active: true, 
+    active_status: true, 
   },
   {
     parent_category: "Electricity",
@@ -202,7 +202,7 @@ const faultCategories = [ // This is just sample data for potential fault catego
     default_priority: "High",
     department_assigned: "Energy",
     estimated_resolution_time: 12,
-    active: true, 
+    active_status: true, 
   },
   {
     parent_category: "Sanitation",
@@ -211,7 +211,7 @@ const faultCategories = [ // This is just sample data for potential fault catego
     default_priority: "Medium",
     department_assigned: "Water & Sanitation",
     estimated_resolution_time: 48,
-    active: true, 
+    active_status: true, 
   },
   {
     parent_category: "Roads",
@@ -220,7 +220,7 @@ const faultCategories = [ // This is just sample data for potential fault catego
     default_priority: "Low",
     department_assigned: "Roads & Transport",
     estimated_resolution_time: 72,
-    active: true, 
+    active_status: true, 
   },
 ] as const;
 
@@ -235,6 +235,33 @@ const faults = [ // Sample fault reports to seed the database with. Adjust as ne
     category_id: 1, // Assuming this references the "Burst Pipe" subcategory
   },
   {
+    refNum: "FLT-WAT-002",
+    priority: "High",
+    status: "inProgress",
+    description: "Burst pipe causing water flooding on Main Street",
+    requires_field_work: true,
+    user_id: 4, // Assuming this references the user with south_african_id "9001015001081"
+    category_id: 1, // Assuming this references the "Burst Pipe" subcategory
+  },
+  {
+    refNum: "FLT-WAT-003",
+    priority: "Medium",
+    status: "pending",
+    description: "Crack in pipe causing water leak on Pretorius Street",
+    requires_field_work: true,
+    user_id: 3, // Assuming this references the user with south_african_id "9001015001081"
+    category_id: 1, // Assuming this references the "Burst Pipe" subcategory
+  },
+  {
+    refNum: "FLT-WAT-004",
+    priority: "Low",
+    status: "pending",
+    description: "Low water pressure on Main Street, possible minor leak",
+    requires_field_work: true,
+    user_id: 2, // Assuming this references the user with south_african_id "9001015001081"
+    category_id: 1, // Assuming this references the "Burst Pipe" subcategory
+  },
+  {
     refNum: "FLT-ELE-001",
     priority: "High",
     status: "inProgress",
@@ -244,13 +271,49 @@ const faults = [ // Sample fault reports to seed the database with. Adjust as ne
     category_id: 2,
   },
   {
+    refNum: "FLT-ELE-002",
+    priority: "High",
+    status: "inProgress",
+    description: "Street-wide power outage in Hatfield neighborhood",
+    requires_field_work: true,
+    user_id: 1, 
+    category_id: 2,
+  },
+  {
+    refNum: "FLT-ELE-003",
+    priority: "Medium",
+    status: "pending",
+    description: "Line outage on Duxbury Road",
+    requires_field_work: true,
+    user_id: 3, 
+    category_id: 2,
+  },
+  {
     refNum: "FLT-ROD-001",
     priority: "Low",
     status: "pending",
     description: "Pothole on Burnett Street causing traffic issues",
     requires_field_work: true,
     user_id: 3, 
-    category_id: 1,
+    category_id: 4,
+  },
+  {
+    refNum: "FLT-ROD-002",
+    priority: "High",
+    status: "inProgress",
+    description: "Cave-in on Burnett Street causing road closure",
+    requires_field_work: true,
+    user_id: 1, 
+    category_id: 4,
+  },
+  {
+    refNum: "FLT-ROD-003",
+    priority: "Low",
+    status: "inProgress",
+    description: "Road markings faded on Burnett Street, needs repainting",
+    requires_field_work: true,
+    user_id: 4, 
+    category_id: 4,
   },
   {
     refNum: "FLT-SAN-001",
@@ -259,7 +322,25 @@ const faults = [ // Sample fault reports to seed the database with. Adjust as ne
     description: "Sewer overflow on Protea Ave, needs urgent attention",
     requires_field_work: true,
     user_id: 4, 
-    category_id: 1,
+    category_id: 3,
+  },
+   {
+    refNum: "FLT-SAN-002",
+    priority: "High",
+    status: "pending",
+    description: "Sewer overflow on Burnett, needs urgent attention",
+    requires_field_work: true,
+    user_id: 2, 
+    category_id: 3,
+  },
+   {
+    refNum: "FLT-SAN-003",
+    priority: "High",
+    status: "inProgress",
+    description: "Sewer overflow on Lunnon, needs urgent attention",
+    requires_field_work: true,
+    user_id: 1, 
+    category_id: 3,
   },
 ] as const;
 
