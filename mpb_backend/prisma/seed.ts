@@ -516,6 +516,9 @@ async function main() {
   await seedUserRoles();
   await seedAccountLinks();
   await seedAuditLogs();
+  //Seeding fault categories and faults
+  await seedFaultCategories();
+  await seedFaults();
 }
 
 main()
