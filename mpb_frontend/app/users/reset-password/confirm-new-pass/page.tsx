@@ -3,6 +3,7 @@
 import React, { useState, useEffect,Suspense } from "react";
 import { useSearchParams ,useRouter } from "next/navigation"; 
 import Link from "next/link";
+import { CheckCircle } from "lucide-react";
 
 function PasswordResetForm() {
     const searchParams = useSearchParams();
@@ -15,6 +16,8 @@ function PasswordResetForm() {
 
   const[status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const[apiMessage, setApiMessage] = useState("");
+
+ 
 
 useEffect(() => {
     
@@ -76,6 +79,13 @@ useEffect(() => {
       )
             ;
         }
+
+         const criteria = [
+    { label: "At least 8 characters", met: password.length >= 8 },
+    { label: "At least 1 uppercase letter", met: /[A-Z]/.test(password) },
+    { label: "At least 1 number", met: /[0-9]/.test(password) },
+    { label: "At least 1 special character", met: /[!@#$%^&*(),.?":{}|<>]/.test(password) },
+  ];
         return(
             <div className = "auth-panel">
              <div className="auth-form-card">
@@ -96,27 +106,24 @@ useEffect(() => {
                 required
               />
             </div>
+            
 
             {/*Password criteria (to be replaced with live) */}
-        <div className="mt-2 p-3 bg-blue-50/50 border border-blue-100 rounded-lg">
-        <p className="text-[11px] font-semibold text-blue-700 uppercase tracking-wider mb-2">
-        Password Requirements:
-        </p>
-        <ul className="grid grid-cols-2 gap-x-4 gap-y-1">
-        <li className="text-xs text-slate-600 flex items-center gap-1.5">
-        <span className="w-1 h-1 bg-slate-400 rounded-full" /> Min. 8 characters
-        </li>
-        <li className="text-xs text-slate-600 flex items-center gap-1.5">
-        <span className="w-1 h-1 bg-slate-400 rounded-full" /> At least 1 Uppercase letter
-        </li>
-        <li className="text-xs text-slate-600 flex items-center gap-1.5">
-        <span className="w-1 h-1 bg-slate-400 rounded-full" /> At least 1 Number
-        </li>
-        <li className="text-xs text-slate-600 flex items-center gap-1.5">
-        <span className="w-1 h-1 bg-slate-400 rounded-full" /> At least 1 Special character
-        </li>
-        </ul>
-    </div>
+            <div className="grid grid-cols-2 gap-2 mt-3 p-3 bg-gray-50 rounded-lg border border-gray-100">
+              {criteria.map((item, index) => (
+                <div key={index} className="flex items-center gap-2 text-xs">
+                  {item.met ? (
+                    <CheckCircle className="text-green-500" size={14} />
+                  ) : (
+                    <div className="w-[14px] h-[14px] rounded-full border border-gray-300" />
+                  )}
+                  <span className={item.met ? "text-green-600 font-medium" : "text-gray-500"}>
+                    {item.label}
+                  </span>
+                </div>
+              ))}
+            </div>
+
             <div className="space-y-2">
               <label className="auth-label">Confirm Password</label>
               <input
@@ -139,11 +146,10 @@ useEffect(() => {
               disabled={!!error || !password || !confirmPassword || !userId || status === "loading"}
             >
                 {status === "loading" ? "Processing..." : "Reset Passowrd"}
-           
             </button>
           </form>
         </div>
-      </div>
+      </div>    
 
         );
     }
