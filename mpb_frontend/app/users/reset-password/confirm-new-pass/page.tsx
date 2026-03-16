@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect,Suspense } from "react";
+import React, { useState, useEffect,Suspense, useMemo, use } from "react";
 import { useSearchParams ,useRouter } from "next/navigation"; 
 import Link from "next/link";
 import { CheckCircle } from "lucide-react";
@@ -11,43 +11,29 @@ function PasswordResetForm() {
     const userId = searchParams.get("id");
 
   const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
-  const [error, setError] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("")
 
   const[status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const[apiMessage, setApiMessage] = useState("");
 
-    
-  const isPasswordValid = password.length >= 8 &&
-  /[A-Z]/.test(password) &&
-    /[0-9]/.test(password) &&
-    /[!@#$%^&*(),.?":{}|<>]/.test(password);
- 
+     const criteria =  useMemo(() => [
+    { label: "At least 8 characters", met: password.length >= 8 },
+    { label: "At least 1 uppercase letter", met: /[A-Z]/.test(password) },
+    { label: "At least 1 number", met: /[0-9]/.test(password) },
+    { label: "At least 1 special character", met: /[!@#$%^&*(),.?":{}|<>]/.test(password) },
+  ], [password]);
 
-useEffect(() => {
-    
-    const minLength = password.length >= 8;
-    const hasCaps = /[A-Z]/.test(password);
-    const hasNumber = /[0-9]/.test(password);
-    const hasSpecial = /[!@#$%^&*(),.?":{}|<>]/.test(password);
-    
+const isPasswordValid = useMemo(() => criteria.every(item => item.met), [criteria]);
+  const validationError = useMemo(() => {
+        if (confirmPassword && password !== confirmPassword)
+        {
+            return "Passwords do not match."
+        }
+    return "";
+}, [password, confirmPassword]);
 
-    if (password && !minLength) {
-      setError("Password must be at least 8 characters long.");
-    } else if (password && !hasCaps) {
-      setError("Include at least one uppercase letter.");
-    } else if (password && !hasNumber) {
-      setError("Include at least one number.");
-    } else if (password && !hasSpecial) {
-      setError("Include at least one special character.");
-    } 
-    
-    else if (confirmPassword && password !== confirmPassword) {
-      setError("Passwords do not match. Please try again.");
-    } else {
-      setError("");
-    }
-  }, [password, confirmPassword]);
+   
+
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -86,12 +72,7 @@ useEffect(() => {
             ;
         }
 
-         const criteria = [
-    { label: "At least 8 characters", met: password.length >= 8 },
-    { label: "At least 1 uppercase letter", met: /[A-Z]/.test(password) },
-    { label: "At least 1 number", met: /[0-9]/.test(password) },
-    { label: "At least 1 special character", met: /[!@#$%^&*(),.?":{}|<>]/.test(password) },
-  ];
+      ;
         return(
             <div className = "auth-panel">
              <div className="auth-form-card">
@@ -114,7 +95,7 @@ useEffect(() => {
             </div>
             
 
-            {/*Password criteria (to be replaced with live) */}
+            {/*Password criteria replaced with live) */}
             <div className="grid grid-cols-2 gap-2 mt-3 p-3 bg-gray-50 rounded-lg border border-gray-100">
               {criteria.map((item, index) => (
                 <div key={index} className="flex items-center gap-2 text-xs">
@@ -130,12 +111,12 @@ useEffect(() => {
               ))}
             </div>
 
-            {/* 2. THE CONDITIONAL FIELD: Confirm Password */}
+            {/* Confirm Password */}
         <div className={`space-y-2 transition-opacity duration-500 ${isPasswordValid ? "opacity-100" : "opacity-50 cursor-not-allowed"}`}>
           <label className="auth-label">Confirm Password</label>
           <input
             type="password"
-            className={`auth-input ${error && confirmPassword ? "border-red-500" : ""}`}
+            className={`auth-input ${validationError && confirmPassword ? "border-red-500" : ""}`}
             placeholder={isPasswordValid ? "Confirm your new password" : "Fix password requirements first"}
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
@@ -143,17 +124,18 @@ useEffect(() => {
             disabled={!isPasswordValid || status === "loading"}
             required
           />
-          {isPasswordValid && error && (
-            <p className="text-red-500 text-sm mt-1">{error}</p>
-          )}
+
+          {validationError && 
+            <p className="text-red-500 text-sm mt-1">{validationError}</p>
+          }
         </div>
 
             <button
               type="submit"
               className="auth-btn"
-              disabled={!!error || !password || !confirmPassword || !userId || status === "loading"}
+              disabled={!!validationError || !password || !confirmPassword || !userId || status === "loading"}
             >
-                {status === "loading" ? "Processing..." : "Reset Passowrd"}
+                {status === "loading" ? "Processing..." : "Reset Password"}
             </button>
           </form>
         </div>
