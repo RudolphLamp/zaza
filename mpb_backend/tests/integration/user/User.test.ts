@@ -15,9 +15,14 @@ type RegisterUserRecord = {
   updated_at: Date;
 };
 
+type LoginUserRecord = RegisterUserRecord & {
+  password_hash: string;
+};
+
 const mockPrisma = {
   user: {
     findMany: jest.fn() as any,
+    findUnique: jest.fn() as any,
   },
   role: {
     findFirst: jest.fn() as any,
@@ -69,9 +74,12 @@ describe("User register route", () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    process.env.ACCESS_TOKEN_SECRET = "test-access-secret";
+    process.env.REFRESH_TOKEN_SECRET = "test-refresh-secret";
     mockPrisma.$transaction.mockReset();
     mockPrisma.role.findFirst.mockReset();
     mockPrisma.user.findMany.mockReset();
+    mockPrisma.user.findUnique.mockReset();
     mockPrisma.userRole.findMany.mockReset();
     (bcrypt.hash as any).mockResolvedValue("hashed-password");
   });
@@ -213,5 +221,144 @@ describe("User register route", () => {
 
     expect(res.status).toBe(500);
     expect(res.body).toEqual({ error: "Registration failed" });
+  });
+
+  it("returns 200 with tokens, roles, and public profile fields on successful login", async () => {
+    const loginUser: LoginUserRecord = {
+      south_african_id: "9001015001081",
+      first_name: "Atidaishe",
+      last_name: "Mupanemunda",
+      email: "mups@example.com",
+      phone_number: "0821234567",
+      home_address: "123 Silver Lakes, Pretoria",
+      status: "active",
+      created_at: new Date("2026-03-15T17:37:30.558Z"),
+      updated_at: new Date("2026-03-15T17:37:30.558Z"),
+      password_hash: "stored-password-hash",
+    };
+
+    mockPrisma.user.findUnique = (jest.fn() as any).mockResolvedValue(loginUser);
+    mockPrisma.userRole.findMany = (jest.fn() as any).mockResolvedValue([
+      { role: { name: "Resident" } },
+    ]);
+    (bcrypt.compare as any)
+      .mockResolvedValueOnce(true);
+    mockPrisma.$transaction.mockImplementation(async (callback: any) => {
+      const tx = {
+        user: {
+          update: (jest.fn() as any).mockResolvedValue({}),
+        },
+        auditLog: {
+          create: (jest.fn() as any).mockResolvedValue({}),
+        },
+      };
+
+      return callback(tx);
+    });
+
+    const res = await request(app).post("/api/users/login").send({
+      email: "MUPS@example.com",
+      password: "StrongP@ss1",
+    });
+
+    expect(res.status).toBe(200);
+    expect(res.body).toHaveProperty("accessToken");
+    expect(res.body).toHaveProperty("refreshToken");
+    expect(res.body.roles).toEqual(["Resident"]);
+    expect(res.body.user).toEqual({
+      south_african_id: "9001015001081",
+      first_name: "Atidaishe",
+      last_name: "Mupanemunda",
+      email: "mups@example.com",
+      phone_number: "0821234567",
+      home_address: "123 Silver Lakes, Pretoria",
+      status: "active",
+      created_at: "2026-03-15T17:37:30.558Z",
+      updated_at: "2026-03-15T17:37:30.558Z",
+    });
+    expect(bcrypt.compare).toHaveBeenCalledWith(
+      "StrongP@ss1",
+      "stored-password-hash"
+    );
+  });
+
+  it("returns 400 when login input is incomplete", async () => {
+    const res = await request(app).post("/api/users/login").send({
+      email: "mups@example.com",
+    });
+
+    expect(res.status).toBe(400);
+    expect(res.body).toEqual({ error: "email and password are required" });
+  });
+
+  it("returns 400 for invalid login email format", async () => {
+    const res = await request(app).post("/api/users/login").send({
+      email: "not-an-email",
+      password: "StrongP@ss1",
+    });
+
+    expect(res.status).toBe(400);
+    expect(res.body).toEqual({ error: "Invalid email format" });
+  });
+
+  it("returns 401 when the user does not exist", async () => {
+    mockPrisma.user.findUnique = (jest.fn() as any).mockResolvedValue(null);
+    (bcrypt.compare as any).mockResolvedValueOnce(false);
+
+    const res = await request(app).post("/api/users/login").send({
+      email: "mups@example.com",
+      password: "StrongP@ss1",
+    });
+
+    expect(res.status).toBe(401);
+    expect(res.body).toEqual({ error: "Invalid credentials" });
+  });
+
+  it("returns 401 when the password is incorrect", async () => {
+    mockPrisma.user.findUnique = (jest.fn() as any).mockResolvedValue({
+      south_african_id: "9001015001081",
+      first_name: "Atidaishe",
+      last_name: "Mupanemunda",
+      email: "mups@example.com",
+      phone_number: "0821234567",
+      home_address: "123 Silver Lakes, Pretoria",
+      status: "active",
+      created_at: new Date("2026-03-15T17:37:30.558Z"),
+      updated_at: new Date("2026-03-15T17:37:30.558Z"),
+      password_hash: "stored-password-hash",
+    } satisfies LoginUserRecord);
+    (bcrypt.compare as any).mockResolvedValueOnce(false);
+
+    const res = await request(app).post("/api/users/login").send({
+      email: "mups@example.com",
+      password: "WrongP@ss1",
+    });
+
+    expect(res.status).toBe(401);
+    expect(res.body).toEqual({ error: "Invalid credentials" });
+  });
+
+  it("returns 403 when the account is inactive", async () => {
+    mockPrisma.user.findUnique = (jest.fn() as any).mockResolvedValue({
+      south_african_id: "9001015001081",
+      first_name: "Atidaishe",
+      last_name: "Mupanemunda",
+      email: "mups@example.com",
+      phone_number: "0821234567",
+      home_address: "123 Silver Lakes, Pretoria",
+      status: "inactive",
+      created_at: new Date("2026-03-15T17:37:30.558Z"),
+      updated_at: new Date("2026-03-15T17:37:30.558Z"),
+      password_hash: "stored-password-hash",
+    } satisfies LoginUserRecord);
+    (bcrypt.compare as any).mockResolvedValueOnce(true);
+
+    const res = await request(app).post("/api/users/login").send({
+      email: "mups@example.com",
+      password: "StrongP@ss1",
+    });
+
+    expect(res.status).toBe(403);
+    expect(res.body).toEqual({ error: "ACCOUNT_INACTIVE" });
   });
 });
