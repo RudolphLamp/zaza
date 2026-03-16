@@ -144,18 +144,26 @@ useEffect(() => {
       {/* Hero Panel */}
       <div className="auth-hero-panel">
         <div>
+        <div className="flex items-center gap-3 mb-16">
+        <div className="auth-logo-badge">
+         M</div>
+        <span className="auth-logo-text">
+         MISP.
+            </span>
+          </div>
           <div className="auth-secure-badge">Final Step</div>
           <h1 className="auth-title">Security is our top priority</h1>
           <p className="auth-subtitle">
             Almost there! Enter your new password to regain access to your account.
           </p>
         </div>
-
         </div>
+        <div className="auth-form-panel flex items-center-justify center min-h-screen"> 
 
         <Suspense fallback={<div>Loading...</div>}>
         <PasswordResetForm/>
         </Suspense>
+        </div>
         </div>
         );
     }
