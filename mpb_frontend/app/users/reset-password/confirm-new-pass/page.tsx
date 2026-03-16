@@ -4,12 +4,6 @@ import React, { useState, useEffect,Suspense } from "react";
 import { useSearchParams ,useRouter } from "next/navigation"; 
 import Link from "next/link";
 
-
-/*export default function ConfirmNewPassPage() {
-  const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
-  const [error, setError] = useState("");*/
-
 function PasswordResetForm() {
     const searchParams = useSearchParams();
     const router = useRouter();
@@ -79,13 +73,10 @@ useEffect(() => {
           <p className="text-sm text-gray-500 mt-4">Redirecting you to login...</p>
         </div>
       </div>
-
-            )
+      )
             ;
         }
-
         return(
-
             <div className = "auth-panel">
              <div className="auth-form-card">
           <h2 className="auth-heading text-left">Set New Password</h2>
@@ -106,6 +97,26 @@ useEffect(() => {
               />
             </div>
 
+            {/*Password criteria (to be replaced with live) */}
+        <div className="mt-2 p-3 bg-blue-50/50 border border-blue-100 rounded-lg">
+        <p className="text-[11px] font-semibold text-blue-700 uppercase tracking-wider mb-2">
+        Password Requirements:
+        </p>
+        <ul className="grid grid-cols-2 gap-x-4 gap-y-1">
+        <li className="text-xs text-slate-600 flex items-center gap-1.5">
+        <span className="w-1 h-1 bg-slate-400 rounded-full" /> Min. 8 characters
+        </li>
+        <li className="text-xs text-slate-600 flex items-center gap-1.5">
+        <span className="w-1 h-1 bg-slate-400 rounded-full" /> At least 1 Uppercase letter
+        </li>
+        <li className="text-xs text-slate-600 flex items-center gap-1.5">
+        <span className="w-1 h-1 bg-slate-400 rounded-full" /> At least 1 Number
+        </li>
+        <li className="text-xs text-slate-600 flex items-center gap-1.5">
+        <span className="w-1 h-1 bg-slate-400 rounded-full" /> At least 1 Special character
+        </li>
+        </ul>
+    </div>
             <div className="space-y-2">
               <label className="auth-label">Confirm Password</label>
               <input
