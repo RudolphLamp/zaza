@@ -17,6 +17,11 @@ function PasswordResetForm() {
   const[status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const[apiMessage, setApiMessage] = useState("");
 
+    
+  const isPasswordValid = password.length >= 8 &&
+  /[A-Z]/.test(password) &&
+    /[0-9]/.test(password) &&
+    /[!@#$%^&*(),.?":{}|<>]/.test(password);
  
 
 useEffect(() => {
@@ -25,6 +30,7 @@ useEffect(() => {
     const hasCaps = /[A-Z]/.test(password);
     const hasNumber = /[0-9]/.test(password);
     const hasSpecial = /[!@#$%^&*(),.?":{}|<>]/.test(password);
+    
 
     if (password && !minLength) {
       setError("Password must be at least 8 characters long.");
@@ -124,21 +130,23 @@ useEffect(() => {
               ))}
             </div>
 
-            <div className="space-y-2">
-              <label className="auth-label">Confirm Password</label>
-              <input
-                type="password"
-                className={`auth-input ${error && confirmPassword ? "border-red-500" : ""}`}
-                placeholder="********"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                disabled = {status === "loading"}
-                required
-              />
-              {/* This displays the live error message */}
-              {error && <p className="text-red-500 text-sm mt-1">{error}</p>}
-              {status === "error" && <p className="text-red-500 text-sm mt-1">{apiMessage}</p>}
-            </div>
+            {/* 2. THE CONDITIONAL FIELD: Confirm Password */}
+        <div className={`space-y-2 transition-opacity duration-500 ${isPasswordValid ? "opacity-100" : "opacity-50 cursor-not-allowed"}`}>
+          <label className="auth-label">Confirm Password</label>
+          <input
+            type="password"
+            className={`auth-input ${error && confirmPassword ? "border-red-500" : ""}`}
+            placeholder={isPasswordValid ? "Confirm your new password" : "Fix password requirements first"}
+            value={confirmPassword}
+            onChange={(e) => setConfirmPassword(e.target.value)}
+            // Only enabled if isPasswordValid is true
+            disabled={!isPasswordValid || status === "loading"}
+            required
+          />
+          {isPasswordValid && error && (
+            <p className="text-red-500 text-sm mt-1">{error}</p>
+          )}
+        </div>
 
             <button
               type="submit"
@@ -152,7 +160,7 @@ useEffect(() => {
       </div>    
 
         );
-    }
+            }
 
     export default function ConfirmNewPassPage() {
         return(
