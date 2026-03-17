@@ -45,7 +45,7 @@ describe("User handler unit tests", () => {
     process.env.REFRESH_TOKEN_SECRET = "test-refresh-secret";
   });
 
-  it("getUsers returns sanitized public user records", async () => {
+  it("getUsers returns multiple sanitized public user records", async () => {
     mockPrisma.user.findMany.mockResolvedValue([
       {
         south_african_id: "9001015001081",
@@ -57,6 +57,18 @@ describe("User handler unit tests", () => {
         status: "active",
         created_at: new Date("2026-03-16T08:00:00.000Z"),
         updated_at: new Date("2026-03-16T09:00:00.000Z"),
+      },
+      {
+        south_african_id: "8505205123085",
+        first_name: "Thabo",
+        last_name: "Dlamini",
+        email: "thabo@example.com",
+        phone_number: null,
+        home_address: null,
+        status: "inactive",
+        created_at: new Date("2026-03-16T10:00:00.000Z"),
+        updated_at: new Date("2026-03-16T11:00:00.000Z"),
+        password_hash: "should-not-leak",
       },
     ]);
 
@@ -77,7 +89,31 @@ describe("User handler unit tests", () => {
         created_at: "2026-03-16T08:00:00.000Z",
         updated_at: "2026-03-16T09:00:00.000Z",
       },
+      {
+        south_african_id: "8505205123085",
+        first_name: "Thabo",
+        last_name: "Dlamini",
+        email: "thabo@example.com",
+        phone_number: null,
+        home_address: null,
+        status: "inactive",
+        created_at: "2026-03-16T10:00:00.000Z",
+        updated_at: "2026-03-16T11:00:00.000Z",
+      },
     ]);
+    expect(res.json.mock.calls[0][0][1]).not.toHaveProperty("password_hash");
+  });
+
+  it("getUsers returns 500 when the database query fails", async () => {
+    mockPrisma.user.findMany.mockRejectedValue(new Error("db failed"));
+    const res = createMockRes();
+
+    await getUsers({} as any, res);
+
+    expect(res.status).toHaveBeenCalledWith(500);
+    expect(res.json).toHaveBeenCalledWith({
+      error: "Failed to fetch users",
+    });
   });
 
   it("verifyOtp always returns OTP_DISABLED for demo mode", async () => {
