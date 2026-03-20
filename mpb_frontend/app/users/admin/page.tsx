@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import React from "react";
+import React, { useMemo, useState } from "react";
 
 type UserRow = {
   userId: string;
@@ -16,6 +16,11 @@ type UserRow = {
 
 // This page will fetch the users first later
 export default function AdminPortalPage() {
+  const [searchQuery, setSearchQuery] = useState("");
+  const [roleFilter, setRoleFilter] = useState<"All" | UserRow["role"]>("All");
+  const [statusFilter, setStatusFilter] = useState<"All" | UserRow["status"]>("All");
+  const [sortBy, setSortBy] = useState<"created-desc" | "created-asc" | "role-asc">("created-desc");
+
   // Replace with real data from your API later
   const users: UserRow[] = [
     {
@@ -59,6 +64,36 @@ export default function AdminPortalPage() {
       lastLogin: "2026-02-28 17:46",
     },
   ];
+
+  const filteredUsers = useMemo(() => {
+    const normalizedQuery = searchQuery.trim().toLowerCase();
+
+    const results = users.filter((user) => {
+      const matchesSearch =
+        normalizedQuery.length === 0 ||
+        user.fullName.toLowerCase().includes(normalizedQuery) ||
+        user.email.toLowerCase().includes(normalizedQuery) ||
+        user.userId.toLowerCase().includes(normalizedQuery) ||
+        user.southAfricanId.toLowerCase().includes(normalizedQuery);
+
+      const matchesRole = roleFilter === "All" || user.role === roleFilter;
+      const matchesStatus = statusFilter === "All" || user.status === statusFilter;
+
+      return matchesSearch && matchesRole && matchesStatus;
+    });
+
+    const sorted = [...results];
+
+    if (sortBy === "created-desc") {
+      sorted.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+    } else if (sortBy === "created-asc") {
+      sorted.sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
+    } else {
+      sorted.sort((a, b) => a.role.localeCompare(b.role));
+    }
+
+    return sorted;
+  }, [users, searchQuery, roleFilter, statusFilter, sortBy]);
 
   return (
     <>
@@ -109,6 +144,71 @@ export default function AdminPortalPage() {
             </p>
           </div>
 
+          <div className="px-3 md:px-4 mb-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3 md:gap-4">
+              <label className="input input-bordered bg-base-100 flex items-center gap-2 rounded-2xl h-12 xl:col-span-2">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  className="w-4 h-4 text-base-content/60"
+                >
+                  <path strokeLinecap="round" strokeLinejoin="round" d="m21 21-4.35-4.35m0 0A7.5 7.5 0 1 0 6 6a7.5 7.5 0 0 0 10.65 10.65Z" />
+                </svg>
+                <input
+                  type="text"
+                  className="grow"
+                  placeholder="Search name, email, user ID, or SA ID"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                />
+              </label>
+
+              <select
+                className="select select-bordered bg-base-100 rounded-2xl h-12 font-medium"
+                value={roleFilter}
+                onChange={(e) => setRoleFilter(e.target.value as "All" | UserRow["role"])}
+              >
+                <option value="All">All Roles</option>
+                <option value="Admin">Admin</option>
+                <option value="Artisan">Artisan</option>
+                <option value="Resident">Resident</option>
+                <option value="Worker">Worker</option>
+              </select>
+
+              <select
+                className="select select-bordered bg-base-100 rounded-2xl h-12 font-medium"
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value as "All" | UserRow["status"])}
+              >
+                <option value="All">All Statuses</option>
+                <option value="Active">Active</option>
+                <option value="Pending">Pending</option>
+                <option value="Suspended">Suspended</option>
+              </select>
+            </div>
+
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mt-3">
+              <p className="text-sm text-base-content/60 font-medium">
+                Showing {filteredUsers.length} of {users.length} users
+              </p>
+              <div className="flex items-center gap-2">
+                <span className="text-sm font-bold text-base-content/70">Sort by</span>
+                <select
+                  className="select select-bordered select-sm bg-base-100 rounded-xl font-medium"
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.target.value as "created-desc" | "created-asc" | "role-asc")}
+                >
+                  <option value="created-desc">Created (Newest)</option>
+                  <option value="created-asc">Created (Oldest)</option>
+                  <option value="role-asc">Role (A-Z)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
           <div className="overflow-x-auto rounded-3xl border border-base-300">
             <table className="table table-zebra w-full text-sm md:text-base">
               <thead className="bg-base-200/70 text-base-content">
@@ -123,7 +223,7 @@ export default function AdminPortalPage() {
                 </tr>
               </thead>
               <tbody>
-                {users.map((user) => (
+                {filteredUsers.map((user) => (
                   <tr key={user.userId}>
                     <td>
                       <div className="font-bold text-base-content">{user.fullName}</div>
@@ -153,6 +253,13 @@ export default function AdminPortalPage() {
                     <td className="font-medium text-base-content/80">{user.lastLogin}</td>
                   </tr>
                 ))}
+                {filteredUsers.length === 0 && (
+                  <tr>
+                    <td colSpan={7} className="text-center py-10 text-base-content/60 font-medium">
+                      No users match the current search and filters.
+                    </td>
+                  </tr>
+                )}
               </tbody>
             </table>
           </div>
