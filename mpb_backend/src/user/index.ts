@@ -40,7 +40,38 @@ type UserPublicRecord = {
   updated_at: Date | null;
 };
 
+type AdminUserListItem = {
+  south_african_id: string;
+  first_name: string;
+  last_name: string;
+  email: string;
+  roles: string[];
+  account_status: string | null;
+  created_at: string | null;
+  last_login_at: string | null;
+};
+
+type AdminUpdateResult = {
+  message: string;
+  user: {
+    south_african_id: string;
+    first_name: string;
+    last_name: string;
+    email: string;
+    roles?: string[];
+    account_status?: string | null;
+    updated_at: string | null;
+  };
+};
+
 class InvalidRefreshTokenError extends Error { }
+class AdminAuthorizationError extends Error {
+  statusCode: 401 | 403;
+  constructor(statusCode: 401 | 403, message: string) {
+    super(message);
+    this.statusCode = statusCode;
+  }
+}
 
 type RoleLookupClient = {
   userRole: {
@@ -184,8 +215,75 @@ function verifyRefreshToken(token: string): JwtPayload {
   return decoded as JwtPayload;
 }
 
-export const getUsers = async (_req: Request, res: Response) => {
+function getAccessTokenFromRequest(req: Request): string | null {
+  const authHeader = req.get("authorization");
+  if (typeof authHeader === "string" && /^Bearer\s+/i.test(authHeader)) {
+    const bearerToken = authHeader.replace(/^Bearer\s+/i, "").trim();
+    return bearerToken.length > 0 ? bearerToken : null;
+  }
+
+  return sanitizeText(req.body?.access_token);
+}
+
+async function verifyAdminAccess(req: Request): Promise<{ southAfricanId: string; roles: string[] }> {
+  const token = getAccessTokenFromRequest(req);
+  if (!token) {
+    throw new AdminAuthorizationError(401, "Unauthorized");
+  }
+
+  const accessSecret = getRequiredEnv("ACCESS_TOKEN_SECRET");
+  const decoded = jwt.verify(token, accessSecret);
+
+  if (typeof decoded === "string" || !decoded.sub || decoded.type !== "access") {
+    throw new AdminAuthorizationError(401, "Unauthorized");
+  }
+
+  const southAfricanId = String(decoded.sub);
+  const user = await prisma.user.findUnique({
+    where: { south_african_id: southAfricanId },
+    select: { south_african_id: true, status: true },
+  });
+
+  if (!user) {
+    throw new AdminAuthorizationError(401, "Unauthorized");
+  }
+
+  if (user.status !== "active") {
+    throw new AdminAuthorizationError(403, "Forbidden");
+  }
+
+  const roles = await getUserRoles(prisma, southAfricanId);
+  const isAdmin = roles.some((role) => role.toLowerCase() === "admin");
+  if (!isAdmin) {
+    throw new AdminAuthorizationError(403, "Forbidden");
+  }
+
+  return { southAfricanId, roles };
+}
+
+function handleAdminAuthorizationError(error: unknown, res: Response): boolean {
+  if (error instanceof jwt.TokenExpiredError) {
+    res.status(401).json({ error: "Unauthorized" });
+    return true;
+  }
+
+  if (error instanceof jwt.JsonWebTokenError) {
+    res.status(401).json({ error: "Unauthorized" });
+    return true;
+  }
+
+  if (error instanceof AdminAuthorizationError) {
+    res.status(error.statusCode).json({ error: error.message });
+    return true;
+  }
+
+  return false;
+}
+
+export const getUsers = async (req: Request, res: Response) => {
   try {
+    await verifyAdminAccess(req);
+
     const users = await prisma.user.findMany({
       select: {
         south_african_id: true,
@@ -203,8 +301,278 @@ export const getUsers = async (_req: Request, res: Response) => {
 
     return res.status(200).json(users.map(toPublicUser));
   } catch (error) {
+    if (handleAdminAuthorizationError(error, res)) {
+      return;
+    }
+
     console.error("GET /api/users failed:", error);
     return res.status(500).json({ error: "Failed to fetch users" });
+  }
+};
+
+export const getAdminUsers = async (req: Request, res: Response) => {
+  try {
+    await verifyAdminAccess(req);
+
+    const users = await prisma.user.findMany({
+      select: {
+        south_african_id: true,
+        first_name: true,
+        last_name: true,
+        email: true,
+        status: true,
+        created_at: true,
+        user_roles: {
+          select: {
+            role: {
+              select: {
+                name: true,
+              },
+            },
+          },
+          orderBy: {
+            role: {
+              name: "asc",
+            },
+          },
+        },
+        audit_logs: {
+          where: {
+            action: "USER_LOGIN",
+          },
+          select: {
+            created_at: true,
+          },
+          orderBy: {
+            created_at: "desc",
+          },
+          take: 1,
+        },
+      },
+      orderBy: {
+        created_at: "desc",
+      },
+    });
+
+    const responseUsers: AdminUserListItem[] = users.map((user) => ({
+      south_african_id: user.south_african_id,
+      first_name: user.first_name,
+      last_name: user.last_name,
+      email: user.email,
+      roles: user.user_roles.map((entry) => entry.role.name),
+      account_status: user.status ?? null,
+      created_at: user.created_at ? user.created_at.toISOString() : null,
+      last_login_at: user.audit_logs[0]?.created_at
+        ? user.audit_logs[0].created_at.toISOString()
+        : null,
+    }));
+
+    return res.status(200).json({ users: responseUsers });
+  } catch (error) {
+    if (handleAdminAuthorizationError(error, res)) {
+      return;
+    }
+
+    console.error("GET /api/users/admin/list failed:", error);
+    return res.status(500).json({ error: "Failed to fetch admin users" });
+  }
+};
+
+export const updateUserRoleAsAdmin = async (req: Request, res: Response) => {
+  const targetSouthAfricanId = sanitizeText(req.params?.southAfricanId);
+  const requestedRole = sanitizeText(req.body?.role);
+
+  if (!targetSouthAfricanId || !isValidSouthAfricanId(targetSouthAfricanId)) {
+    return res.status(400).json({ error: "Invalid south_african_id format" });
+  }
+
+  if (!requestedRole) {
+    return res.status(400).json({ error: "role is required" });
+  }
+
+  try {
+    const { southAfricanId: actorSouthAfricanId } = await verifyAdminAccess(req);
+
+    if (actorSouthAfricanId === targetSouthAfricanId) {
+      return res.status(403).json({ error: "Forbidden" });
+    }
+
+    const result = await prisma.$transaction(async (tx) => {
+      const targetUser = await tx.user.findUnique({
+        where: { south_african_id: targetSouthAfricanId },
+        select: {
+          south_african_id: true,
+          first_name: true,
+          last_name: true,
+          email: true,
+          updated_at: true,
+        },
+      });
+
+      if (!targetUser) {
+        return null;
+      }
+
+      const role = await tx.role.findFirst({
+        where: {
+          name: {
+            equals: requestedRole,
+            mode: "insensitive",
+          },
+        },
+        select: { role_id: true, name: true },
+      });
+
+      if (!role) {
+        throw new Error("INVALID_ROLE");
+      }
+
+      await tx.userRole.deleteMany({
+        where: { south_african_id: targetSouthAfricanId },
+      });
+
+      await tx.userRole.create({
+        data: {
+          south_african_id: targetSouthAfricanId,
+          role_id: role.role_id,
+        },
+      });
+
+      const touchedUser = await tx.user.update({
+        where: { south_african_id: targetSouthAfricanId },
+        data: { updated_at: new Date() },
+        select: { updated_at: true },
+      });
+
+      await logAudit(tx, actorSouthAfricanId, "ADMIN_USER_ROLE_CHANGED", req, {
+        targetSouthAfricanId,
+        assignedRole: role.name,
+      });
+
+      const refreshedRoles = await tx.userRole.findMany({
+        where: { south_african_id: targetSouthAfricanId },
+        include: { role: true },
+        orderBy: { role: { name: "asc" } },
+      });
+
+      const response: AdminUpdateResult = {
+        message: "User role updated successfully",
+        user: {
+          south_african_id: targetUser.south_african_id,
+          first_name: targetUser.first_name,
+          last_name: targetUser.last_name,
+          email: targetUser.email,
+          roles: refreshedRoles.map((entry) => entry.role.name),
+          updated_at: touchedUser.updated_at ? touchedUser.updated_at.toISOString() : null,
+        },
+      };
+
+      return response;
+    });
+
+    if (!result) {
+      return res.status(404).json({ error: "User not found" });
+    }
+
+    return res.status(200).json(result);
+  } catch (error) {
+    if (handleAdminAuthorizationError(error, res)) {
+      return;
+    }
+
+    if (error instanceof Error && error.message === "INVALID_ROLE") {
+      return res.status(400).json({ error: "Invalid role" });
+    }
+
+    console.error("PATCH /api/users/admin/:southAfricanId/role failed:", error);
+    return res.status(500).json({ error: "Failed to update user role" });
+  }
+};
+
+export const updateUserStatusAsAdmin = async (req: Request, res: Response) => {
+  const targetSouthAfricanId = sanitizeText(req.params?.southAfricanId);
+  const requestedStatusRaw = sanitizeText(req.body?.status);
+  const requestedStatus = requestedStatusRaw ? requestedStatusRaw.toLowerCase() : null;
+  const allowedStatuses = new Set(["active", "suspended"]);
+
+  if (!targetSouthAfricanId || !isValidSouthAfricanId(targetSouthAfricanId)) {
+    return res.status(400).json({ error: "Invalid south_african_id format" });
+  }
+
+  if (!requestedStatus || !allowedStatuses.has(requestedStatus)) {
+    return res.status(400).json({ error: "Invalid status value" });
+  }
+
+  try {
+    const { southAfricanId: actorSouthAfricanId } = await verifyAdminAccess(req);
+
+    if (actorSouthAfricanId === targetSouthAfricanId) {
+      return res.status(403).json({ error: "Forbidden" });
+    }
+
+    const updatedUser = await prisma.$transaction(async (tx) => {
+      const targetUser = await tx.user.findUnique({
+        where: { south_african_id: targetSouthAfricanId },
+        select: {
+          south_african_id: true,
+          first_name: true,
+          last_name: true,
+          email: true,
+        },
+      });
+
+      if (!targetUser) {
+        return null;
+      }
+
+      const user = await tx.user.update({
+        where: { south_african_id: targetSouthAfricanId },
+        data: {
+          status: requestedStatus,
+          updated_at: new Date(),
+        },
+        select: {
+          south_african_id: true,
+          first_name: true,
+          last_name: true,
+          email: true,
+          status: true,
+          updated_at: true,
+        },
+      });
+
+      await logAudit(tx, actorSouthAfricanId, "ADMIN_USER_STATUS_CHANGED", req, {
+        targetSouthAfricanId,
+        status: requestedStatus,
+      });
+
+      const response: AdminUpdateResult = {
+        message: "User status updated successfully",
+        user: {
+          south_african_id: user.south_african_id,
+          first_name: user.first_name,
+          last_name: user.last_name,
+          email: user.email,
+          account_status: user.status ?? null,
+          updated_at: user.updated_at ? user.updated_at.toISOString() : null,
+        },
+      };
+
+      return response;
+    });
+
+    if (!updatedUser) {
+      return res.status(404).json({ error: "User not found" });
+    }
+
+    return res.status(200).json(updatedUser);
+  } catch (error) {
+    if (handleAdminAuthorizationError(error, res)) {
+      return;
+    }
+
+    console.error("PATCH /api/users/admin/:southAfricanId/status failed:", error);
+    return res.status(500).json({ error: "Failed to update user status" });
   }
 };
 
@@ -660,6 +1028,9 @@ export const updateProfile = async (req: Request, res: Response) => {
 };
 
 router.get("/", getUsers);
+router.get("/admin/list", getAdminUsers);
+router.patch("/admin/:southAfricanId/role", updateUserRoleAsAdmin);
+router.patch("/admin/:southAfricanId/status", updateUserStatusAsAdmin);
 router.get("/get-profile", getProfile);
 router.put("/update-profile", updateProfile);
 router.post("/register", register);
