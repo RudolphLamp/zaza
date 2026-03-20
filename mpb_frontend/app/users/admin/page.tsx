@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 
 type UserRow = {
   userId: string;
@@ -78,6 +78,8 @@ export default function AdminPortalPage() {
   const [pendingRoleByUser, setPendingRoleByUser] = useState<Record<string, UserRow["role"]>>({});
   const [confirmAction, setConfirmAction] = useState<ConfirmAction>(null);
   const [detailsUserId, setDetailsUserId] = useState<string | null>(null);
+  const [isLoadingUsers, setIsLoadingUsers] = useState(true);
+  const [uiNotice, setUiNotice] = useState<{ type: "success" | "error"; message: string } | null>(null);
 
   const filteredUsers = useMemo(() => {
     const normalizedQuery = searchQuery.trim().toLowerCase();
@@ -121,6 +123,14 @@ export default function AdminPortalPage() {
 
   const applyConfirmedAction = () => {
     if (!confirmAction) return;
+    if (!confirmUser) {
+      setUiNotice({
+        type: "error",
+        message: "Action failed. The selected user could not be found.",
+      });
+      setConfirmAction(null);
+      return;
+    }
 
     setUsers((prevUsers) =>
       prevUsers.map((user) => {
@@ -139,10 +149,35 @@ export default function AdminPortalPage() {
         ...prev,
         [confirmAction.userId]: confirmAction.nextRole,
       }));
+      setUiNotice({
+        type: "success",
+        message: `${confirmUser.fullName}'s role was updated to ${confirmAction.nextRole} (local mock).`,
+      });
+    } else {
+      setUiNotice({
+        type: "success",
+        message:
+          confirmAction.nextStatus === "Suspended"
+            ? `${confirmUser.fullName} was suspended (local mock).`
+            : `${confirmUser.fullName} was activated (local mock).`,
+      });
     }
 
     setConfirmAction(null);
   };
+
+  useEffect(() => {
+    const loadTimer = setTimeout(() => setIsLoadingUsers(false), 450);
+    return () => clearTimeout(loadTimer);
+  }, []);
+
+  useEffect(() => {
+    if (!uiNotice) return;
+    const noticeTimer = setTimeout(() => setUiNotice(null), 3500);
+    return () => clearTimeout(noticeTimer);
+  }, [uiNotice]);
+
+  const hasFilters = searchQuery.trim().length > 0 || roleFilter !== "All" || statusFilter !== "All";
 
   return (
     <>
@@ -189,9 +224,21 @@ export default function AdminPortalPage() {
               Registered Users
             </h2>
             <p className="text-sm md:text-base text-base-content/60 font-medium mt-1">
-              Snapshot of user identity, role assignment, and account activity.
+              Identity, role assignment, and account activity at a glance.
             </p>
           </div>
+
+          {uiNotice && (
+            <div className="px-3 md:px-4 mb-4">
+              <div
+                className={`alert rounded-2xl ${
+                  uiNotice.type === "success" ? "alert-success" : "alert-error"
+                }`}
+              >
+                <span className="font-medium">{uiNotice.message}</span>
+              </div>
+            </div>
+          )}
 
           <div className="px-3 md:px-4 mb-6">
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3 md:gap-4">
@@ -241,7 +288,7 @@ export default function AdminPortalPage() {
 
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mt-3">
               <p className="text-sm text-base-content/60 font-medium">
-                Showing {filteredUsers.length} of {users.length} users
+                Showing {filteredUsers.length} of {users.length} {users.length === 1 ? "user" : "users"}
               </p>
               <div className="flex items-center gap-2">
                 <span className="text-sm font-bold text-base-content/70">Sort by</span>
@@ -258,6 +305,30 @@ export default function AdminPortalPage() {
             </div>
           </div>
 
+          {isLoadingUsers ? (
+            <div className="px-3 md:px-4">
+              <div className="rounded-3xl border border-base-300 p-8 md:p-10 bg-base-100">
+                <div className="flex items-center gap-3 mb-6">
+                  <span className="loading loading-spinner loading-md text-primary" />
+                  <p className="font-semibold text-base-content/70">Loading admin users...</p>
+                </div>
+                <div className="space-y-3">
+                  <div className="h-10 bg-base-200 rounded-xl animate-pulse" />
+                  <div className="h-10 bg-base-200 rounded-xl animate-pulse" />
+                  <div className="h-10 bg-base-200 rounded-xl animate-pulse" />
+                </div>
+              </div>
+            </div>
+          ) : users.length === 0 ? (
+            <div className="px-3 md:px-4">
+              <div className="rounded-3xl border border-base-300 p-10 md:p-12 text-center bg-base-100">
+                <h3 className="text-xl md:text-2xl font-extrabold text-base-content">No users available yet</h3>
+                <p className="text-base-content/60 font-medium mt-2">
+                  User records will appear here once they are loaded from the backend.
+                </p>
+              </div>
+            </div>
+          ) : (
           <div className="overflow-x-auto rounded-3xl border border-base-300">
             <table className="table table-zebra w-full text-sm md:text-base">
               <thead className="bg-base-200/70 text-base-content">
@@ -365,14 +436,30 @@ export default function AdminPortalPage() {
                 ))}
                 {filteredUsers.length === 0 && (
                   <tr>
-                    <td colSpan={8} className="text-center py-10 text-base-content/60 font-medium">
-                      No users match the current search and filters.
+                    <td colSpan={8} className="text-center py-10">
+                      <p className="text-base-content/60 font-medium mb-3">
+                        No users match the current search and filters.
+                      </p>
+                      {hasFilters && (
+                        <button
+                          type="button"
+                          className="btn btn-sm btn-outline rounded-xl"
+                          onClick={() => {
+                            setSearchQuery("");
+                            setRoleFilter("All");
+                            setStatusFilter("All");
+                          }}
+                        >
+                          Clear Search and Filters
+                        </button>
+                      )}
                     </td>
                   </tr>
                 )}
               </tbody>
             </table>
           </div>
+          )}
         </section>
       </div>
 
