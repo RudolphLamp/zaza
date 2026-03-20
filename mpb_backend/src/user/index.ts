@@ -310,6 +310,16 @@ export const getUsers = async (req: Request, res: Response) => {
   }
 };
 
+/**
+ * Admin endpoint: list users for admin management views.
+ * Auth:
+ * - Requires valid access token (Bearer token preferred).
+ * - Requires authenticated user with Admin role from server-side DB lookup.
+ * Responses:
+ * - 200: { users: AdminUserListItem[] }
+ * - 401: Unauthorized (missing/invalid/expired token)
+ * - 403: Forbidden (authenticated but not allowed)
+ */
 export const getAdminUsers = async (req: Request, res: Response) => {
   try {
     await verifyAdminAccess(req);
@@ -378,6 +388,17 @@ export const getAdminUsers = async (req: Request, res: Response) => {
   }
 };
 
+/**
+ * Admin endpoint: replace a target user's role assignment.
+ * Auth:
+ * - Admin-only, validated server-side via verifyAdminAccess.
+ * Request:
+ * - params.southAfricanId: target user id (13 digits)
+ * - body.role: role name (must exist in roles table)
+ * Responses:
+ * - 200: AdminUpdateResult
+ * - 400/401/403/404 for validation/auth/not-found cases
+ */
 export const updateUserRoleAsAdmin = async (req: Request, res: Response) => {
   const targetSouthAfricanId = sanitizeText(req.params?.southAfricanId);
   const requestedRole = sanitizeText(req.body?.role);
@@ -489,6 +510,17 @@ export const updateUserRoleAsAdmin = async (req: Request, res: Response) => {
   }
 };
 
+/**
+ * Admin endpoint: update a target user's account status.
+ * Auth:
+ * - Admin-only, validated server-side via verifyAdminAccess.
+ * Request:
+ * - params.southAfricanId: target user id (13 digits)
+ * - body.status: "active" | "suspended"
+ * Responses:
+ * - 200: AdminUpdateResult
+ * - 400/401/403/404 for validation/auth/not-found cases
+ */
 export const updateUserStatusAsAdmin = async (req: Request, res: Response) => {
   const targetSouthAfricanId = sanitizeText(req.params?.southAfricanId);
   const requestedStatusRaw = sanitizeText(req.body?.status);

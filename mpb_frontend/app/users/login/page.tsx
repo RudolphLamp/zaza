@@ -7,7 +7,7 @@ import React, { useState } from "react";
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:3001";
 
 function getRouteByRoles(roles: string[]): string {
-  if (roles.includes("Admin")) return "/admin";
+  if (roles.includes("Admin")) return "/dashboard";
   if (roles.includes("Artisan")) return "/dispatch";
   if (roles.includes("Worker")) return "/field-ops";
   if (roles.includes("Resident")) return "/dashboard";
