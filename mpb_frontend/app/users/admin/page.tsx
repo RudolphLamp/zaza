@@ -14,15 +14,26 @@ type UserRow = {
   lastLogin: string;
 };
 
+type ConfirmAction =
+  | {
+      type: "role";
+      userId: string;
+      nextRole: UserRow["role"];
+    }
+  | {
+      type: "status";
+      userId: string;
+      nextStatus: "Active" | "Suspended";
+    }
+  | null;
+
 // This page will fetch the users first later
 export default function AdminPortalPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [roleFilter, setRoleFilter] = useState<"All" | UserRow["role"]>("All");
   const [statusFilter, setStatusFilter] = useState<"All" | UserRow["status"]>("All");
   const [sortBy, setSortBy] = useState<"created-desc" | "created-asc" | "role-asc">("created-desc");
-
-  // Replace with real data from your API later
-  const users: UserRow[] = [
+  const [users, setUsers] = useState<UserRow[]>([
     {
       userId: "USR-0001",
       fullName: "Anele Khumalo",
@@ -63,7 +74,10 @@ export default function AdminPortalPage() {
       createdAt: "2025-02-12",
       lastLogin: "2026-02-28 17:46",
     },
-  ];
+  ]);
+  const [pendingRoleByUser, setPendingRoleByUser] = useState<Record<string, UserRow["role"]>>({});
+  const [confirmAction, setConfirmAction] = useState<ConfirmAction>(null);
+  const [detailsUserId, setDetailsUserId] = useState<string | null>(null);
 
   const filteredUsers = useMemo(() => {
     const normalizedQuery = searchQuery.trim().toLowerCase();
@@ -94,6 +108,41 @@ export default function AdminPortalPage() {
 
     return sorted;
   }, [users, searchQuery, roleFilter, statusFilter, sortBy]);
+
+  const confirmUser = useMemo(
+    () => (confirmAction ? users.find((user) => user.userId === confirmAction.userId) ?? null : null),
+    [users, confirmAction],
+  );
+
+  const detailsUser = useMemo(
+    () => (detailsUserId ? users.find((user) => user.userId === detailsUserId) ?? null : null),
+    [users, detailsUserId],
+  );
+
+  const applyConfirmedAction = () => {
+    if (!confirmAction) return;
+
+    setUsers((prevUsers) =>
+      prevUsers.map((user) => {
+        if (user.userId !== confirmAction.userId) return user;
+
+        if (confirmAction.type === "role") {
+          return { ...user, role: confirmAction.nextRole };
+        }
+
+        return { ...user, status: confirmAction.nextStatus };
+      }),
+    );
+
+    if (confirmAction.type === "role") {
+      setPendingRoleByUser((prev) => ({
+        ...prev,
+        [confirmAction.userId]: confirmAction.nextRole,
+      }));
+    }
+
+    setConfirmAction(null);
+  };
 
   return (
     <>
@@ -220,6 +269,7 @@ export default function AdminPortalPage() {
                   <th className="font-extrabold">Status</th>
                   <th className="font-extrabold">Created</th>
                   <th className="font-extrabold">Last Login</th>
+                  <th className="font-extrabold text-right">Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -251,11 +301,71 @@ export default function AdminPortalPage() {
                     </td>
                     <td className="font-medium text-base-content/80">{user.createdAt}</td>
                     <td className="font-medium text-base-content/80">{user.lastLogin}</td>
+                    <td>
+                      <div className="flex flex-col items-end gap-2 min-w-[230px]">
+                        <div className="flex items-center gap-2">
+                          <select
+                            className="select select-bordered select-xs bg-base-100 rounded-lg font-medium w-28"
+                            value={pendingRoleByUser[user.userId] ?? user.role}
+                            onChange={(e) =>
+                              setPendingRoleByUser((prev) => ({
+                                ...prev,
+                                [user.userId]: e.target.value as UserRow["role"],
+                              }))
+                            }
+                          >
+                            <option value="Admin">Admin</option>
+                            <option value="Artisan">Artisan</option>
+                            <option value="Resident">Resident</option>
+                            <option value="Worker">Worker</option>
+                          </select>
+                          <button
+                            type="button"
+                            className="btn btn-xs btn-outline rounded-lg"
+                            disabled={(pendingRoleByUser[user.userId] ?? user.role) === user.role}
+                            onClick={() =>
+                              setConfirmAction({
+                                type: "role",
+                                userId: user.userId,
+                                nextRole: pendingRoleByUser[user.userId] ?? user.role,
+                              })
+                            }
+                          >
+                            Change Role
+                          </button>
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            className={`btn btn-xs rounded-lg ${
+                              user.status === "Suspended" ? "btn-success" : "btn-warning"
+                            }`}
+                            onClick={() =>
+                              setConfirmAction({
+                                type: "status",
+                                userId: user.userId,
+                                nextStatus: user.status === "Suspended" ? "Active" : "Suspended",
+                              })
+                            }
+                          >
+                            {user.status === "Suspended" ? "Activate" : "Suspend"}
+                          </button>
+                          <button
+                            type="button"
+                            className="btn btn-xs btn-ghost rounded-lg"
+                            onClick={() => setDetailsUserId(user.userId)}
+                          >
+                            View Details
+                          </button>
+                        </div>
+                      </div>
+                    </td>
                   </tr>
                 ))}
                 {filteredUsers.length === 0 && (
                   <tr>
-                    <td colSpan={7} className="text-center py-10 text-base-content/60 font-medium">
+                    <td colSpan={8} className="text-center py-10 text-base-content/60 font-medium">
                       No users match the current search and filters.
                     </td>
                   </tr>
@@ -265,6 +375,71 @@ export default function AdminPortalPage() {
           </div>
         </section>
       </div>
+
+      {confirmAction && confirmUser && (
+        <div className="modal modal-open">
+          <div className="modal-box rounded-3xl border border-base-300">
+            <h3 className="font-extrabold text-xl text-base-content">
+              Confirm Admin Action
+            </h3>
+            <p className="py-3 text-base-content/80">
+              {confirmAction.type === "role"
+                ? `Change ${confirmUser.fullName}'s role from ${confirmUser.role} to ${confirmAction.nextRole}?`
+                : confirmAction.nextStatus === "Suspended"
+                  ? `Suspend ${confirmUser.fullName}'s account? They will lose access until reactivated.`
+                  : `Activate ${confirmUser.fullName}'s account and restore access?`}
+            </p>
+            <p className="text-xs text-base-content/60">
+              This is currently a local mock action and does not call the backend yet.
+            </p>
+            <div className="modal-action">
+              <button type="button" className="btn btn-ghost rounded-xl" onClick={() => setConfirmAction(null)}>
+                Cancel
+              </button>
+              <button
+                type="button"
+                className={`btn rounded-xl ${
+                  confirmAction.type === "status" && confirmAction.nextStatus === "Suspended"
+                    ? "btn-warning"
+                    : "btn-primary"
+                }`}
+                onClick={applyConfirmedAction}
+              >
+                Confirm
+              </button>
+            </div>
+          </div>
+          <button type="button" className="modal-backdrop" onClick={() => setConfirmAction(null)}>
+            Close
+          </button>
+        </div>
+      )}
+
+      {detailsUser && (
+        <div className="modal modal-open">
+          <div className="modal-box rounded-3xl border border-base-300">
+            <h3 className="font-extrabold text-xl text-base-content">User Details</h3>
+            <div className="mt-4 space-y-2 text-sm md:text-base">
+              <p><span className="font-bold">Name:</span> {detailsUser.fullName}</p>
+              <p><span className="font-bold">Email:</span> {detailsUser.email}</p>
+              <p><span className="font-bold">User ID:</span> {detailsUser.userId}</p>
+              <p><span className="font-bold">South African ID:</span> {detailsUser.southAfricanId}</p>
+              <p><span className="font-bold">Role:</span> {detailsUser.role}</p>
+              <p><span className="font-bold">Status:</span> {detailsUser.status}</p>
+              <p><span className="font-bold">Created:</span> {detailsUser.createdAt}</p>
+              <p><span className="font-bold">Last Login:</span> {detailsUser.lastLogin}</p>
+            </div>
+            <div className="modal-action">
+              <button type="button" className="btn btn-primary rounded-xl" onClick={() => setDetailsUserId(null)}>
+                Close
+              </button>
+            </div>
+          </div>
+          <button type="button" className="modal-backdrop" onClick={() => setDetailsUserId(null)}>
+            Close
+          </button>
+        </div>
+      )}
     </>
   );
 }
