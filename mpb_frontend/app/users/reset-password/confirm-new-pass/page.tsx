@@ -1,8 +1,7 @@
 "use client";
 
-import React, { useState, useEffect,Suspense, useMemo, use } from "react";
-import { useSearchParams ,useRouter } from "next/navigation"; 
-import Link from "next/link";
+import React, { useState, Suspense, useMemo } from "react";
+import { useSearchParams, useRouter } from "next/navigation";
 import { CheckCircle } from "lucide-react";
 
 function PasswordResetForm() {
@@ -37,19 +36,19 @@ const isPasswordValid = useMemo(() => criteria.every(item => item.met), [criteri
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!userId) {
+      setStatus("error");
+      setApiMessage("Missing verification details. Please restart the reset flow.");
+      return;
+    }
     setStatus("loading");
 
     setTimeout(() => {
-            if (userId)
-            {setStatus("success")
-                setApiMessage("Your password has been reset successfully! Redirecting to login...");
-                setTimeout(() => {
-                    router.push("/users/login");
-                }, 3000);
-            }else
-            {
-                setStatus("error");
-                setApiMessage("Failed to reset password. Please try again.");}
+            setStatus("success");
+            setApiMessage("Your password has been reset successfully! Redirecting to login...");
+            setTimeout(() => {
+                router.push("/users/login");
+            }, 3000);
             }, 3000);
         };
 
@@ -165,7 +164,7 @@ const isPasswordValid = useMemo(() => criteria.every(item => item.met), [criteri
           </p>
         </div>
         </div>
-        <div className="auth-form-panel flex items-center-justify center min-h-screen"> 
+        <div className="auth-form-panel flex items-center justify-center min-h-screen"> 
 
         <Suspense fallback={<div>Loading...</div>}>
         <PasswordResetForm/>
