@@ -94,7 +94,7 @@ export class ApiClient {
         err.isUnauthorized = true;
         throw err;
       }
-      if (!res.ok) throw new Error(`${res.status} ${res.statusText}: ${res.text}`);
+      if (!res.ok) throw new Error(`${res.status} ${res.statusText}: ${await res.text()}`);
       return res.json() as Promise<T>;
     };
 
