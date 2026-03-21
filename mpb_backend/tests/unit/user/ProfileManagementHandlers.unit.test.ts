@@ -128,4 +128,15 @@ describe("Profile management handler unit tests", () => {
     expect(res.status).toHaveBeenCalledWith(200);
     expect(res.json).toHaveBeenCalledWith(profile);
   });
+
+  it("updateProfile returns 401 when access_token is missing", async () => {
+    const res = createMockRes();
+
+    await updateProfile({ body: {} } as any, res);
+
+    expect(res.status).toHaveBeenCalledWith(401);
+    expect(res.json).toHaveBeenCalledWith({
+      error: "Missing access_token in request body",
+    });
+  });
 });
