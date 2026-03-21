@@ -4,8 +4,6 @@ import React, { useState, Suspense, useMemo } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { CheckCircle } from "lucide-react";
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:3001";
-
 function PasswordResetForm() {
     const searchParams = useSearchParams();
     const router = useRouter();
@@ -17,17 +15,12 @@ function PasswordResetForm() {
   const[status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const[apiMessage, setApiMessage] = useState("");
 
-  const criteria = useMemo(
-    () => [
-      { label: "At least 8 characters", met: password.length >= 8 },
-      { label: "At most 72 characters", met: password.length <= 72 },
-      { label: "At least 1 lowercase letter", met: /[a-z]/.test(password) },
-      { label: "At least 1 uppercase letter", met: /[A-Z]/.test(password) },
-      { label: "At least 1 number", met: /\d/.test(password) },
-      { label: "At least 1 special character", met: /[^A-Za-z\d]/.test(password) },
-    ],
-    [password]
-  );
+     const criteria =  useMemo(() => [
+    { label: "At least 8 characters", met: password.length >= 8 },
+    { label: "At least 1 uppercase letter", met: /[A-Z]/.test(password) },
+    { label: "At least 1 number", met: /[0-9]/.test(password) },
+    { label: "At least 1 special character", met: /[!@#$%^&*(),.?":{}|<>]/.test(password) },
+  ], [password]);
 
 const isPasswordValid = useMemo(() => criteria.every(item => item.met), [criteria]);
   const validationError = useMemo(() => {
@@ -50,32 +43,14 @@ const isPasswordValid = useMemo(() => criteria.every(item => item.met), [criteri
     }
     setStatus("loading");
 
-    try {
-      const res = await fetch(`${API_BASE_URL}/api/users/reset-password`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ south_african_id: userId, password }),
-      });
-
-      const data = await res.json();
-
-      if (!res.ok) {
-        throw new Error(data.error || "Password reset failed");
-      }
-
-      setStatus("success");
-      setApiMessage(data.message || "Your password has been reset successfully! Redirecting to login...");
-      
-      setTimeout(() => {
-        router.push("/users/login");
-      }, 3000);
-    } catch (err: any) {
-      setStatus("error");
-      setApiMessage(err.message || "An unexpected error occurred");
-    }
-  };
+    setTimeout(() => {
+            setStatus("success");
+            setApiMessage("Your password has been reset successfully! Redirecting to login...");
+            setTimeout(() => {
+                router.push("/users/login");
+            }, 3000);
+            }, 3000);
+        };
 
         if (status === "success") {
             return(
@@ -99,17 +74,11 @@ const isPasswordValid = useMemo(() => criteria.every(item => item.met), [criteri
       ;
         return(
             <div className = "auth-panel">
-              <div className="auth-form-card">
+             <div className="auth-form-card">
           <h2 className="auth-heading text-left">Set New Password</h2>
           <p className="auth-subheading text-left mb-6">
            Resetting password for ID: <span className="font-bold text-gray-700">{userId || "N/A"}</span>
-          </p>
-
-          {status === "error" && (
-            <div className="mb-4 p-3 text-sm text-error bg-error/10 border border-error/20 rounded-lg">
-              {apiMessage}
-            </div>
-          )}
+        </p>
 
           <form className="space-y-6" onSubmit={handleSubmit}>
             <div className="space-y-2">
@@ -120,7 +89,6 @@ const isPasswordValid = useMemo(() => criteria.every(item => item.met), [criteri
                 placeholder="********"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                maxLength={72}
                 required
               />
             </div>
