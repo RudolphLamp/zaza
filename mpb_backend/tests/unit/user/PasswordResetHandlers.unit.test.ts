@@ -1,0 +1,53 @@
+/// <reference types="jest" />
+import { beforeEach, describe, expect, it, jest } from "@jest/globals";
+
+const mockPrisma = {
+  user: {
+    findUnique: jest.fn() as any,
+  },
+  userRole: {
+    findMany: jest.fn() as any,
+  },
+  $transaction: jest.fn() as any,
+};
+
+jest.mock("../../../src/prisma", () => ({
+  prisma: mockPrisma,
+}));
+
+jest.mock("bcrypt", () => ({
+  __esModule: true,
+  default: {
+    hash: jest.fn(),
+    compare: jest.fn(),
+  },
+}));
+
+const { verifyId, resetPassword } = require("../../../src/user");
+const bcrypt = require("bcrypt").default as {
+  hash: jest.Mock;
+};
+
+function createMockRes() {
+  const res: any = {};
+  res.status = jest.fn().mockReturnValue(res);
+  res.json = jest.fn().mockReturnValue(res);
+  return res;
+}
+
+describe("Password reset handler unit tests", () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it("verifyId returns 400 when south_african_id is missing", async () => {
+    const res = createMockRes();
+
+    await verifyId({ body: {} } as any, res);
+
+    expect(res.status).toHaveBeenCalledWith(400);
+    expect(res.json).toHaveBeenCalledWith({
+      error: "south_african_id is required",
+    });
+  });
+});
