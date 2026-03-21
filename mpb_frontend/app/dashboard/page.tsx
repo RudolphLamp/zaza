@@ -30,10 +30,12 @@ export default function DashboardPage() {
     setIsLoadingLogout(true);
     const refreshToken = localStorage.getItem("refreshToken");
 
+    const apiBase = (process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:3001").replace(/\/$/, "");
+
     try {
       if (refreshToken) {
-        await fetch("http://localhost:3001/api/users/logout", {
-          method: "POST",
+        await fetch(`${apiBase}/api/users/logout`, {
+          method: "DELETE",
           headers: {
             "Content-Type": "application/json",
           },
