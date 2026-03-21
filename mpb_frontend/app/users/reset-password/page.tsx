@@ -34,7 +34,7 @@ export default function ResetPasswordPage() {
       });
 
       if (res.ok) {
-        router.push(`/reset-password/new?id=${idNumber}`);
+        router.push(`/users/reset-password/confirm-new-pass?id=${idNumber}`);
       } else {
         setError("ID not found. Please check your ID number and try again.");
       }
