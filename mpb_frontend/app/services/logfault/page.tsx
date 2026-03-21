@@ -6,20 +6,32 @@ import dynamic from "next/dynamic";
 import Dropdown from "@/serviceComponents/dropdown";
 import ImageUploadDnD from "@/serviceComponents/imageUploadDnD";
 import { CATEGORIES, FALLBACK_LOCATION } from "@/app/services/logfault/constants";
-import InfoTooltip from "@/serviceComponents/infoTooltip";
+import { ApiClient } from "@/public/ApiClient/ApiClient";
 
-const MapComponent = dynamic(() => import("@/serviceComponents/map"), { ssr: false }) as any;
+const apiClient = new ApiClient();
+
+type CategoryOption = {
+  id: string | number;
+  label: string;
+  icon?: React.ReactNode;
+};
+
+interface MapProps {
+  location: [number, number];
+}
+
+const MapComponent = dynamic<MapProps>(() => import("@/serviceComponents/map"), { ssr: false });
 
 export default function LogFault() {
   const router = useRouter();
-  
+
   // State for form fields
-  const [category, setCategory] = useState<any>(null);
+  const [category, setCategory] = useState<CategoryOption | null>(null);
   const [description, setDescription] = useState<string | null>(null);
   const [location, setLocation] = useState<[number, number] | null>(null);
   const [loading, setLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false); // New submission state
-  
+
   const [imageUrls, setImageUrls] = useState<string[]>([]);
   const [longitude, setLongitude] = useState<number>(0);
   const [latitude, setLatitude] = useState<number>(0);
@@ -29,7 +41,6 @@ export default function LogFault() {
   const [city, setCity] = useState("");
   const [province, setProvince] = useState("");
 
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL;
   const MOCK_USER_ID = 1;
 
   useEffect(() => {
@@ -69,25 +80,16 @@ export default function LogFault() {
       priority: "MED",                // Default priority
       address: `${street}, ${city}, ${province}`.trim(),
       latitude: latitude,
-      longitude: longitude
+      longitude: longitude,
+      image_urls: imageUrls,
     };
 
     try {
-      const response = await fetch(`${apiUrl}/api/services/faults`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
+      const result = await apiClient.post<{ response: string }>(`/api/services/faults`, payload);
 
-      const result = await response.json();
-
-      if (response.ok) {
-        console.log("Fault logged successfully:", result.response);
-        // Redirect user to the faults listing page
-        router.push("/faults");
-      } else {
-        alert(`Error: ${result.response || "Failed to log fault"}`);
-      }
+      console.log("Fault logged successfully:", result.response);
+      // Redirect user to the faults listing page
+      router.push("/services/faults");
     } catch (error) {
       console.error("Submission error:", error);
       alert("A network error occurred.");
@@ -145,10 +147,10 @@ export default function LogFault() {
               </div>
             ) : (
               <div className="rounded-lg overflow-hidden border border-secondary shadow-sm">
-                <MapComponent key={`${location?.[0]}`} location={location} />
+                {location && <MapComponent key={`${location[0]}`} location={location} />}
               </div>
             )}
-            
+
             <div className="text-[10px] flex flex-row justify-between opacity-70 px-1 font-mono">
               <span>LON: {longitude.toFixed(6)}</span>
               <span>LAT: {latitude.toFixed(6)}</span>
@@ -190,8 +192,8 @@ export default function LogFault() {
           </div>
 
           <div className="flex justify-end items-center h-fit">
-            <button 
-              className={`btn btn-primary w-full md:w-auto shadow-lg ${isSubmitting ? 'loading' : ''}`} 
+            <button
+              className={`btn btn-primary w-full md:w-auto shadow-lg ${isSubmitting ? 'loading' : ''}`}
               onClick={submitFault}
               disabled={isSubmitting}
             >
