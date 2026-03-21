@@ -94,4 +94,19 @@ describe("Profile management handler unit tests", () => {
       error: "User with these credentials not found",
     });
   });
+
+  it("getProfile returns 401 when the access token has expired", async () => {
+    jwt.verify.mockImplementation(() => {
+      throw new jwt.TokenExpiredError("jwt expired");
+    });
+    const res = createMockRes();
+
+    await getProfile({ body: { access_token: "expired-access-token" } } as any, res);
+
+    expect(mockPrisma.user.findUnique).not.toHaveBeenCalled();
+    expect(res.status).toHaveBeenCalledWith(401);
+    expect(res.json).toHaveBeenCalledWith({
+      error: "The access token has expired",
+    });
+  });
 });
