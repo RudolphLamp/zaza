@@ -139,4 +139,18 @@ describe("Profile management handler unit tests", () => {
       error: "Missing access_token in request body",
     });
   });
+
+  it("updateProfile returns 400 when no updatable fields are provided", async () => {
+    jwt.verify.mockReturnValue({ sub: "9001015001081", type: "access" });
+    const res = createMockRes();
+
+    await updateProfile({ body: { access_token: "valid-access-token" } } as any, res);
+
+    expect(mockPrisma.user.update).not.toHaveBeenCalled();
+    expect(res.status).toHaveBeenCalledWith(400);
+    expect(res.json).toHaveBeenCalledWith({
+      error:
+        "No field has been provided for update. At least one of first_name, last_name, email, phone_number or home_address must be provided.",
+    });
+  });
 });
