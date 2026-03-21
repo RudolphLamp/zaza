@@ -94,6 +94,35 @@ describe("Password reset handler unit tests", () => {
     });
   });
 
+  it("verifyId returns 429 after too many repeated requests", async () => {
+    mockPrisma.user.findUnique.mockResolvedValue({
+      south_african_id: "9001015001081",
+    });
+
+    for (let attempt = 0; attempt < 10; attempt += 1) {
+      const res = createMockRes();
+
+      await verifyId(
+        { body: { south_african_id: "9001015001081" }, ip: "10.0.1.1" } as any,
+        res
+      );
+
+      expect(res.status).toHaveBeenCalledWith(200);
+    }
+
+    const limitedRes = createMockRes();
+
+    await verifyId(
+      { body: { south_african_id: "9001015001081" }, ip: "10.0.1.1" } as any,
+      limitedRes
+    );
+
+    expect(limitedRes.status).toHaveBeenCalledWith(429);
+    expect(limitedRes.json).toHaveBeenCalledWith({
+      error: "Too many requests",
+    });
+  });
+
   it("resetPassword returns 400 when south_african_id or password is missing", async () => {
     const res = createMockRes();
 
