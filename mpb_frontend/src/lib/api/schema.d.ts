@@ -11,7 +11,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Retrieve all users */
+        /** Retrieve users (safe fields only) */
         get: {
             parameters: {
                 query?: never;
@@ -27,21 +27,149 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": {
-                            /** @example U-001 */
-                            id?: string;
-                            /**
-                             * Format: email
-                             * @example user@example.com
-                             */
-                            email?: string;
-                        }[];
+                        "application/json": components["schemas"]["PublicUser"][];
                     };
                 };
             };
         };
         put?: never;
-        /** Create a new user */
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/users/register": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Register a new user */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @example 9001015001081 */
+                        south_african_id: string;
+                        /** @example Sarah */
+                        first_name: string;
+                        /** @example Mbeki */
+                        last_name: string;
+                        /**
+                         * Format: email
+                         * @example sarah@example.com
+                         */
+                        email: string;
+                        /**
+                         * Format: password
+                         * @example StrongP@ss1
+                         */
+                        password: string;
+                        /** @example 0821234567 */
+                        phone_number?: string;
+                        /** @example 123 Silver Lakes, Pretoria */
+                        home_address?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description User registered and activated successfully. */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example User registered successfully. */
+                            message?: string;
+                            user?: components["schemas"]["PublicUser"];
+                        };
+                    };
+                };
+                /** @description Invalid input */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description User already exists */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Registration failed */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/users/verify-otp": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** OTP verification endpoint (disabled for Demo 1) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OTP disabled for Demo 1 (OTP_DISABLED) */
+                410: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/users/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Authenticate user and issue access/refresh tokens */
         post: {
             parameters: {
                 query?: never;
@@ -54,15 +182,34 @@ export interface paths {
                     "application/json": {
                         /**
                          * Format: email
-                         * @example new.user@example.com
+                         * @example sarah@example.com
                          */
                         email: string;
+                        /**
+                         * Format: password
+                         * @example StrongP@ss1
+                         */
+                        password: string;
                     };
                 };
             };
             responses: {
-                /** @description User created */
-                201: {
+                /** @description Login successful */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Invalid credentials */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Account inactive */
+                403: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -70,6 +217,407 @@ export interface paths {
                 };
             };
         };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/users/verify-id": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Verify if a South African ID exists in the system */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @example 9001015001081 */
+                        south_african_id: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description User exists */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example User exists */
+                            message?: string;
+                        };
+                    };
+                };
+                /** @description Invalid ID format or missing field */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description User not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Too many requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/users/reset-password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reset user password via South African ID */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @example 9001015001081 */
+                        south_african_id: string;
+                        /**
+                         * Format: password
+                         * @example NewStrongP@ss2
+                         */
+                        password: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Password updated successfully */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example Password updated successfully */
+                            message?: string;
+                        };
+                    };
+                };
+                /** @description Invalid ID format, missing field, or weak password */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description User not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Too many requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/users/new-token": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Issue a new access token from refresh token */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        refreshToken: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Access token issued */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Invalid or expired refresh token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/users/logout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Invalidate refresh token and logout */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        refreshToken: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Logout successful */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Invalid refresh token */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/users/get-profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Takes a JWT token and returns the User's first_name, last_name, phone_number, home_address and email. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @example eyJhbGciOiJIUzI1NiIs... */
+                        access_token: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Profile fields retrieved successfully */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["UserProfile"];
+                    };
+                };
+                /** @description JWT authentication failed */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error?: string;
+                        };
+                    };
+                };
+                /** @description User with these credentials not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Failed to retrieve profile */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/users/update-profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Updates the authenticated user's profile */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @example eyJhbGciOiJIUzI1NiIs... */
+                        access_token: string;
+                        first_name?: string;
+                        last_name?: string;
+                        /** Format: email */
+                        email?: string;
+                        phone_number?: string;
+                        home_address?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Profile updated successfully */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        /**
+                         * @example {
+                         *       "message": "Profile updated successfully"
+                         *     }
+                         */
+                        "application/json": {
+                            message: string;
+                            user: components["schemas"]["UserProfile"];
+                        };
+                    };
+                };
+                /** @description Invalid input or no fields to update */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error?: string;
+                        };
+                    };
+                };
+                /** @description JWT authentication failed */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error?: string;
+                        };
+                    };
+                };
+                /** @description User with these credentials not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description User with this email already exists */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Profile update failed */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -100,115 +648,159 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            /** @example A-001 */
-                            id?: string;
-                            /** @example Main Account */
-                            name?: string;
-                        }[];
+                            /** @example true */
+                            success?: boolean;
+                            /** @example 2 */
+                            count?: number;
+                            data?: {
+                                /** @example 1 */
+                                account_id?: number;
+                                /** @example 101 */
+                                user_id?: number;
+                                /** @example 123 Main St */
+                                property_address?: string;
+                                /** @example ACC-001 */
+                                account_number?: string;
+                                /** @example 1250.5 */
+                                balance?: number;
+                                /**
+                                 * Format: date
+                                 * @example 2026-03-15
+                                 */
+                                due_date?: string;
+                                /**
+                                 * Format: date
+                                 * @example 2026-02-15
+                                 */
+                                last_payment_date?: string;
+                                /**
+                                 * Format: date-time
+                                 * @example 2026-01-01T00:00:00Z
+                                 */
+                                created_at?: string;
+                            }[];
+                        };
+                    };
+                };
+                /** @description Server error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example false */
+                            success?: boolean;
+                            /** @example Database connection failed */
+                            error?: string;
+                        };
                     };
                 };
             };
         };
         put?: never;
-        /** Create a new account */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": {
-                        /** @example New Account */
-                        name: string;
-                    };
-                };
-            };
-            responses: {
-                /** @description Account created */
-                201: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-            };
-        };
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/services": {
+    "/api/accounts/{accID}/disputes": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** Retrieve all services */
+        /** Get disputes for a specific account */
         get: {
             parameters: {
                 query?: never;
                 header?: never;
-                path?: never;
+                path: {
+                    /** @example 1 */
+                    accID: number;
+                };
                 cookie?: never;
             };
             requestBody?: never;
             responses: {
-                /** @description List of services */
+                /** @description List of disputes for the account */
                 200: {
                     headers: {
                         [name: string]: unknown;
                     };
                     content: {
                         "application/json": {
-                            /** @example S-001 */
-                            id?: string;
-                            /** @example Delivery Service */
-                            name?: string;
-                        }[];
+                            /** @example true */
+                            success?: boolean;
+                            /** @example 1 */
+                            count?: number;
+                            data?: {
+                                /** @example 1 */
+                                dispute_id?: number;
+                                /** @example 1 */
+                                account_id?: number;
+                                /**
+                                 * Format: date-time
+                                 * @example 2026-02-01T00:00:00Z
+                                 */
+                                month?: string;
+                                /** @example Billing error */
+                                reason?: string;
+                                /** @example Overcharged for water usage */
+                                description?: string;
+                                /** @example PENDING */
+                                status?: string;
+                                /**
+                                 * Format: date-time
+                                 * @example 2026-02-26T00:00:00Z
+                                 */
+                                created_at?: string;
+                            }[];
+                        };
+                    };
+                };
+                /** @description Invalid account ID */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example false */
+                            success?: boolean;
+                            /** @example Invalid accID parameter */
+                            error?: string;
+                        };
+                    };
+                };
+                /** @description Server error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example false */
+                            success?: boolean;
+                            /** @example Database connection failed */
+                            error?: string;
+                        };
                     };
                 };
             };
         };
         put?: never;
-        /** Create a new service */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": {
-                        /** @example Express Delivery */
-                        name: string;
-                    };
-                };
-            };
-            responses: {
-                /** @description Service created */
-                201: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-            };
-        };
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/dispatch": {
+    "/api/accounts/newDispute": {
         parameters: {
             query?: never;
             header?: never;
@@ -217,7 +809,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Create a dispatch request */
+        /** Create a new billing dispute */
         post: {
             parameters: {
                 query?: never;
@@ -228,18 +820,78 @@ export interface paths {
             requestBody: {
                 content: {
                     "application/json": {
-                        /** @example Urgent delivery to site A */
-                        details: string;
+                        /**
+                         * @description Account ID
+                         * @example 1
+                         */
+                        accID: number;
+                        /**
+                         * Format: date
+                         * @description Month of the disputed bill
+                         * @example 2026-02-01
+                         */
+                        month: string;
+                        /**
+                         * @description Reason for the dispute
+                         * @example Billing error
+                         */
+                        reason: string;
+                        /**
+                         * @description Detailed description of the dispute
+                         * @example Overcharged for water usage
+                         */
+                        description: string;
                     };
                 };
             };
             responses: {
-                /** @description Dispatch created */
+                /** @description Dispute created successfully */
                 201: {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "application/json": {
+                            /** @example true */
+                            success?: boolean;
+                            data?: {
+                                /** @example 1 */
+                                dispute_id?: number;
+                                /** @example 1 */
+                                account_id?: number;
+                                /**
+                                 * Format: date-time
+                                 * @example 2026-02-01T00:00:00Z
+                                 */
+                                month?: string;
+                                /** @example Billing error */
+                                reason?: string;
+                                /** @example Overcharged for water usage */
+                                description?: string;
+                                /** @example PENDING */
+                                status?: string;
+                                /**
+                                 * Format: date-time
+                                 * @example 2026-02-26T00:00:00Z
+                                 */
+                                created_at?: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Server error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example false */
+                            success?: boolean;
+                            /** @example Database connection failed */
+                            error?: string;
+                        };
+                    };
                 };
             };
         };
@@ -249,7 +901,823 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/dispatch/test_1": {
+    "/api/accounts/newAccount": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create a new account (must be an existing user) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /**
+                         * @description ID of the user who owns this account
+                         * @example 99
+                         */
+                        user_id: number;
+                        /**
+                         * @description Property address for the account
+                         * @example 123 Main St, Springfield
+                         */
+                        property_address: string;
+                        /**
+                         * @description Unique account number
+                         * @example ACC-001
+                         */
+                        account_number: string;
+                        /**
+                         * @description Initial account balance (optional)
+                         * @example 0
+                         */
+                        balance?: number;
+                        /**
+                         * Format: date
+                         * @description Due date for the account (optional)
+                         * @example 2026-03-15
+                         */
+                        due_date?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Account created successfully */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example true */
+                            success?: boolean;
+                            data?: {
+                                /** @example 1 */
+                                account_id?: number;
+                                /** @example 101 */
+                                user_id?: number;
+                                /** @example 123 Main St, Springfield */
+                                property_address?: string;
+                                /** @example ACC-001 */
+                                account_number?: string;
+                                /** @example 0 */
+                                balance?: number;
+                                /**
+                                 * Format: date
+                                 * @example 2026-03-15
+                                 */
+                                due_date?: string;
+                                /**
+                                 * Format: date
+                                 * @example null
+                                 */
+                                last_payment_date?: string;
+                                /**
+                                 * Format: date-time
+                                 * @example 2026-02-26T17:00:00Z
+                                 */
+                                created_at?: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Bad request - validation error */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example false */
+                            success?: boolean;
+                            /** @example Missing fields: user_id, property_address and/or account_number */
+                            error?: string;
+                        };
+                    };
+                };
+                /** @description Conflict - duplicate account number */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example false */
+                            success?: boolean;
+                            /** @example Account number already exists */
+                            error?: string;
+                        };
+                    };
+                };
+                /** @description Server error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example false */
+                            success?: boolean;
+                            /** @example Database connection failed */
+                            error?: string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/accounts/account/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get specific account by account ID */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /**
+                     * @description The account ID (default 7 to inspect newAccount endpoint)
+                     * @example 7
+                     */
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Account details */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example true */
+                            success?: boolean;
+                            data?: {
+                                /** @example 1 */
+                                account_id?: number;
+                                /** @example 101 */
+                                user_id?: number;
+                                /** @example 123 Main St, Springfield */
+                                property_address?: string;
+                                /** @example ACC-001 */
+                                account_number?: string;
+                                /** @example 50.00 */
+                                water_due?: number;
+                                /** @example 350.00 */
+                                electricity_due?: number;
+                                /** @example 90.00 */
+                                rates_taxes_due?: number;
+                                /** @example 40.00 */
+                                arrears?: number;
+                                /** @example 80.00 */
+                                interest?: number;
+                                /** @example 20.00 */
+                                adjustments?: number;
+                                /** @example 1250.5 */
+                                balance?: number;
+                                /**
+                                 * Format: date
+                                 * @example 2026-03-15
+                                 */
+                                due_date?: string;
+                                /**
+                                 * Format: date
+                                 * @example 2026-02-15
+                                 */
+                                last_payment_date?: string;
+                                /**
+                                 * Format: date-time
+                                 * @example 2026-01-01T00:00:00Z
+                                 */
+                                created_at?: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Invalid account ID */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example false */
+                            success?: boolean;
+                            /** @example Invalid account ID parameter */
+                            error?: string;
+                        };
+                    };
+                };
+                /** @description Account not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example false */
+                            success?: boolean;
+                            /** @example Account not found */
+                            error?: string;
+                        };
+                    };
+                };
+                /** @description Server error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example false */
+                            success?: boolean;
+                            /** @example Database connection failed */
+                            error?: string;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        /** Delete specific account by account ID */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /**
+                     * @description The account ID to delete
+                     * @example 7
+                     */
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Account deleted successfully */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example true */
+                            success?: boolean;
+                            /** @example Account deleted successfully */
+                            message?: string;
+                        };
+                    };
+                };
+                /** @description Invalid account ID */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example false */
+                            success?: boolean;
+                            /** @example Invalid account ID parameter. */
+                            error?: string;
+                        };
+                    };
+                };
+                /** @description Account not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example false */
+                            success?: boolean;
+                            /** @example Account not found */
+                            error?: string;
+                        };
+                    };
+                };
+                /** @description Server error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example false */
+                            success?: boolean;
+                            /** @example Database connection failed */
+                            error?: string;
+                        };
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/accounts/accounts/{id}/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get payment history for a specific account */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /**
+                     * @description The account ID
+                     * @example 1
+                     */
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Payment history for the account */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example true */
+                            success?: boolean;
+                            /** @example 2 */
+                            count?: number;
+                            data?: {
+                                /** @example 1 */
+                                payment_id?: number;
+                                /** @example 1 */
+                                account_id?: number;
+                                /** @example 500 */
+                                amount?: number;
+                                /**
+                                 * Format: date-time
+                                 * @example 2026-02-26T23:26:45.962Z
+                                 */
+                                payment_date?: string;
+                                /** @example Card */
+                                payment_method?: string;
+                                /** @example SUCCESS */
+                                status?: string;
+                                /** @example 1 */
+                                receipt_number?: number;
+                            }[];
+                        };
+                    };
+                };
+                /** @description Invalid account ID */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example false */
+                            success?: boolean;
+                            /** @example Invalid account ID parameter. */
+                            error?: string;
+                        };
+                    };
+                };
+                /** @description Account not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example false */
+                            success?: boolean;
+                            /** @example Account not found */
+                            error?: string;
+                        };
+                    };
+                };
+                /** @description Server error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example false */
+                            success?: boolean;
+                            /** @example Database connection failed */
+                            error?: string;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "api/accounts/makePayment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Make a payment towards an account(Must be an existing account) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /**
+                         * @description ID of the municipal account (linked to a property)
+                         * @example 21
+                         */
+                        account_id: number;
+                        /**
+                         * @description Amount being payed towards the account
+                         * @example 2500
+                         */
+                        amount: number;
+                        /**
+                         * @description The method used to make the payment
+                         * @example Credit Card
+                         */
+                        payment_method: string;
+                        /**
+                         * @description Either water or electricity to indicate what the payment is for
+                         * @example water
+                         */
+                        payment_for: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Successful payment */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example true */
+                            success?: boolean;
+                            data?: {
+                                /** @example 1 */
+                                payment_id?: number;
+                                /** @example 1 */
+                                account_id?: number;
+                                /** @example 500 */
+                                amount?: number;
+                                /**
+                                 * Format: date-time
+                                 * @example 2026-02-26T23:26:45.962Z
+                                 */
+                                payment_date?: string;
+                                /** @example Card */
+                                payment_method?: string;
+                                /** @example SUCCESS */
+                                status?: string;
+                                /** @example 1 */
+                                receipt_number?: number;
+                            };
+                        };
+                    };
+                };
+                /** @description Missing fields */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example false */
+                            success?: boolean;
+                            error?: string;
+                        };
+                    };
+                };
+                /** @description Account not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example false */
+                            success?: boolean;
+                            /** @example Account 5 could not be found */
+                            error?: string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/services/faults": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get all faults.
+         * @description Returns all the faults in the database.
+         */
+        get: operations["get_all_faults"];
+        put?: never;
+        /**
+         * Create a new fault.
+         * @description Inserts a new fault record into the database.
+         */
+        post: operations["create_fault"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/services/faults/:fault_id": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get a specific fault.
+         * @description Returns a specific fault using its fault_id.
+         */
+        get: operations["get_fault_by_id"];
+        /**
+         * Updates an existing fault.
+         * @description Updates a fault record in the database.
+         */
+        put: operations["update_fault"];
+        post?: never;
+        /**
+         * Deletes an existing fault.
+         * @description Deletes a fault record in the database.
+         */
+        delete: operations["delete_fault"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/services/fault_categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get all categories.
+         * @description Returns all the categories in the database.
+         */
+        get: operations["get_all_categories"];
+        put?: never;
+        /**
+         * Create a new category.
+         * @description Inserts a new category record into the database.
+         */
+        post: operations["create_category"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/services/fault_categories/:parent_category/:subcategory_name": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get a specific category.
+         * @description Returns a specific category using ots parent_category and subcategory_name.
+         */
+        get: operations["get_category_by_id"];
+        /**
+         * Updates an existing category.
+         * @description Updates a category record in the database.
+         */
+        put: operations["update_category"];
+        post?: never;
+        /**
+         * Deletes an existing category.
+         * @description Sets active_status to false to conserve faults that reference it.
+         */
+        delete: operations["delete_fault"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/services/fault/status/ref/:ref_num": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Check the status of a specific fault
+         * @description Check the status of a fault identified by the passed in reference number.
+         */
+        get: operations["get_fault_status"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/services/fault/details/:fault_id": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get the details pertaining to a specific fault.
+         * @description Return all the details of the fault specified by fault_id.
+         */
+        get: operations["get_fault_details"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/services/user/:user_id/faults": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Search for all the faults created by a user.
+         * @description Returns all faults that are created by user, user_id.
+         */
+        get: operations["get_user_faults"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/services/user/:user_id/fault/count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get user's fault count.
+         * @description Returns the number of faults issued by the spesified user.
+         */
+        get: operations["get_user_fault_count"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/services/faults/lon/:longitude/lat/:latitude": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Search for faults using latitude and longitude.
+         * @description Returns all faults that match the latitude and longitude values.
+         */
+        get: operations["get_location_faults"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/services/fault/status/:status/lon/:longitude/lat/:latitude": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get faults using both status and location.
+         * @description Return all faults that are at a particular location and that have the specified status.
+         */
+        get: operations["get_by_status_location"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/services/fault/priority/:defaultPriority/lon/:longitude/lat/:latitude": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get faults by priority and coordinates.
+         * @description Returns all the faults that share the priority, longitude, and latitude.
+         */
+        get: operations["get_by_priority_location"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    tags: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/dispatch/createWorkOrder": {
         parameters: {
             query?: never;
             header?: never;
@@ -259,8 +1727,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Example endpoint (test_1)
-         * @description Template endpoint to show how to add a new API route.
+         * Create a new work order
+         * @description Creates a new work order linked to a fault, category, and work group.
          */
         post: {
             parameters: {
@@ -272,16 +1740,60 @@ export interface paths {
             requestBody: {
                 content: {
                     "application/json": {
-                        /** @example Night Shift */
-                        jobName: string;
+                        /** @example 1 */
+                        category_id: number;
+                        /** @example 5 */
+                        fault_id: number;
+                        /** @example 2 */
+                        group_id: number;
                         /** @example high */
                         priority: string;
+                        /** @example pending */
+                        status?: string;
                     };
                 };
             };
             responses: {
-                /** @description test_1 created */
+                /** @description Work order created successfully */
                 201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example 1 */
+                            work_order_id?: number;
+                            /** @example 1 */
+                            category_id?: number;
+                            /** @example 5 */
+                            fault_id?: number;
+                            /** @example 2 */
+                            group_id?: number;
+                            /** @example high */
+                            priority?: string;
+                            /** @example pending */
+                            status?: string;
+                            /** Format: date-time */
+                            created_at?: string;
+                        };
+                    };
+                };
+                /** @description Missing required fields */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Work order already exists */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Failed to create work order */
+                500: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -295,41 +1807,190 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/field-ops": {
+    "/api/field-ops/get-group-members": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** Retrieve field operations */
-        get: {
+        get?: never;
+        put?: never;
+        /** Gets a list of group member details by a list of sa_id_numbers. Can also filter by group_id if provided. */
+        post: {
             parameters: {
                 query?: never;
                 header?: never;
                 path?: never;
                 cookie?: never;
             };
-            requestBody?: never;
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["GetGroupMembersRequest"];
+                };
+            };
             responses: {
-                /** @description List of field operations */
+                /** @description A list of group member objects */
                 200: {
                     headers: {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": {
-                            /** @example F-001 */
-                            id?: string;
-                            /** @example Survey */
-                            operation?: string;
-                        }[];
+                        "application/json": components["schemas"]["GetGroupMembersSuccessResponse"];
+                    };
+                };
+                /** @description Missing or invalid request body */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description No workers found for the provided sa_id_numbers */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
                     };
                 };
             };
         };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/field-ops/get-work-group": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
         put?: never;
-        /** Create a field operation */
+        /** Get full work group details by group_id */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["GetWorkGroupRequest"];
+                };
+            };
+            responses: {
+                /** @description Work group details retrieved successfully */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["GetWorkGroupSuccessResponse"];
+                    };
+                };
+                /** @description Missing or invalid request body */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Work group not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/field-ops/update-work-group-status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Update the active status of a work group */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["UpdateWorkGroupStatusRequest"];
+                };
+            };
+            responses: {
+                /** @description Work group status updated successfully */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["UpdateWorkGroupStatusSuccessResponse"];
+                    };
+                };
+                /** @description Invalid request body or missing required fields */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Work group not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/field-ops/submit-evidence": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Submit evidence for Quality Check */
         post: {
             parameters: {
                 query?: never;
@@ -340,14 +2001,397 @@ export interface paths {
             requestBody: {
                 content: {
                     "application/json": {
-                        /** @example Inspection */
-                        operation: string;
+                        /** @example 123456789 */
+                        sa_id_number?: string;
+                        evidence?: {
+                            /** @example 201 */
+                            group_id?: number;
+                            /** @example Replaced the valve. */
+                            notes: string;
+                            /** @example data:image/jpeg;base64,... */
+                            image_base64: string;
+                            /**
+                             * Format: date-time
+                             * @example 2024-06-01T12:00:00.000Z
+                             */
+                            uploaded_at?: string;
+                        };
                     };
                 };
             };
             responses: {
-                /** @description Field operation created */
-                201: {
+                /** @description Confirmation of submission */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["UpdateWorkGroupStatusSuccessResponse"];
+                    };
+                };
+                /** @description Invalid group_id or missing required fields in the request body */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description group not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/field-ops/update-worker-availability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Update a worker's availability status */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @example 123456789 */
+                        sa_id_number: string;
+                        /**
+                         * @example FREE
+                         * @enum {string}
+                         */
+                        availability: "FREE" | "BUSY" | "ON_BREAK";
+                    };
+                };
+            };
+            responses: {
+                /** @description Worker availability updated successfully */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["UpdateWorkGroupStatusSuccessResponse"];
+                    };
+                };
+                /** @description Invalid request body or missing required fields */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Worker not found for the provided sa_id_number */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/field-ops/get-group-member-notifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Get notifications for a worker */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @example 123456789 */
+                        sa_id_number: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description A list of notification objects */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example success */
+                            status: string;
+                            /**
+                             * @example [
+                             *       {
+                             *         "message": "Work order 101 is pending QC.",
+                             *         "timestamp": "2024-01-01T12:00:00Z"
+                             *       }
+                             *     ]
+                             */
+                            data: Record<string, never>[];
+                        };
+                    };
+                };
+                /** @description Invalid sa_id_number */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Worker not found for the provided sa_id_number */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/field-ops/assign-unassign-equipment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Assign or unassign equipment to a work group */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @example 201 */
+                        group_id: number;
+                        /** @example 501 */
+                        equip_id: number;
+                        /** @example 123456789 */
+                        sa_id_number: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Equipment assignment updated successfully */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["UpdateWorkGroupStatusSuccessResponse"];
+                    };
+                };
+                /** @description Invalid request body or missing required fields */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Work group or equipment not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/field-ops/assign-unassign-vehicle": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Assign or unassign a vehicle to a work group */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @example 201 */
+                        group_id: number;
+                        /** @example ABC123 */
+                        vehicle_reg: string;
+                        /** @example 123456789 */
+                        sa_id_number: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Vehicle assignment updated successfully */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["UpdateWorkGroupStatusSuccessResponse"];
+                    };
+                };
+                /** @description Invalid request body or missing required fields */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Work group or vehicle not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/field-ops/sync": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Synchronize offline updates from a client
+         * @description May need to be updated but this can be moved to the front end side. Receives a batch of offline updates (e.g., status changes, evidence submission), applies them, and returns which updates succeeded/failed.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @example 1 */
+                        worker_id: number;
+                        /**
+                         * @example [
+                         *       {
+                         *         "local_id": "temp-1",
+                         *         "work_order_id": 101,
+                         *         "action": "UPDATE_STATUS",
+                         *         "payload": {
+                         *           "status": "PENDING_QC"
+                         *         }
+                         *       },
+                         *       {
+                         *         "local_id": "temp-2",
+                         *         "work_order_id": 102,
+                         *         "action": "SUBMIT_EVIDENCE",
+                         *         "payload": {
+                         *           "notes": "Fixed.",
+                         *           "image_base64": null
+                         *         }
+                         *       }
+                         *     ]
+                         */
+                        updates: {
+                            /** @description Client-side tracking ID (optional) */
+                            local_id?: string;
+                            /** @example 101 */
+                            work_order_id: number;
+                            /** @enum {string} */
+                            action: "UPDATE_STATUS" | "SUBMIT_EVIDENCE";
+                            payload: Record<string, never>;
+                        }[];
+                    };
+                };
+            };
+            responses: {
+                /** @description Sync process result (processed_ids + failed_ids) */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Invalid sync payload */
+                400: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -364,7 +2408,181 @@ export interface paths {
 }
 export type webhooks = Record<string, never>;
 export interface components {
-    schemas: never;
+    schemas: {
+        PublicUser: {
+            south_african_id?: string;
+            first_name?: string;
+            last_name?: string;
+            /** Format: email */
+            email?: string;
+            phone_number?: string | null;
+            home_address?: string | null;
+            status?: string | null;
+            /** Format: date-time */
+            created_at?: string | null;
+            /** Format: date-time */
+            updated_at?: string | null;
+        };
+        UserProfile: {
+            first_name: string;
+            last_name: string;
+            /** Format: email */
+            email: string;
+            phone_number: string | null;
+            home_address: string | null;
+        };
+        GetGroupMembersRequest: {
+            /**
+             * @example [
+             *       123456789,
+             *       987654321
+             *     ]
+             */
+            sa_id_numbers: number[];
+            /** @example 101 */
+            group_id?: number;
+        };
+        GroupMember: {
+            /** @example 123456789 */
+            sa_id_number: number;
+            /** @example John */
+            firstName: string;
+            /** @example Doe */
+            lastName: string;
+            /** @example Technician */
+            role?: string;
+            /** @example FREE */
+            availability: string;
+            /** @example Electrical */
+            skill_type: string;
+            /** @example 101 */
+            group_id?: number;
+        };
+        GetGroupMembersSuccessResponse: {
+            /** @example success */
+            status: string;
+            data: components["schemas"]["GroupMember"][];
+        };
+        GetWorkGroupRequest: {
+            /** @example 201 */
+            group_id: number;
+        };
+        WorkOrder: {
+            /** @example 101 */
+            work_order_id: number;
+            /** @example PENDING */
+            status: string;
+            /** @example HIGH */
+            priority: string;
+            /**
+             * Format: date-time
+             * @example 2024-06-01T10:00:00.000Z
+             */
+            created_at: string;
+            fault: {
+                location: {
+                    /** @example 42 Main St, Pretoria */
+                    address: string;
+                    gps: {
+                        /** @example -25.7479 */
+                        lat: number;
+                        /** @example 28.2293 */
+                        lng: number;
+                    };
+                };
+                /** @example Burst pipe causing flooding */
+                description: string;
+                /** @example Water */
+                fault_type: string;
+                /**
+                 * Format: date-time
+                 * @example 2024-06-01T10:00:00.000Z
+                 */
+                reported_at: string;
+            };
+            /** @example Water Maintenance */
+            category: string;
+        };
+        Equipment: {
+            /** @example 501 */
+            equip_id: number;
+            /** @example Excavator */
+            name: string;
+            /** @example Heavy Machinery */
+            category: string;
+            /** @example AVAILABLE */
+            status: string;
+            /** @example Roads */
+            department: string;
+            /** @example 201 */
+            group_id?: number | null;
+        };
+        Vehicle: {
+            /** @example ABC123 */
+            vehicle_reg: string;
+            /** @example Toyota */
+            make: string;
+            /** @example Hilux */
+            model: string;
+            /**
+             * @example [
+             *       "White"
+             *     ]
+             */
+            colors: string[];
+            /** @example AVAILABLE */
+            status: string;
+            /** @example Roads */
+            department: string;
+            /** @example 201 */
+            group_id?: number | null;
+        };
+        Evidence: {
+            /** @example 201 */
+            group_id: number;
+            /** @example data:image/jpeg;base64,... */
+            image_base64: string;
+            /** @example Replaced damaged pipe section */
+            notes: string;
+            /**
+             * Format: date-time
+             * @example 2024-06-01T12:00:00.000Z
+             */
+            uploaded_at: string;
+        };
+        WorkGroup: {
+            /** @example 201 */
+            group_id: number;
+            work_order: components["schemas"]["WorkOrder"];
+            assigned_workers: components["schemas"]["GroupMember"][];
+            assigned_equipment?: components["schemas"]["Equipment"][];
+            assigned_vehicles?: components["schemas"]["Vehicle"][];
+            evidence_docs?: components["schemas"]["Evidence"];
+            /** @example true */
+            active?: boolean;
+        };
+        GetWorkGroupSuccessResponse: {
+            /** @example success */
+            status: string;
+            data: components["schemas"]["WorkGroup"];
+        };
+        ErrorResponse: {
+            /** @example error */
+            status: string;
+            /** @example An error message */
+            error: string;
+        };
+        UpdateWorkGroupStatusRequest: {
+            /** @example 101 */
+            group_id: number;
+            /** @example true */
+            active: boolean;
+        };
+        UpdateWorkGroupStatusSuccessResponse: {
+            /** @example success */
+            status: string;
+        };
+    };
     responses: never;
     parameters: never;
     requestBodies: never;
@@ -372,4 +2590,1240 @@ export interface components {
     pathItems: never;
 }
 export type $defs = Record<string, never>;
-export type operations = Record<string, never>;
+export interface operations {
+    get_all_faults: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successfully returns the faults. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 1 */
+                        faultId?: number;
+                        /** @example aB3kD9mNpQr2xYz */
+                        refNum?: string;
+                        /** @example 2 */
+                        user_id?: number;
+                        /** @example Water */
+                        parent_category?: string;
+                        /** @example Burst Pipe */
+                        subcategory_name?: string;
+                        /** @example Pipe burst on Main St */
+                        title?: string;
+                        /** @example HIGH */
+                        priority?: string;
+                        /** @example In Progress */
+                        status?: string;
+                        /** @example HIGH */
+                        default_priority?: string;
+                        /**
+                         * Format: float
+                         * @example -25.7479
+                         */
+                        latitude?: number;
+                        /**
+                         * Format: float
+                         * @example 28.2293
+                         */
+                        longitude?: number;
+                        /** @example 123 Main St, Pretoria */
+                        address?: string;
+                        /**
+                         * Format: date-time
+                         * @example 2026-04-05T08:15:00:000Z
+                         */
+                        createdAt?: string;
+                        /**
+                         * Format: date-time
+                         * @example 2026-05-07T10:16:00:000Z
+                         */
+                        updatedAt?: string;
+                    }[];
+                };
+            };
+            /** @description Failed to retrieve the faults. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example Failed to retrieve faults */
+                        response?: string;
+                        /** @example Internal server error. */
+                        error?: string;
+                    };
+                };
+            };
+        };
+    };
+    create_fault: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/x-www-form-urlencoded": {
+                    /** @example 2 */
+                    user_id: number;
+                    /** @example Water */
+                    parent_category: string;
+                    /** @example Burst Pipe */
+                    subcategory_name: string;
+                    /** @example Burst pipe on Lynnwood Rd */
+                    title: string;
+                    /** @example Water flooding the road */
+                    description: string;
+                    /** @example HIGH */
+                    priority: string;
+                    /** @example 123 Main St, Pretoria */
+                    address: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Successfully returns the fault */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 1 */
+                        faultId?: number;
+                        /** @example aB3kD9mNpQr2xYz */
+                        refNum?: string;
+                        /** @example 2 */
+                        user_id?: number;
+                        /** @example Water */
+                        parent_category?: string;
+                        /** @example Burst Pipe */
+                        subcategory_name?: string;
+                        /** @example Pipe burst on Main St */
+                        title?: string;
+                        /** @example Water flooding the pavement. */
+                        description?: string;
+                        /** @example HIGH */
+                        priority?: string;
+                        /** @example In Progress */
+                        status?: string;
+                        /** @example 4 */
+                        gps_id?: number;
+                        /**
+                         * Format: date-time
+                         * @example 2026-04-05T08:15:00:000Z
+                         */
+                        createdAt?: string;
+                        /**
+                         * Format: date-time
+                         * @example 2026-05-07T10:16:00:000Z
+                         */
+                        updatedAt?: string;
+                        /**
+                         * Format: date-time
+                         * @example 2026-05-07T10:16:00:000Z
+                         */
+                        resolved_at?: string;
+                    };
+                };
+            };
+            /** @description No location data provided. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example A fault must have a gps_id or location data (address and/or coordinates) */
+                        response?: string;
+                    };
+                };
+            };
+            /** @description Failed to create the fault. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example Failed to create fault */
+                        response?: string;
+                        /** @example Internal server error. */
+                        error?: string;
+                    };
+                };
+            };
+        };
+    };
+    get_fault_by_id: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fault_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successfully returns the fault */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 1 */
+                        faultId?: number;
+                        /** @example aB3kD9mNpQr2xYz */
+                        refNum?: string;
+                        /** @example 2 */
+                        user_id?: number;
+                        /** @example Water */
+                        parent_category?: string;
+                        /** @example Burst Pipe */
+                        subcategory_name?: string;
+                        /** @example Pipe burst on Main St */
+                        title?: string;
+                        /** @example Water flooding the pavement. */
+                        description?: string;
+                        /** @example HIGH */
+                        priority?: string;
+                        /** @example In Progress */
+                        status?: string;
+                        /** @example HIGH */
+                        default_priority?: string;
+                        /** @example Water & Sanitation */
+                        department_assigned?: string;
+                        /**
+                         * Format: float
+                         * @example -25.7479
+                         */
+                        latitude?: number;
+                        /**
+                         * Format: float
+                         * @example 28.2293
+                         */
+                        longitude?: number;
+                        /** @example 123 Main St, Pretoria */
+                        address?: string;
+                        /**
+                         * Format: date-time
+                         * @example 2026-04-05T08:15:00:000Z
+                         */
+                        createdAt?: string;
+                        /**
+                         * Format: date-time
+                         * @example 2026-05-07T10:16:00:000Z
+                         */
+                        updatedAt?: string;
+                        /**
+                         * Format: date-time
+                         * @example 2026-05-07T10:16:00:000Z
+                         */
+                        resolved_at?: string;
+                    };
+                };
+            };
+            /** @description Requested fault not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example Fault not found */
+                        response?: string;
+                    };
+                };
+            };
+            /** @description Failed to retrieve the faults. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example Failed to retrieve fault */
+                        response?: string;
+                        /** @example Internal server error. */
+                        error?: string;
+                    };
+                };
+            };
+        };
+    };
+    update_fault: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fault_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/x-www-form-urlencoded": {
+                    /** @example Burst pipe on Lynnwood Rd */
+                    title?: string;
+                    /** @example Water flooding the road */
+                    description?: string;
+                    /** @example HIGH */
+                    priority?: string;
+                    /** @example In progress */
+                    status?: string;
+                    /** @example Water */
+                    parent_category?: string;
+                    /** @example Burst Pipe */
+                    subcategory_name?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Successfully updated the fault */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 1 */
+                        faultId?: number;
+                        /** @example aB3kD9mNpQr2xYz */
+                        refNum?: string;
+                        /** @example 2 */
+                        user_id?: number;
+                        /** @example Roads */
+                        parent_category?: string;
+                        /** @example Pothole */
+                        subcategory_name?: string;
+                        /** @example More potholes on Main St */
+                        title?: string;
+                        /** @example Roads are unusable */
+                        description?: string;
+                        /** @example HIGH */
+                        priority?: string;
+                        /** @example In Progress */
+                        status?: string;
+                        /** @example 4 */
+                        gps_id?: number;
+                        /**
+                         * Format: date-time
+                         * @example 2026-04-05T08:15:00:000Z
+                         */
+                        createdAt?: string;
+                        /**
+                         * Format: date-time
+                         * @example 2026-05-07T10:16:00:000Z
+                         */
+                        updatedAt?: string;
+                        /**
+                         * Format: date-time
+                         * @example 2026-05-07T10:16:00:000Z
+                         */
+                        resolved_at?: string;
+                    };
+                };
+            };
+            /** @description Fault not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example Fault not found */
+                        response?: string;
+                    };
+                };
+            };
+            /** @description Failed to update the fault. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example Failed to update fault */
+                        response?: string;
+                        /** @example Internal server error. */
+                        error?: string;
+                    };
+                };
+            };
+        };
+    };
+    delete_fault: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fault_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Fault deleted successfully. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        response?: {
+                            /** @example 3 */
+                            fault_id?: number;
+                            /** @example aB3kD9mNpQr2xYz */
+                            ref_num?: string;
+                        };
+                    };
+                };
+            };
+            /** @description Fault not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example Fault not found */
+                        response?: string;
+                    };
+                };
+            };
+            /** @description Failed to delete the fault. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example Failed to delete fault */
+                        response?: string;
+                        /** @example Internal server error. */
+                        error?: string;
+                    };
+                };
+            };
+        };
+    };
+    get_all_categories: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successfully returns the faults. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example Water */
+                        parent_category?: string;
+                        /** @example Burst Pipe */
+                        subcategory_name?: string;
+                        /** @example HIGH */
+                        default_priority?: string;
+                        /** @example Roads & Transport */
+                        department_assigned?: string;
+                        /** @example true */
+                        requires_field_work?: boolean;
+                        /** @example true */
+                        active_status?: boolean;
+                    }[];
+                };
+            };
+            /** @description Failed to retrieve the categories. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example Failed to retrieve categories */
+                        response?: string;
+                        /** @example Internal server error. */
+                        error?: string;
+                    };
+                };
+            };
+        };
+    };
+    create_category: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/x-www-form-urlencoded": {
+                    /** @example Water */
+                    parent_category: string;
+                    /** @example Burst Pipe */
+                    subcategory_name: string;
+                    /** @example A pipe that has burst and is causing water loss */
+                    description: string;
+                    /** @example HIGH */
+                    default_priority: string;
+                    /** @example A pipe that has burst and is causing water loss */
+                    department_assigned: string;
+                    /**
+                     * Format: time
+                     * @example 04:00:00
+                     */
+                    estimated_resolution_time: string;
+                    /** @example true */
+                    requires_field_work: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description Successfully returns the faults. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example Water */
+                        parent_category?: string;
+                        /** @example Burst Pipe */
+                        subcategory_name?: string;
+                        /** @example A pipe that has burst and is causing water loss */
+                        description?: string;
+                        /** @example HIGH */
+                        default_priority?: string;
+                        /** @example Roads & Transport */
+                        department_assigned?: string;
+                        /**
+                         * Format: time
+                         * @example 04:00:00
+                         */
+                        estimated_resolution_time?: string;
+                        /** @example true */
+                        requires_field_work?: boolean;
+                        /** @example true */
+                        active_status?: boolean;
+                    };
+                };
+            };
+            /** @description Failed to create the category. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example Failed to create category */
+                        response?: string;
+                        /** @example Internal server error. */
+                        error?: string;
+                    };
+                };
+            };
+        };
+    };
+    get_category_by_id: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                parent_category: string;
+                subcategory_name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successfully returns the faults. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example Water */
+                        parent_category?: string;
+                        /** @example Burst Pipe */
+                        subcategory_name?: string;
+                        /** @example A pipe that has burst and is causing water loss */
+                        description?: string;
+                        /** @example HIGH */
+                        default_priority?: string;
+                        /** @example Roads & Transport */
+                        department_assigned?: string;
+                        /**
+                         * Format: time
+                         * @example 04:00:00
+                         */
+                        estimated_resolution_time?: string;
+                        /** @example true */
+                        requires_field_work?: boolean;
+                        /** @example true */
+                        active_status?: boolean;
+                    };
+                };
+            };
+            /** @description Requested category not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example Category not found or inactive */
+                        response?: string;
+                    };
+                };
+            };
+            /** @description Failed to retrieve the category. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example Failed to retrieve category */
+                        response?: string;
+                        /** @example Internal server error. */
+                        error?: string;
+                    };
+                };
+            };
+        };
+    };
+    update_category: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                parent_category: string;
+                subcategory_name: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/x-www-form-urlencoded": {
+                    /** @example A pipe that has burst and is causing water loss */
+                    description?: string;
+                    /** @example CRITICAL */
+                    default_priority?: string;
+                    /** @example Emergency Services */
+                    department_assigned?: string;
+                    /**
+                     * Format: time
+                     * @example 02:00:00
+                     */
+                    estimated_resolution_time?: string;
+                    /** @example true */
+                    requires_field_work?: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description Successfully returns the faults. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example Water */
+                        parent_category?: string;
+                        /** @example Burst Pipe */
+                        subcategory_name?: string;
+                        /** @example A pipe that has burst and is causing water loss */
+                        description?: string;
+                        /** @example HIGH */
+                        default_priority?: string;
+                        /** @example Roads & Transport */
+                        department_assigned?: string;
+                        /**
+                         * Format: time
+                         * @example 04:00:00
+                         */
+                        estimated_resolution_time?: string;
+                        /** @example true */
+                        requires_field_work?: boolean;
+                        /** @example true */
+                        active_status?: boolean;
+                    };
+                };
+            };
+            /** @description Category not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example Category not found or inactive */
+                        response?: string;
+                    };
+                };
+            };
+            /** @description Failed to update the category. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example Failed to update category */
+                        response?: string;
+                        /** @example Internal server error. */
+                        error?: string;
+                    };
+                };
+            };
+        };
+    };
+    delete_fault: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                parent_category: string;
+                subcategory_name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Fault deleted successfully. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        response?: {
+                            /** @example Water */
+                            parent_category?: string;
+                            /** @example Burst Pipe */
+                            subcategory_name?: string;
+                            active_status?: never;
+                        };
+                    };
+                };
+            };
+            /** @description Category not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example Category not found */
+                        response?: string;
+                    };
+                };
+            };
+            /** @description Failed to delete the category. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example Failed to delete category */
+                        response?: string;
+                        /** @example Internal server error. */
+                        error?: string;
+                    };
+                };
+            };
+        };
+    };
+    get_fault_status: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ref_num: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successfully returns the fault status */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example REF-20260501-002 */
+                        refNum?: string;
+                        /** @example In Progress */
+                        status?: string;
+                        /**
+                         * Format: date-time
+                         * @example 2026-04-05T08:15:00:000Z
+                         */
+                        createdAt?: string;
+                        /**
+                         * Format: date-time
+                         * @example 2026-05-07T10:16:00:000Z
+                         */
+                        updatedAt?: string;
+                    };
+                };
+            };
+            /** @description Fault couldn't be found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example Fault not found */
+                        response?: string;
+                    };
+                };
+            };
+            /** @description Failed to retrieve the fault status. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example Failed to retrieve fault status */
+                        response?: string;
+                    };
+                };
+            };
+        };
+    };
+    get_fault_details: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fault_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successfully returns the fault status */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 2 */
+                        faultId?: number;
+                        /** @example REF-20260501-002 */
+                        refNum?: string;
+                        /** @example Major pipe burst on Main Reef Rd. */
+                        title?: string;
+                        /** @example Water gushing from burst main flooding the road. */
+                        description?: string;
+                        /** @example In Progress */
+                        status?: string;
+                        /** @example CRITICAL */
+                        priority?: string;
+                        /** @example Electrical fault */
+                        category?: string;
+                        /** @example Main Reef rd */
+                        location?: string;
+                        images?: string[];
+                        /**
+                         * Format: date-time
+                         * @example 2026-04-05T08:15:00:000Z
+                         */
+                        createdAt?: string;
+                        /**
+                         * Format: date-time
+                         * @example 2026-05-07T10:16:00:000Z
+                         */
+                        updatedAt?: string;
+                    };
+                };
+            };
+            /** @description Fault couldn't be found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example Fault not found */
+                        response?: string;
+                    };
+                };
+            };
+            /** @description Failed to retrieve the fault. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example Failed to retrieve fault */
+                        response?: string;
+                    };
+                };
+            };
+        };
+    };
+    get_user_faults: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successfully returns the fault status */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 3 */
+                        faultId?: number;
+                        /** @example REF-20260502-0002 */
+                        refNum?: string;
+                        /** @example Pipe burst on Lunnon rd */
+                        title?: string;
+                        /** @example In Progress */
+                        status?: string;
+                        /**
+                         * Format: date-time
+                         * @example 2025-02-01T08:15:00.000Z
+                         */
+                        createdAt?: string;
+                    }[];
+                };
+            };
+            /** @description User id not provided */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example User ID is required */
+                        response?: string;
+                    };
+                };
+            };
+            /** @description Faults couldn't be found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example No faults for this user */
+                        response?: string;
+                    };
+                };
+            };
+            /** @description Failed to retrieve the user's faults. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example Error occurred while retrieving user faults */
+                        response?: string;
+                    };
+                };
+            };
+        };
+    };
+    get_user_fault_count: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Faults counted successfully. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 20 */
+                        totalFaults?: number;
+                    };
+                };
+            };
+            /** @description Failed to delete fault. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example Failed to count faults */
+                        response?: string;
+                    };
+                };
+            };
+        };
+    };
+    get_location_faults: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                longitude: number;
+                latitude: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successfully returned the faults */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 7 */
+                        faultId?: number;
+                        /** @example REF-20260201-0001 */
+                        refNum?: string;
+                        /** @example Water leak */
+                        title?: string;
+                        /** @example In Progress */
+                        status?: string;
+                        /**
+                         * Format: date-time
+                         * @example 2025-02-01T08:15:00.000Z
+                         */
+                        createdAt?: string;
+                    }[];
+                };
+            };
+            /** @description Either longitude or latitude was not provided correctly. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example Invalid longitude or latitude */
+                        response?: string;
+                    };
+                };
+            };
+            /** @description Faults could not be found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example No faults for this location */
+                        response?: string;
+                    };
+                };
+            };
+            /** @description Failed to retrieve faults by location. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example Error occurred while retrieving faults by location */
+                        response?: string;
+                    };
+                };
+            };
+        };
+    };
+    get_by_status_location: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                status: string;
+                longitude: number;
+                latitude: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successfully returned the faults */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example REF-20260201-0001 */
+                        refNum?: string;
+                        /** @example In Progress */
+                        status?: string;
+                        /**
+                         * Format: date-time
+                         * @example 2025-02-01T08:15:00.000Z
+                         */
+                        createdAt?: string;
+                        /**
+                         * Format: date-time
+                         * @example 2025-03-01T10:15:00.000Z
+                         */
+                        updatedAt?: string;
+                    }[];
+                };
+            };
+            /** @description Status, longitude or latitude was not provided correctly. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example Invalid longitude or latitude */
+                        response?: string;
+                    } | {
+                        /** @example Invalid status */
+                        response?: string;
+                    };
+                };
+            };
+            /** @description Faults could not be found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example No faults found */
+                        response?: string;
+                    };
+                };
+            };
+            /** @description Failed to retrieve faults by status and coordinates. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example Failed to retrieve faults */
+                        response?: string;
+                    };
+                };
+            };
+        };
+    };
+    get_by_priority_location: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                priority: string;
+                longitude: number;
+                latitude: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successfully returned the faults */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 2 */
+                        faultId?: number;
+                        /** @example REF-20260201-0001 */
+                        refNum?: string;
+                        /** @example Major pipe burst on Duxbury rd */
+                        title?: string;
+                        /** @example HIGH */
+                        priority?: string;
+                        /** @example In Progress */
+                        status?: string;
+                    }[];
+                };
+            };
+            /** @description Status, longitude or latitude was not provided correctly. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example Invalid longitude or latitude */
+                        response?: string;
+                    } | {
+                        /** @example Invalid priority */
+                        message?: string;
+                    };
+                };
+            };
+            /** @description Faults could not be found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example No faults found */
+                        message?: string;
+                    };
+                };
+            };
+            /** @description Failed to retrieve faults by priority and coordinates. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example Failed to retrieve fault. */
+                        message?: string;
+                    };
+                };
+            };
+        };
+    };
+}

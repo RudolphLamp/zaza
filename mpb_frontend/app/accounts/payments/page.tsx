@@ -1,6 +1,9 @@
 "use client";
 import SideNavbar from "../../components/navbar";
 import { useEffect, useState } from "react";
+import { ApiClient } from "@/public/ApiClient/ApiClient";
+
+const apiClient = new ApiClient();
 
 //the types based on swagger, looks like the object API returns
 interface Account {
@@ -40,16 +43,7 @@ export default function DashboardPage() {
   useEffect(() => {
     async function fetchAccount(): Promise<void> {
       try {
-        const base =
-          process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:51212";
-
-        const response = await fetch(`${base}/api/accounts/account/${accountId}`);
-
-        if (!response.ok) {
-          throw new Error(`HTTP ${response.status}`);//http 404 error thrown here
-        }
-
-        const json: AccountApiResponse = await response.json();
+        const json: AccountApiResponse = await apiClient.get(`/api/accounts/account/${accountId}`);
 
         if (!json.success) {
           throw new Error("API returned success: false");

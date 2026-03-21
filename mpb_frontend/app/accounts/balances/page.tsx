@@ -2,6 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { ApiClient } from "@/public/ApiClient/ApiClient";
+
+const apiClient = new ApiClient();
 
 //these will be the types of API responses
 interface Payment {
@@ -51,18 +54,10 @@ export default function Balances() {
   useEffect(() => {
     async function fetchData() {
       try {
-        const base = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:51212";
-
-        const [accRes, payRes] = await Promise.all([
-          fetch(`${base}/api/accounts/account/${accountId}`),
-          fetch(`${base}/api/accounts/accounts/${accountId}/payments`)
+        const [accJson, payJson] = await Promise.all([
+          apiClient.get<AccountApiResponse>(`/api/accounts/account/${accountId}`),
+          apiClient.get<PaymentsApiResponse>(`/api/accounts/accounts/${accountId}/payments`)
         ]);
-
-        if (!accRes.ok) throw new Error(`Account API error: ${accRes.status}`);//error 404 thrown here because db empty
-        if (!payRes.ok) throw new Error(`Payments API error: ${payRes.status}`);
-
-        const accJson: AccountApiResponse = await accRes.json();
-        const payJson: PaymentsApiResponse = await payRes.json();
 
         if (!accJson.success) throw new Error("Account API returned success=false");
         if (!payJson.success) throw new Error("Payments API returned success=false");

@@ -19,6 +19,130 @@ const userSwagger = {
         },
       },
     },
+    "/api/users/admin/list": {
+      get: {
+        tags: ["Users"],
+        summary: "Admin: retrieve users for admin management",
+        description:
+          "Requires an admin access token. Returns admin-facing user fields including roles and last login timestamp.",
+        parameters: [
+          {
+            in: "header",
+            name: "Authorization",
+            required: true,
+            schema: { type: "string" },
+            description: "Bearer access token. Example: Bearer <accessToken>",
+          },
+        ],
+        responses: {
+          200: {
+            description: "Admin user list",
+            content: {
+              "application/json": {
+                schema: { $ref: "#/components/schemas/AdminUsersListResponse" },
+              },
+            },
+          },
+          401: { description: "Unauthorized" },
+          403: { description: "Forbidden" },
+          500: { description: "Failed to fetch admin users" },
+        },
+      },
+    },
+    "/api/users/admin/{southAfricanId}/role": {
+      patch: {
+        tags: ["Users"],
+        summary: "Admin: update a user's role",
+        description:
+          "Requires an admin access token. Replaces target user's role assignment with the provided role.",
+        parameters: [
+          {
+            in: "header",
+            name: "Authorization",
+            required: true,
+            schema: { type: "string" },
+            description: "Bearer access token. Example: Bearer <accessToken>",
+          },
+          {
+            in: "path",
+            name: "southAfricanId",
+            required: true,
+            schema: { type: "string", example: "9001015001081" },
+            description: "Target user's South African ID (13 digits)",
+          },
+        ],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: { $ref: "#/components/schemas/AdminRoleUpdateRequest" },
+            },
+          },
+        },
+        responses: {
+          200: {
+            description: "User role updated successfully",
+            content: {
+              "application/json": {
+                schema: { $ref: "#/components/schemas/AdminRoleUpdateResponse" },
+              },
+            },
+          },
+          400: { description: "Invalid south_african_id format, missing role, or invalid role" },
+          401: { description: "Unauthorized" },
+          403: { description: "Forbidden" },
+          404: { description: "User not found" },
+          500: { description: "Failed to update user role" },
+        },
+      },
+    },
+    "/api/users/admin/{southAfricanId}/status": {
+      patch: {
+        tags: ["Users"],
+        summary: "Admin: update a user's account status",
+        description:
+          "Requires an admin access token. Supported status values are limited by backend implementation.",
+        parameters: [
+          {
+            in: "header",
+            name: "Authorization",
+            required: true,
+            schema: { type: "string" },
+            description: "Bearer access token. Example: Bearer <accessToken>",
+          },
+          {
+            in: "path",
+            name: "southAfricanId",
+            required: true,
+            schema: { type: "string", example: "9001015001081" },
+            description: "Target user's South African ID (13 digits)",
+          },
+        ],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: { $ref: "#/components/schemas/AdminStatusUpdateRequest" },
+            },
+          },
+        },
+        responses: {
+          200: {
+            description: "User status updated successfully",
+            content: {
+              "application/json": {
+                schema: { $ref: "#/components/schemas/AdminStatusUpdateResponse" },
+              },
+            },
+          },
+          400: { description: "Invalid south_african_id format or invalid status value" },
+          401: { description: "Unauthorized" },
+          403: { description: "Forbidden" },
+          404: { description: "User not found" },
+          500: { description: "Failed to update user status" },
+        },
+      },
+    },
     "/api/users/register": {
       post: {
         tags: ["Users"],
@@ -109,6 +233,88 @@ const userSwagger = {
         },
       },
     },
+    "/api/users/verify-id": {
+      post: {
+        tags: ["Users"],
+        summary: "Validate South African ID format and reset-flow eligibility",
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                required: ["south_african_id"],
+                properties: {
+                  south_african_id: { type: "string", example: "9001015001081" },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          200: {
+            description: "Verification request accepted",
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: {
+                    message: {
+                      type: "string",
+                      example: "If the ID is registered, you may proceed to set a new password."
+                    },
+                    can_proceed: { type: "boolean", example: true }
+                  }
+                }
+              }
+            }
+          },
+          400: { description: "Invalid ID format or missing field" },
+          429: { description: "Too many requests" },
+          500: { description: "Failed to verify ID" },
+        },
+      },
+    },
+    "/api/users/reset-password": {
+      post: {
+        tags: ["Users"],
+        summary: "Reset user password via South African ID",
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                required: ["south_african_id", "password"],
+                properties: {
+                  south_african_id: { type: "string", example: "9001015001081" },
+                  password: { type: "string", format: "password", example: "NewStrongP@ss2" },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          200: {
+            description: "Password updated successfully",
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: {
+                    message: { type: "string", example: "Password updated successfully" }
+                  }
+                }
+              }
+            }
+          },
+          400: { description: "Invalid ID format, missing field, or weak password" },
+          404: { description: "User not found" },
+          429: { description: "Too many requests" },
+          500: { description: "Password reset failed" },
+        },
+      },
+    },
     "/api/users/new-token": {
       post: {
         tags: ["Users"],
@@ -157,6 +363,185 @@ const userSwagger = {
         },
       },
     },
+
+    "/api/users/get-profile": {
+      get: {
+        tags: ["Users"],
+        summary: "Takes a JWT token and returns the User's first_name, last_name, phone_number, home_address and email.",
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                required: ["access_token"],
+                properties: {
+                  access_token: {
+                    type: "string",
+                    example: "eyJhbGciOiJIUzI1NiIs..."
+                  }
+                }
+              }
+            }
+          }
+        },
+        responses: {
+          200: {
+            description: "Profile fields retrieved successfully",
+            content: {
+              "application/json": {
+                schema: { $ref: "#/components/schemas/UserProfile" }
+              }
+            }
+          },
+          401: {
+            description: "JWT authentication failed",
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: {
+                    error: { type: "string" }
+                  }
+                },
+                examples: {
+                  missingToken: {
+                    summary: "Missing token",
+                    value: { error: "Missing access_token in request body" }
+                  },
+                  expiredToken: {
+                    summary: "Expired token",
+                    value: { error: "The access token has expired" }
+                  },
+                  invalidToken: {
+                    summary: "Invalid token",
+                    value: { error: "Invalid token type or missing token" }
+                  }
+                }
+              }
+            }
+          },
+          404: { description: "User with these credentials not found" },
+          500: { description: "Failed to retrieve profile" }
+        }
+      }
+    },
+
+    "/api/users/update-profile": {
+      put: {
+        tags: ["Users"],
+        summary: "Updates the authenticated user's profile",
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                required: ["access_token"],
+                properties: {
+                  access_token: {
+                    type: "string",
+                    example: "eyJhbGciOiJIUzI1NiIs..."
+                  },
+                  first_name: { type: "string" },
+                  last_name: { type: "string" },
+                  email: { type: "string", format: "email" },
+                  phone_number: { type: "string" },
+                  home_address: { type: "string" }
+                }
+              }
+            }
+          }
+        },
+        responses: {
+          200: {
+            description: "Profile updated successfully",
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: {
+                    message: { type: "string" },
+                    user: {
+                      $ref: "#/components/schemas/UserProfile"
+                    }
+                  },
+                  required: ["message", "user"]
+                },
+                example: {
+                  message: "Profile updated successfully"
+                }
+              }
+            }
+          },
+          400: {
+            description: "Invalid input or no fields to update",
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: {
+                    error: { type: "string" }
+                  }
+                }, //  "Invalid token type or missing token" "The access token has expired" 
+                examples: {
+                  noFieldsToUpdate: {
+                    summary: "No fields to update",
+                    value: { error: "No field has been provided for update. At least one of first_name, last_name, email, phone_number or home_address must be provided." }
+                  },
+                  invalidFirstName: {
+                    summary: "Invalid first_name field",
+                    value: { error: "Invalid first_name. Cannot contain special characters." }
+                  },
+                  invalidLastName: {
+                    summary: "Invalid last_name field",
+                    value: { error: "Invalid last_name. Cannot contain special characters." }
+                  },
+                  invalidEmail: {
+                    summary: "Invalid email field",
+                    value: { error: "Invalid email format. Must be in the format example@domain.com" }
+                  },
+                  invalidPhoneNumber: {
+                    summary: "Invalid phone_number field",
+                    value: { error: "Invalid phone_number format. Must be 10 digits in length with characters 0-9" }
+                  },
+                }
+              }
+            }
+          },
+          401: {
+            description: "JWT authentication failed",
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: {
+                    error: { type: "string" }
+                  }
+                }, //  "Invalid token type or missing token" "The access token has expired" 
+                examples: {
+                  missingToken: {
+                    summary: "Missing token",
+                    value: { error: "Missing access_token in request body" }
+                  },
+                  expiredToken: {
+                    summary: "Expired token",
+                    value: { error: "The access token has expired" }
+                  },
+                  invalidToken: {
+                    summary: "Invalid token",
+                    value: { error: "Invalid token type or missing token" }
+                  }
+                }
+              }
+            }
+          },
+          404: { description: "User with these credentials not found" },
+          409: { description: "User with this email already exists" },
+          500: { description: "Profile update failed" }
+        }
+      }
+    },
   },
   components: {
     schemas: {
@@ -173,6 +558,135 @@ const userSwagger = {
           created_at: { type: "string", format: "date-time", nullable: true },
           updated_at: { type: "string", format: "date-time", nullable: true },
         },
+      },
+
+      UserProfile: {
+        type: "object",
+        properties: {
+          first_name: { type: "string" },
+          last_name: { type: "string" },
+          email: { type: "string", format: "email" },
+          phone_number: { type: "string", nullable: true },
+          home_address: { type: "string", nullable: true }
+        },
+        required: [
+          "first_name",
+          "last_name",
+          "email",
+          "phone_number",
+          "home_address"
+        ]
+      },
+      AdminUserListItem: {
+        type: "object",
+        properties: {
+          south_african_id: { type: "string", example: "9001015001081" },
+          first_name: { type: "string", example: "Sarah" },
+          last_name: { type: "string", example: "Mbeki" },
+          email: { type: "string", format: "email", example: "sarah@example.com" },
+          roles: {
+            type: "array",
+            items: { type: "string" },
+            example: ["Admin"],
+          },
+          account_status: { type: "string", nullable: true, example: "active" },
+          created_at: { type: "string", format: "date-time", nullable: true },
+          last_login_at: { type: "string", format: "date-time", nullable: true },
+        },
+        required: [
+          "south_african_id",
+          "first_name",
+          "last_name",
+          "email",
+          "roles",
+          "account_status",
+          "created_at",
+          "last_login_at",
+        ],
+      },
+      AdminUsersListResponse: {
+        type: "object",
+        properties: {
+          users: {
+            type: "array",
+            items: { $ref: "#/components/schemas/AdminUserListItem" },
+          },
+        },
+        required: ["users"],
+      },
+      AdminRoleUpdateRequest: {
+        type: "object",
+        required: ["role"],
+        properties: {
+          role: { type: "string", example: "Resident" },
+        },
+      },
+      AdminStatusUpdateRequest: {
+        type: "object",
+        required: ["status"],
+        properties: {
+          status: {
+            type: "string",
+            enum: ["active", "suspended"],
+            example: "suspended",
+          },
+        },
+      },
+      AdminRoleUpdateResponse: {
+        type: "object",
+        properties: {
+          message: { type: "string", example: "User role updated successfully" },
+          user: {
+            type: "object",
+            properties: {
+              south_african_id: { type: "string", example: "9001015001081" },
+              first_name: { type: "string", example: "Sarah" },
+              last_name: { type: "string", example: "Mbeki" },
+              email: { type: "string", format: "email", example: "sarah@example.com" },
+              roles: {
+                type: "array",
+                items: { type: "string" },
+                example: ["Resident"],
+              },
+              updated_at: { type: "string", format: "date-time", nullable: true },
+            },
+            required: [
+              "south_african_id",
+              "first_name",
+              "last_name",
+              "email",
+              "roles",
+              "updated_at",
+            ],
+          },
+        },
+        required: ["message", "user"],
+      },
+      AdminStatusUpdateResponse: {
+        type: "object",
+        properties: {
+          message: { type: "string", example: "User status updated successfully" },
+          user: {
+            type: "object",
+            properties: {
+              south_african_id: { type: "string", example: "9001015001081" },
+              first_name: { type: "string", example: "Sarah" },
+              last_name: { type: "string", example: "Mbeki" },
+              email: { type: "string", format: "email", example: "sarah@example.com" },
+              account_status: { type: "string", nullable: true, example: "suspended" },
+              updated_at: { type: "string", format: "date-time", nullable: true },
+            },
+            required: [
+              "south_african_id",
+              "first_name",
+              "last_name",
+              "email",
+              "account_status",
+              "updated_at",
+            ],
+          },
+        },
+        required: ["message", "user"],
       },
     },
   },
