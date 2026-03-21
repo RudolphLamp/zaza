@@ -233,6 +233,83 @@ const userSwagger = {
         },
       },
     },
+    "/api/users/verify-id": {
+      post: {
+        tags: ["Users"],
+        summary: "Verify if a South African ID exists in the system",
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                required: ["south_african_id"],
+                properties: {
+                  south_african_id: { type: "string", example: "9001015001081" },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          200: {
+            description: "User exists",
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: {
+                    message: { type: "string", example: "User exists" }
+                  }
+                }
+              }
+            }
+          },
+          400: { description: "Invalid ID format or missing field" },
+          404: { description: "User not found" },
+          429: { description: "Too many requests" },
+        },
+      },
+    },
+    "/api/users/reset-password": {
+      post: {
+        tags: ["Users"],
+        summary: "Reset user password via South African ID",
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                required: ["south_african_id", "password"],
+                properties: {
+                  south_african_id: { type: "string", example: "9001015001081" },
+                  password: { type: "string", format: "password", example: "NewStrongP@ss2" },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          200: {
+            description: "Password updated successfully",
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: {
+                    message: { type: "string", example: "Password updated successfully" }
+                  }
+                }
+              }
+            }
+          },
+          400: { description: "Invalid ID format, missing field, or weak password" },
+          404: { description: "User not found" },
+          429: { description: "Too many requests" },
+        },
+      },
+    },
     "/api/users/new-token": {
       post: {
         tags: ["Users"],
