@@ -19,7 +19,7 @@ describe('User integration tests', () => {
 const createAndLoginUser = async () => {
   const dummyUser = await prisma.user.create({
     data: {
-      south_african_id: '010101500108',
+      south_african_id: '0101015001081',
       email: 'test@gmail.com',
       password_hash: 'Hashedpassword123+',
       first_name: 'Integration',
@@ -44,7 +44,7 @@ const createAndLoginUser = async () => {
       const response = await profileRequest;  
 
       expect(response.status).toBe(200);
-      // expect(response.body.email).toBe(user.email);
+      expect(response.body.email).toBe(user.email);
 
     })
 
@@ -63,7 +63,7 @@ const createAndLoginUser = async () => {
       expect(response.body.phone_number).toBe(updatePayload.phone_number);
 
       const dbUser = await prisma.user.findUnique({
-        where: {south_african_id: (await user).south_african_id}
+        where: {south_african_id: user.south_african_id}
       });
 
       expect(dbUser?.first_name).toBe(updatePayload.first_name);
@@ -106,7 +106,7 @@ const createAndLoginUser = async () => {
     it.skip('should accept a valid new password', async () => {
       const {user} = await createAndLoginUser();
       const newPasswordPayload = {
-          south_african_id: (await user).south_african_id,
+          south_african_id: user.south_african_id,
         new_password: 'SuperNewPassword123!',
         reset_token: 'dummy-token-123' 
       };
@@ -159,12 +159,12 @@ const createAndLoginUser = async () => {
 
     it.skip('should success only when a valid OTP is provided', async () => {
       const response = await request(app).post('/api/users/verify-otp').send({ otp: '123456'});
-      expect(response).toBe(200);
+      expect(response.status).toBe(200);
     })
 
     it.skip('should fail if an invalid or expire OTP is provided', async () => {
       const response = await request(app).post('/api/users/verify-otp').send({ otp: '000000'});
-      expect(response).toBe(400);
+      expect(response.status).toBe(400);
     })
 
     it('should fail registration with invalid email format', async () => {
