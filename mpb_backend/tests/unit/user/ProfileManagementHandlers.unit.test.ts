@@ -174,4 +174,25 @@ describe("Profile management handler unit tests", () => {
       error: "Invalid first_name. Cannot contain special characters.",
     });
   });
+
+  it("updateProfile returns 400 for an invalid email", async () => {
+    jwt.verify.mockReturnValue({ sub: "9001015001081", type: "access" });
+    const res = createMockRes();
+
+    await updateProfile(
+      {
+        body: {
+          access_token: "valid-access-token",
+          email: "not-an-email",
+        },
+      } as any,
+      res
+    );
+
+    expect(mockPrisma.user.update).not.toHaveBeenCalled();
+    expect(res.status).toHaveBeenCalledWith(400);
+    expect(res.json).toHaveBeenCalledWith({
+      error: "Invalid email format. Must be in the format example@domain.com",
+    });
+  });
 });
