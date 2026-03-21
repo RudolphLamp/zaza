@@ -221,6 +221,43 @@ describe("Password reset handler unit tests", () => {
     });
   });
 
+  it("resetPassword returns 429 after too many repeated reset attempts", async () => {
+    mockPrisma.user.findUnique.mockResolvedValue({
+      south_african_id: "9001015001081",
+    });
+    bcrypt.hash.mockResolvedValue("hashed-password");
+    mockPrisma.$transaction.mockImplementation(async () => undefined);
+
+    for (let attempt = 0; attempt < 10; attempt += 1) {
+      const res = createMockRes();
+
+      await resetPassword(
+        {
+          body: { south_african_id: "9001015001081", password: "StrongP@ss1" },
+          ip: "10.0.2.1",
+        } as any,
+        res
+      );
+
+      expect(res.status).toHaveBeenCalledWith(200);
+    }
+
+    const limitedRes = createMockRes();
+
+    await resetPassword(
+      {
+        body: { south_african_id: "9001015001081", password: "StrongP@ss1" },
+        ip: "10.0.2.1",
+      } as any,
+      limitedRes
+    );
+
+    expect(limitedRes.status).toHaveBeenCalledWith(429);
+    expect(limitedRes.json).toHaveBeenCalledWith({
+      error: "Too many password reset attempts",
+    });
+  });
+
   it("resetPassword returns 500 when the transactional update fails", async () => {
     mockPrisma.user.findUnique.mockResolvedValue({
       south_african_id: "9001015001081",
