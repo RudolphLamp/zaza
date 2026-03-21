@@ -151,4 +151,44 @@ describe("Password reset handler unit tests", () => {
       error: "User not found",
     });
   });
+
+  it("resetPassword hashes the password and returns 200 on success", async () => {
+    const tx = {
+      user: {
+        update: (jest.fn() as any).mockResolvedValue({}),
+      },
+      auditLog: {
+        create: (jest.fn() as any).mockResolvedValue({}),
+      },
+    };
+
+    mockPrisma.user.findUnique.mockResolvedValue({
+      south_african_id: "9001015001081",
+    });
+    bcrypt.hash.mockResolvedValue("hashed-password");
+    mockPrisma.$transaction.mockImplementation(async (callback: any) => callback(tx));
+    const res = createMockRes();
+
+    await resetPassword(
+      {
+        body: { south_african_id: "9001015001081", password: "StrongP@ss1" },
+        ip: "::1",
+        get: jest.fn().mockReturnValue("jest"),
+      } as any,
+      res
+    );
+
+    expect(bcrypt.hash).toHaveBeenCalledWith("StrongP@ss1", 12);
+    expect(tx.user.update).toHaveBeenCalledWith({
+      where: { south_african_id: "9001015001081" },
+      data: {
+        password_hash: "hashed-password",
+        updated_at: expect.any(Date),
+      },
+    });
+    expect(res.status).toHaveBeenCalledWith(200);
+    expect(res.json).toHaveBeenCalledWith({
+      message: "Password updated successfully",
+    });
+  });
 });
