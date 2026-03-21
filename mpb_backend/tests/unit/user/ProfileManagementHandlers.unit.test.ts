@@ -109,4 +109,23 @@ describe("Profile management handler unit tests", () => {
       error: "The access token has expired",
     });
   });
+
+  it("getProfile returns 200 with the selected profile fields on success", async () => {
+    const profile = {
+      first_name: "Atidaishe",
+      last_name: "Mupanemunda",
+      email: "mups@example.com",
+      phone_number: "0821234567",
+      home_address: "123 Silver Lakes, Pretoria",
+    };
+
+    jwt.verify.mockReturnValue({ sub: "9001015001081", type: "access" });
+    mockPrisma.user.findUnique.mockResolvedValue(profile);
+    const res = createMockRes();
+
+    await getProfile({ body: { access_token: "valid-access-token" } } as any, res);
+
+    expect(res.status).toHaveBeenCalledWith(200);
+    expect(res.json).toHaveBeenCalledWith(profile);
+  });
 });
