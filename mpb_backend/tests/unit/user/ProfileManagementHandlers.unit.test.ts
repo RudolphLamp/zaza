@@ -1,0 +1,61 @@
+/// <reference types="jest" />
+import { beforeEach, describe, expect, it, jest } from "@jest/globals";
+
+const mockPrisma = {
+  user: {
+    findUnique: jest.fn() as any,
+    update: jest.fn() as any,
+  },
+  userRole: {
+    findMany: jest.fn() as any,
+  },
+  $transaction: jest.fn() as any,
+};
+
+jest.mock("../../../src/prisma", () => ({
+  prisma: mockPrisma,
+}));
+
+jest.mock("jsonwebtoken", () => ({
+  __esModule: true,
+  default: {
+    verify: jest.fn(),
+    sign: jest.fn(),
+    TokenExpiredError: class TokenExpiredError extends Error {},
+    JsonWebTokenError: class JsonWebTokenError extends Error {},
+  },
+  TokenExpiredError: class TokenExpiredError extends Error {},
+  JsonWebTokenError: class JsonWebTokenError extends Error {},
+}));
+
+const { getProfile, updateProfile } = require("../../../src/user");
+const jwt = require("jsonwebtoken").default as {
+  verify: jest.Mock;
+  TokenExpiredError: new (...args: any[]) => Error;
+  JsonWebTokenError: new (...args: any[]) => Error;
+};
+
+function createMockRes() {
+  const res: any = {};
+  res.status = jest.fn().mockReturnValue(res);
+  res.json = jest.fn().mockReturnValue(res);
+  return res;
+}
+
+describe("Profile management handler unit tests", () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    process.env.ACCESS_TOKEN_SECRET = "test-access-secret";
+  });
+
+  it("getProfile returns 401 when access_token is missing", async () => {
+    const res = createMockRes();
+
+    await getProfile({ body: {} } as any, res);
+
+    expect(res.status).toHaveBeenCalledWith(401);
+    expect(res.json).toHaveBeenCalledWith({
+      error: "Missing access_token in request body",
+    });
+  });
+});
