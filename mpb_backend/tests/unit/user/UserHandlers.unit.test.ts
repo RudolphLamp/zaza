@@ -1,5 +1,6 @@
 /// <reference types="jest" />
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
+import jwt from "jsonwebtoken";
 
 const mockPrisma = {
   user: {
@@ -46,6 +47,16 @@ describe("User handler unit tests", () => {
   });
 
   it("getUsers returns multiple sanitized public user records", async () => {
+    const accessToken = jwt.sign(
+      { sub: "9001015001081", roles: ["Admin"], type: "access" },
+      process.env.ACCESS_TOKEN_SECRET as string
+    );
+
+    mockPrisma.user.findUnique.mockResolvedValue({
+      south_african_id: "9001015001081",
+      status: "active",
+    });
+    mockPrisma.userRole.findMany.mockResolvedValue([{ role: { name: "Admin" } }]);
     mockPrisma.user.findMany.mockResolvedValue([
       {
         south_african_id: "9001015001081",
@@ -74,7 +85,17 @@ describe("User handler unit tests", () => {
 
     const res = createMockRes();
 
-    await getUsers({} as any, res);
+    await getUsers(
+      {
+        get: jest.fn((header: string) =>
+          header.toLowerCase() === "authorization"
+            ? `Bearer ${accessToken}`
+            : undefined
+        ),
+        body: {},
+      } as any,
+      res
+    );
 
     expect(res.status).toHaveBeenCalledWith(200);
     expect(res.json).toHaveBeenCalledWith([
@@ -105,10 +126,30 @@ describe("User handler unit tests", () => {
   });
 
   it("getUsers returns 500 when the database query fails", async () => {
+    const accessToken = jwt.sign(
+      { sub: "9001015001081", roles: ["Admin"], type: "access" },
+      process.env.ACCESS_TOKEN_SECRET as string
+    );
+
+    mockPrisma.user.findUnique.mockResolvedValue({
+      south_african_id: "9001015001081",
+      status: "active",
+    });
+    mockPrisma.userRole.findMany.mockResolvedValue([{ role: { name: "Admin" } }]);
     mockPrisma.user.findMany.mockRejectedValue(new Error("db failed"));
     const res = createMockRes();
 
-    await getUsers({} as any, res);
+    await getUsers(
+      {
+        get: jest.fn((header: string) =>
+          header.toLowerCase() === "authorization"
+            ? `Bearer ${accessToken}`
+            : undefined
+        ),
+        body: {},
+      } as any,
+      res
+    );
 
     expect(res.status).toHaveBeenCalledWith(500);
     expect(res.json).toHaveBeenCalledWith({
