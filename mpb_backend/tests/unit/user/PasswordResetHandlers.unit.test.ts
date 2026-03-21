@@ -81,4 +81,16 @@ describe("Password reset handler unit tests", () => {
       can_proceed: true,
     });
   });
+
+  it("verifyId returns 500 when the database lookup fails", async () => {
+    mockPrisma.user.findUnique.mockRejectedValue(new Error("db failed"));
+    const res = createMockRes();
+
+    await verifyId({ body: { south_african_id: "9001015001081" }, ip: "10.0.0.2" } as any, res);
+
+    expect(res.status).toHaveBeenCalledWith(500);
+    expect(res.json).toHaveBeenCalledWith({
+      error: "Failed to verify ID",
+    });
+  });
 });
