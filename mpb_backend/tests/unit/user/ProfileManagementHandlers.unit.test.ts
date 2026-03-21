@@ -195,4 +195,56 @@ describe("Profile management handler unit tests", () => {
       error: "Invalid email format. Must be in the format example@domain.com",
     });
   });
+
+  it("updateProfile normalizes fields and returns 200 on success", async () => {
+    const updatedUser = {
+      first_name: "Atidaishe",
+      last_name: "Mupanemunda",
+      email: "mups@example.com",
+      phone_number: "0821234567",
+      home_address: "123 Silver Lakes, Pretoria",
+    };
+
+    jwt.verify.mockReturnValue({ sub: "9001015001081", type: "access" });
+    mockPrisma.user.update.mockResolvedValue(updatedUser);
+    const res = createMockRes();
+
+    await updateProfile(
+      {
+        body: {
+          access_token: "valid-access-token",
+          first_name: "  Atidaishe  ",
+          last_name: "Mupanemunda",
+          email: " MUPS@EXAMPLE.COM ",
+          phone_number: "082 123 4567",
+          home_address: " 123 Silver Lakes, Pretoria ",
+        },
+      } as any,
+      res
+    );
+
+    expect(mockPrisma.user.update).toHaveBeenCalledWith({
+      where: { south_african_id: "9001015001081" },
+      data: {
+        first_name: "Atidaishe",
+        last_name: "Mupanemunda",
+        email: "mups@example.com",
+        phone_number: "0821234567",
+        home_address: "123 Silver Lakes, Pretoria",
+        updated_at: expect.any(Date),
+      },
+      select: {
+        first_name: true,
+        last_name: true,
+        email: true,
+        phone_number: true,
+        home_address: true,
+      },
+    });
+    expect(res.status).toHaveBeenCalledWith(200);
+    expect(res.json).toHaveBeenCalledWith({
+      message: "Profile updated successfully",
+      user: updatedUser,
+    });
+  });
 });
