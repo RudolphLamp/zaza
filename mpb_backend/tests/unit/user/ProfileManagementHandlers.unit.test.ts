@@ -349,6 +349,27 @@ describe("Profile management handler unit tests", () => {
     });
   });
 
+  it("updateProfile returns 404 when prisma raises P2025", async () => {
+    jwt.verify.mockReturnValue({ sub: "9001015001081", type: "access" });
+    mockPrisma.user.update.mockRejectedValue(createKnownRequestError("P2025"));
+    const res = createMockRes();
+
+    await updateProfile(
+      {
+        body: {
+          access_token: "valid-access-token",
+          email: "mups@example.com",
+        },
+      } as any,
+      res
+    );
+
+    expect(res.status).toHaveBeenCalledWith(404);
+    expect(res.json).toHaveBeenCalledWith({
+      error: "User with these credentials not found",
+    });
+  });
+
   it("updateProfile returns 401 when the access token has expired", async () => {
     jwt.verify.mockImplementation(() => {
       throw new jwt.TokenExpiredError("jwt expired");
