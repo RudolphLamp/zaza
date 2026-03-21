@@ -58,4 +58,17 @@ describe("Profile management handler unit tests", () => {
       error: "Missing access_token in request body",
     });
   });
+
+  it("getProfile returns 401 when the JWT payload is missing sub or has the wrong token type", async () => {
+    jwt.verify.mockReturnValue({ sub: "9001015001081", type: "refresh" });
+    const res = createMockRes();
+
+    await getProfile({ body: { access_token: "bad-access-token" } } as any, res);
+
+    expect(mockPrisma.user.findUnique).not.toHaveBeenCalled();
+    expect(res.status).toHaveBeenCalledWith(401);
+    expect(res.json).toHaveBeenCalledWith({
+      error: "Invalid token type or missing token",
+    });
+  });
 });
