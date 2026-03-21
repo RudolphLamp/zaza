@@ -50,4 +50,16 @@ describe("Password reset handler unit tests", () => {
       error: "south_african_id is required",
     });
   });
+
+  it("verifyId returns 400 for an invalid south_african_id format", async () => {
+    const res = createMockRes();
+
+    await verifyId({ body: { south_african_id: "123" } } as any, res);
+
+    expect(mockPrisma.user.findUnique).not.toHaveBeenCalled();
+    expect(res.status).toHaveBeenCalledWith(400);
+    expect(res.json).toHaveBeenCalledWith({
+      error: "Invalid south_african_id format",
+    });
+  });
 });
