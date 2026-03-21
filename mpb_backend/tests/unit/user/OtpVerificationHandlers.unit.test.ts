@@ -37,4 +37,21 @@ describe("OTP verification handler unit tests", () => {
     expect(res.status).toHaveBeenCalledWith(410);
     expect(res.json).toHaveBeenCalledWith({ error: "OTP_DISABLED" });
   });
+
+  it("verifyOtp returns 410 with OTP_DISABLED even when an OTP payload is provided", async () => {
+    const res = createMockRes();
+
+    await verifyOtp(
+      {
+        body: {
+          south_african_id: "9001015001081",
+          otp: "123456",
+        },
+      } as any,
+      res
+    );
+
+    expect(res.status).toHaveBeenCalledWith(410);
+    expect(res.json).toHaveBeenCalledWith({ error: "OTP_DISABLED" });
+  });
 });
