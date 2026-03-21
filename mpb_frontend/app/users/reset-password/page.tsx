@@ -4,6 +4,8 @@ import Link from "next/link";
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:3001";
+
 export default function ResetPasswordPage() {
   const router = useRouter();
   const [idNumber, setIdNumber] = useState("");
@@ -26,8 +28,7 @@ export default function ResetPasswordPage() {
 
     setLoading(true);
     try {
-      // TODO: Replace with real endpoint when backend is ready
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/users/verify-id`, {
+      const res = await fetch(`${API_BASE_URL}/api/users/verify-id`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ south_african_id: idNumber }),
@@ -36,7 +37,8 @@ export default function ResetPasswordPage() {
       if (res.ok) {
         router.push(`/users/reset-password/confirm-new-pass?id=${idNumber}`);
       } else {
-        setError("ID not found. Please check your ID number and try again.");
+        const data = await res.json().catch(() => ({}));
+        setError(data.error || "ID not found. Please check your ID number and try again.");
       }
     } catch (err) {
       setError("Something went wrong. Please try again.");

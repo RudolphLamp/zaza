@@ -557,6 +557,94 @@ export const getProfile = async (req: Request, res: Response) => {
 
 //This method should be called when the user submits changes to their profile on the profile page.
 
+export const verifyId = async (req: Request, res: Response) => {
+  const southAfricanId = sanitizeText(req.body?.south_african_id);
+
+  if (!southAfricanId) {
+    return res.status(400).json({ error: "south_african_id is required" });
+  }
+
+  if (!isValidSouthAfricanId(southAfricanId)) {
+    return res.status(400).json({ error: "Invalid south_african_id format" });
+  }
+
+  const rateLimitKey = getRateLimitKey(req, "verify-id", southAfricanId);
+  if (consumeRateLimit(rateLimitKey, 10, 15 * 60 * 1000)) {
+    return res.status(429).json({ error: "Too many requests" });
+  }
+
+  try {
+    const user = await prisma.user.findUnique({
+      where: { south_african_id: southAfricanId },
+      select: { south_african_id: true }
+    });
+
+    if (!user) {
+      return res.status(404).json({ error: "User not found" });
+    }
+
+    return res.status(200).json({ message: "User exists" });
+  } catch (error) {
+    console.error("POST /api/users/verify-id failed:", error);
+    return res.status(500).json({ error: "Failed to verify ID" });
+  }
+};
+
+export const resetPassword = async (req: Request, res: Response) => {
+  const southAfricanId = sanitizeText(req.body?.south_african_id);
+  const password = typeof req.body?.password === "string" ? req.body.password : null;
+
+  if (!southAfricanId || !password) {
+    return res.status(400).json({ error: "south_african_id and password are required" });
+  }
+
+  if (!isValidSouthAfricanId(southAfricanId)) {
+    return res.status(400).json({ error: "Invalid south_african_id format" });
+  }
+
+  if (!isStrongPassword(password)) {
+    return res.status(400).json({
+      error:
+        "Password must be 8-72 chars and include uppercase, lowercase, number and symbol",
+    });
+  }
+
+  const rateLimitKey = getRateLimitKey(req, "reset-password", southAfricanId);
+  if (consumeRateLimit(rateLimitKey, 10, 15 * 60 * 1000)) {
+    return res.status(429).json({ error: "Too many password reset attempts" });
+  }
+
+  try {
+    const user = await prisma.user.findUnique({
+      where: { south_african_id: southAfricanId },
+      select: { south_african_id: true }
+    });
+
+    if (!user) {
+      return res.status(404).json({ error: "User not found" });
+    }
+
+    const passwordHash = await bcrypt.hash(password, 12);
+
+    await prisma.$transaction(async (tx) => {
+      await tx.user.update({
+        where: { south_african_id: southAfricanId },
+        data: {
+          password_hash: passwordHash,
+          updated_at: new Date(),
+        },
+      });
+
+      await logAudit(tx, southAfricanId, "USER_PASSWORD_RESET", req);
+    });
+
+    return res.status(200).json({ message: "Password updated successfully" });
+  } catch (error) {
+    console.error("POST /api/users/reset-password failed:", error);
+    return res.status(500).json({ error: "Password reset failed" });
+  }
+};
+
 export const updateProfile = async (req: Request, res: Response) => {
   const token = req.body?.access_token;
 
@@ -665,6 +753,8 @@ router.put("/update-profile", updateProfile);
 router.post("/register", register);
 router.post("/verify-otp", verifyOtp);
 router.post("/login", login);
+router.post("/verify-id", verifyId);
+router.post("/reset-password", resetPassword);
 router.post("/new-token", newToken);
 router.delete("/logout", logout);
 router.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
