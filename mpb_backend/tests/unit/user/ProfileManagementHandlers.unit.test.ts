@@ -278,4 +278,27 @@ describe("Profile management handler unit tests", () => {
       error: "User with this email already exists",
     });
   });
+
+  it("updateProfile returns 401 when the access token has expired", async () => {
+    jwt.verify.mockImplementation(() => {
+      throw new jwt.TokenExpiredError("jwt expired");
+    });
+    const res = createMockRes();
+
+    await updateProfile(
+      {
+        body: {
+          access_token: "expired-access-token",
+          email: "mups@example.com",
+        },
+      } as any,
+      res
+    );
+
+    expect(mockPrisma.user.update).not.toHaveBeenCalled();
+    expect(res.status).toHaveBeenCalledWith(401);
+    expect(res.json).toHaveBeenCalledWith({
+      error: "The access token has expired",
+    });
+  });
 });
