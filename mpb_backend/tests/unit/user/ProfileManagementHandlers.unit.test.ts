@@ -120,6 +120,21 @@ describe("Profile management handler unit tests", () => {
     });
   });
 
+  it("getProfile returns 401 when jwt verification fails", async () => {
+    jwt.verify.mockImplementation(() => {
+      throw new jwt.JsonWebTokenError("invalid token");
+    });
+    const res = createMockRes();
+
+    await getProfile({ body: { access_token: "invalid-access-token" } } as any, res);
+
+    expect(mockPrisma.user.findUnique).not.toHaveBeenCalled();
+    expect(res.status).toHaveBeenCalledWith(401);
+    expect(res.json).toHaveBeenCalledWith({
+      error: "Invalid token type or missing token",
+    });
+  });
+
   it("getProfile returns 200 with the selected profile fields on success", async () => {
     const profile = {
       first_name: "Atidaishe",
