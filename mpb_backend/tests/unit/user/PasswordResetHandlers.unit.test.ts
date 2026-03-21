@@ -119,4 +119,20 @@ describe("Password reset handler unit tests", () => {
       error: "Invalid south_african_id format",
     });
   });
+
+  it("resetPassword returns 400 for a weak password", async () => {
+    const res = createMockRes();
+
+    await resetPassword(
+      { body: { south_african_id: "9001015001081", password: "weakpass" } } as any,
+      res
+    );
+
+    expect(mockPrisma.user.findUnique).not.toHaveBeenCalled();
+    expect(res.status).toHaveBeenCalledWith(400);
+    expect(res.json).toHaveBeenCalledWith({
+      error:
+        "Password must be 8-72 chars and include uppercase, lowercase, number and symbol",
+    });
+  });
 });
