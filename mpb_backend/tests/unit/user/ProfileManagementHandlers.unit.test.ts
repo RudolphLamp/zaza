@@ -29,6 +29,7 @@ jest.mock("jsonwebtoken", () => ({
 }));
 
 const { getProfile, updateProfile } = require("../../../src/user");
+const { Prisma } = require("../../../src/generatedPrisma/client");
 const jwt = require("jsonwebtoken").default as {
   verify: jest.Mock;
   TokenExpiredError: new (...args: any[]) => Error;
@@ -40,6 +41,15 @@ function createMockRes() {
   res.status = jest.fn().mockReturnValue(res);
   res.json = jest.fn().mockReturnValue(res);
   return res;
+}
+
+function createKnownRequestError(code: string) {
+  const error = Object.create(Prisma.PrismaClientKnownRequestError.prototype);
+  error.code = code;
+  error.clientVersion = "7.4.2";
+  error.meta = {};
+  error.message = `Prisma error ${code}`;
+  return error;
 }
 
 describe("Profile management handler unit tests", () => {
@@ -245,6 +255,27 @@ describe("Profile management handler unit tests", () => {
     expect(res.json).toHaveBeenCalledWith({
       message: "Profile updated successfully",
       user: updatedUser,
+    });
+  });
+
+  it("updateProfile returns 409 when the email update violates uniqueness", async () => {
+    jwt.verify.mockReturnValue({ sub: "9001015001081", type: "access" });
+    mockPrisma.user.update.mockRejectedValue(createKnownRequestError("P2002"));
+    const res = createMockRes();
+
+    await updateProfile(
+      {
+        body: {
+          access_token: "valid-access-token",
+          email: "duplicate@example.com",
+        },
+      } as any,
+      res
+    );
+
+    expect(res.status).toHaveBeenCalledWith(409);
+    expect(res.json).toHaveBeenCalledWith({
+      error: "User with this email already exists",
     });
   });
 });
