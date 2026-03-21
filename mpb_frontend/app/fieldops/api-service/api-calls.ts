@@ -1,12 +1,9 @@
 //Created by Josua Louw u24569772
 //Global file to handle all API calls for the field operations module
 import * as interfaces from "./interfaces";
+import { ApiClient } from "@/public/ApiClient/ApiClient";
 
-const API_BASE_URL = (
-    process.env.NEXT_PUBLIC_API_BASE_URL ||
-    process.env.NEXT_PUBLIC_API_URL ||
-    "http://localhost:3001"
-).replace(/\/$/, "");
+const apiClient = new ApiClient();
 
 //API call to fetch group members based on the worker's SA ID numbers
 export async function getGroupMembers(sa_id_numbers: string[], group_id?: number): Promise<interfaces.group_member[]> {
@@ -17,21 +14,9 @@ export async function getGroupMembers(sa_id_numbers: string[], group_id?: number
     };
     try {
         //Step 2: Make the API call to fetch group members
-        console.log(`${API_BASE_URL}/api/field-ops/get-group-members`);
-        const response = await fetch(`${API_BASE_URL}/api/field-ops/get-group-members`, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-            },
-            body: JSON.stringify(data),
-        });
-        //Step 3: Handle the response
-        if (!response.ok) {
-            throw new Error(`Error fetching group members: ${response.statusText}`);
-        }
-        const responseJson = await response.json();
+        const responseJson = await apiClient.post<{ data: interfaces.group_member[] }>("/api/field-ops/get-group-members", data);
         const groupMembers: interfaces.group_member[] = responseJson.data;
-        return groupMembers;        
+        return groupMembers;
     } catch (error) {
         // put back when we have the backend working
         console.error("Error fetching group members:", error);
@@ -40,27 +25,15 @@ export async function getGroupMembers(sa_id_numbers: string[], group_id?: number
 }
 
 //API call to fetch work group details based on the group ID
-//API should return all the workers in the work group, the work order for the work group, 
-//the equipment and vehicles assigned to the work group and any other details. (See work group interface for details)
+//API should return all the workers in the work group, the work order for the work group, the equipment and vehicles assigned to the work group and any other details. (See work group interface for details)
 export async function getWorkGroup(group_id: number): Promise<interfaces.work_group | null> {
     const data = {
         group_id: group_id,
     };
     try {
-        const response = await fetch(`${API_BASE_URL}/api/field-ops/get-work-group`, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-            },
-            body: JSON.stringify(data),
-        });
-        if (!response.ok) {
-            console.error("Error fetching work group:", response.json());
-            throw new Error(`Error fetching work group: ${response.statusText}`);
-        }
-        const responseJson = await response.json();
+        const responseJson = await apiClient.post<{ data: interfaces.work_group }>("/api/field-ops/get-work-group", data);
         const workGroup: interfaces.work_group = responseJson.data;
-        return workGroup;        
+        return workGroup;
     } catch (error) {
         console.error("Error fetching work group:", error);
         return null;
@@ -68,7 +41,7 @@ export async function getWorkGroup(group_id: number): Promise<interfaces.work_gr
 }
 
 //API call to update the status of a work group (active/inactive) based on the group ID and the new status
-//For now the status is a boolean (true for active, false for inactive) 
+//for now the status is a boolean (true for active, false for inactive)
 //but this can be changed to an enum or string if needed in the future
 //Returns true if the update was successful, false otherwise
 export async function updateWorkGroupStatus(group_id: number, status: boolean): Promise<boolean> {
@@ -77,26 +50,15 @@ export async function updateWorkGroupStatus(group_id: number, status: boolean): 
         status: status,
     };
     try {
-        const response = await fetch(`${API_BASE_URL}/api/field-ops/update-work-group-status`, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-            },
-            body: JSON.stringify(data),
-        });
-        if (!response.ok) {
-            console.error("Error updating work group status:", response.json());
-            throw new Error(`Error updating work group status: ${response.statusText}`);
-        }
-        return true;        
+        await apiClient.post<void>("/api/field-ops/update-work-group-status", data);
+        return true;
     } catch (error) {
         console.error("Error updating work group status:", error);
         return false;
     }
 }
 
-//API call to submit evidence for a work group based on the SA ID number of the worker submitting the evidence, 
-//the group ID, notes and the image in base64 format
+//API call to submit evidence for a work group based on the SA ID number of the worker submitting the evidence, the group ID, notes and the image in base64 format
 //Returns true if the submission was successful, false otherwise
 export async function submitEvidence(sa_id_number: string, group_id: number, notes: string, image_base64: string): Promise<boolean> {
     const data = {
@@ -107,17 +69,7 @@ export async function submitEvidence(sa_id_number: string, group_id: number, not
         uploaded_at: new Date().toISOString(),
     };
     try {
-        const response = await fetch(`${API_BASE_URL}/api/field-ops/submit-evidence`, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-            },
-            body: JSON.stringify(data),
-        });
-        if (!response.ok) {
-            console.error("Error submitting evidence:", response.json());
-            throw new Error(`Error submitting evidence: ${response.statusText}`);
-        }
+        await apiClient.post<void>("/api/field-ops/submit-evidence", data);
         return true;
     } catch (error) {
         console.error("Error submitting evidence:", error);
@@ -133,17 +85,7 @@ export async function updateWorkerAvailability(sa_id_number: string, availabilit
         availability: availability,
     };
     try {
-        const response = await fetch(`${API_BASE_URL}/api/field-ops/update-worker-availability`, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-            },
-            body: JSON.stringify(data),
-        });
-        if (!response.ok) {
-            console.error("Error updating worker availability:", response.json());
-            throw new Error(`Error updating worker availability: ${response.statusText}`);
-        }
+        await apiClient.post<void>("/api/field-ops/update-worker-availability", data);
         return true;
     } catch (error) {
         console.error("Error updating worker availability:", error);
@@ -158,18 +100,7 @@ export async function getGroupMemberNotifications(sa_id_number: string): Promise
         sa_id_number: sa_id_number,
     };
     try {
-        const response = await fetch(`${API_BASE_URL}/api/field-ops/get-group-member-notifications`, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-            },
-            body: JSON.stringify(data),
-        });
-        if (!response.ok) {
-            console.error("Error fetching group member notifications:", response.json());
-            throw new Error(`Error fetching group member notifications: ${response.statusText}`);
-        }
-        const responseJson = await response.json();
+        const responseJson = await apiClient.post<{ data: string[] }>("/api/field-ops/get-group-member-notifications", data);
         const notifications: string[] = responseJson.data;
         return notifications;
     } catch (error) {
@@ -178,9 +109,7 @@ export async function getGroupMemberNotifications(sa_id_number: string): Promise
     }
 }
 
-//These last two API calls can be modified to return whether the vehicle/equipment was assigned or unassigned 
-//based on the current state of the work group and the worker's SA ID number, 
-//but for now they will just toggle the assigned equipment/vehicle without returning any specific information about the change
+//These last two API calls can be modified to return whether the vehicle/equipment was assigned or unassigned based on the current state of the work group and the worker's SA ID number, but for now they will just toggle the assigned equipment/vehicle without returning any specific information about the change
 
 //API call to toggle the assigned equipment for a work group based on the SA ID number of the worker making the change, the group ID and the equipment ID
 export async function toggleAssignedEquipment(sa_id_number: string, group_id: number, equip_id: number): Promise<boolean> {
@@ -190,17 +119,7 @@ export async function toggleAssignedEquipment(sa_id_number: string, group_id: nu
         equip_id: equip_id,
     };
     try {
-        const response = await fetch(`${API_BASE_URL}/api/field-ops/assign-unassign-equipment`, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-            },
-            body: JSON.stringify(data),
-        });
-        if (!response.ok) {
-            console.error("Error toggling assigned equipment:", response.json());
-            throw new Error(`Error toggling assigned equipment: ${response.statusText}`);
-        }
+        await apiClient.post<void>("/api/field-ops/assign-unassign-equipment", data);
         return true;
     } catch (error) {
         console.error("Error toggling assigned equipment:", error);
@@ -216,17 +135,7 @@ export async function toggleAssignedVehicle(sa_id_number: string, group_id: numb
         vehicle_reg: vehicle_reg,
     };
     try {
-        const response = await fetch(`${API_BASE_URL}/api/field-ops/assign-unassign-vehicle`, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-            },
-            body: JSON.stringify(data),
-        });
-        if (!response.ok) {
-            console.error("Error toggling assigned vehicle:", response.json());
-            throw new Error(`Error toggling assigned vehicle: ${response.statusText}`);
-        }
+        await apiClient.post<void>("/api/field-ops/assign-unassign-vehicle", data);
         return true;
     } catch (error) {
         console.error("Error toggling assigned vehicle:", error);
