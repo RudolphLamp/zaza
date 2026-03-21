@@ -153,4 +153,25 @@ describe("Profile management handler unit tests", () => {
         "No field has been provided for update. At least one of first_name, last_name, email, phone_number or home_address must be provided.",
     });
   });
+
+  it("updateProfile returns 400 for an invalid first_name", async () => {
+    jwt.verify.mockReturnValue({ sub: "9001015001081", type: "access" });
+    const res = createMockRes();
+
+    await updateProfile(
+      {
+        body: {
+          access_token: "valid-access-token",
+          first_name: "Atidaishe!",
+        },
+      } as any,
+      res
+    );
+
+    expect(mockPrisma.user.update).not.toHaveBeenCalled();
+    expect(res.status).toHaveBeenCalledWith(400);
+    expect(res.json).toHaveBeenCalledWith({
+      error: "Invalid first_name. Cannot contain special characters.",
+    });
+  });
 });
