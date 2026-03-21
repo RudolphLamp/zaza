@@ -151,7 +151,11 @@ export class ApiClient {
   // Example:
   // const api = new ApiClient();
   // const deletedUser = await api.delete<User>("/api/users/1");
-  delete<T>(path: string): Promise<T> {
-    return this.request<T>(path, { method: "DELETE" });
+  // const result = await api.delete<Result>("/api/users/logout", { refreshToken: "..." });
+  delete<T>(path: string, body?: unknown): Promise<T> {
+    return this.request<T>(path, {
+      method: "DELETE",
+      ...(body ? { body: JSON.stringify(body) } : {}),
+    });
   }
 }

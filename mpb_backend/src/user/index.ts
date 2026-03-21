@@ -3,6 +3,7 @@ import bcrypt from "bcrypt";
 import jwt, { JwtPayload } from "jsonwebtoken";
 import { Prisma } from "../generatedPrisma/client";
 import { prisma } from "../prisma";
+import { authenticateAccessToken } from "./auth";
 
 const router = Router();
 
@@ -902,20 +903,13 @@ export const logout = async (req: Request, res: Response) => {
 //this method should be called on load when the user enters their profile page.
 
 export const getProfile = async (req: Request, res: Response) => {
-  const token = req.body?.access_token;
-
-  if (!token) {
-    return res.status(401).json({ error: "Missing access_token in request body" });
-  }
   try {
-    const accessSecret = getRequiredEnv("ACCESS_TOKEN_SECRET");
-    const decoded = jwt.verify(token, accessSecret) as JwtPayload;
-
-    if (!decoded.sub || decoded.type !== "access") {
-      return res.status(401).json({ error: "Invalid token type or missing token" });
+    const auth = (req as any).auth;
+    if (!auth) {
+      return res.status(401).json({ error: "Missing or invalid Authorization header" });
     }
 
-    const southAfricanId = String(decoded.sub);
+    const southAfricanId = auth.userId;
 
     const user = await prisma.user.findUnique({
       where: { south_african_id: southAfricanId },
@@ -934,7 +928,6 @@ export const getProfile = async (req: Request, res: Response) => {
 
     return res.status(200).json(user);
   } catch (error) {
-
     if (
       error instanceof Prisma.PrismaClientKnownRequestError &&
       error.code === "P2025"
@@ -942,13 +935,6 @@ export const getProfile = async (req: Request, res: Response) => {
       return res.status(404).json({ error: "User with these credentials not found" });
     }
 
-    if(error instanceof jwt.TokenExpiredError) {
-      return res.status(401).json({ error: "The access token has expired" });
-    }
-
-    if(error instanceof jwt.JsonWebTokenError) {
-      return res.status(401).json({ error: "Invalid token type or missing token" });
-    }
     console.error("GET /api/users/profile failed:", error);
     return res.status(500).json({ error: "Failed to retrieve profile" });
   }
@@ -1046,21 +1032,13 @@ export const resetPassword = async (req: Request, res: Response) => {
 };
 
 export const updateProfile = async (req: Request, res: Response) => {
-  const token = req.body?.access_token;
-
-  if (!token) {
-    return res.status(401).json({ error: "Missing access_token in request body" });
-  }
-
   try {
-    const accessSecret = getRequiredEnv("ACCESS_TOKEN_SECRET");
-    const decoded = jwt.verify(token, accessSecret) as JwtPayload;
-
-    if (!decoded.sub || decoded.type !== "access") {
-      return res.status(401).json({ error: "Invalid token type or missing token" });
+    const auth = (req as any).auth;
+    if (!auth) {
+      return res.status(401).json({ error: "Missing or invalid Authorization header" });
     }
 
-    const southAfricanId = String(decoded.sub);
+    const southAfricanId = auth.userId;
 
     const firstName = sanitizeText(req.body?.first_name);
     const lastName = sanitizeText(req.body?.last_name);
@@ -1134,25 +1112,17 @@ export const updateProfile = async (req: Request, res: Response) => {
       return res.status(404).json({ error: "User with these credentials not found" });
     }
 
-    if(error instanceof jwt.TokenExpiredError) {
-      return res.status(401).json({ error: "The access token has expired" });
-    }
-
-    if(error instanceof jwt.JsonWebTokenError) {
-      return res.status(401).json({ error: "Invalid token type or missing token" });
-    }
-
     console.error("PUT /api/users/profile failed:", error);
     return res.status(500).json({ error: "Profile update failed" });
   }
 };
 
-router.get("/", getUsers);
-router.get("/admin/list", getAdminUsers);
-router.patch("/admin/:southAfricanId/role", updateUserRoleAsAdmin);
-router.patch("/admin/:southAfricanId/status", updateUserStatusAsAdmin);
-router.get("/get-profile", getProfile);
-router.put("/update-profile", updateProfile);
+router.get("/", authenticateAccessToken, getUsers);
+router.get("/admin/list", authenticateAccessToken, getAdminUsers);
+router.patch("/admin/:southAfricanId/role", authenticateAccessToken, updateUserRoleAsAdmin);
+router.patch("/admin/:southAfricanId/status", authenticateAccessToken, updateUserStatusAsAdmin);
+router.get("/get-profile", authenticateAccessToken, getProfile);
+router.put("/update-profile", authenticateAccessToken, updateProfile);
 router.post("/register", register);
 router.post("/verify-otp", verifyOtp);
 router.post("/login", login);
