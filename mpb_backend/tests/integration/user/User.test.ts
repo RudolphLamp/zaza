@@ -17,7 +17,7 @@ describe('User integration tests', () => {
 
 //helper function
 const createAndLoginUser = async () => {
-  const dummyUser = prisma.user.create({
+  const dummyUser = await prisma.user.create({
     data: {
       south_african_id: '010101500108',
       email: 'test@gmail.com',
@@ -121,6 +121,17 @@ const createAndLoginUser = async () => {
       // const isMatch = await bcrypt.compare(newPasswordPayload.new_password, updatedUser!.password_hash);
       // expect(isMatch).toBe(true);
       
+    })
+
+    it.skip('should reject and invalid new password', async ()=> {
+      const {user} = await createAndLoginUser();
+      const response = await request(app).post('/api/users/reset-password').send({
+        south_african_id: user.south_african_id,
+        new_password: 'weak',
+        reset_token: 'dummy-token-123' 
+      });   
+      expect(response.status).toBe(400);
+      expect(response.body.error).toBeDefined();
     })
   });
 
