@@ -236,7 +236,7 @@ const userSwagger = {
     "/api/users/verify-id": {
       post: {
         tags: ["Users"],
-        summary: "Verify if a South African ID exists in the system",
+        summary: "Validate South African ID format and reset-flow eligibility",
         requestBody: {
           required: true,
           content: {
@@ -253,21 +253,25 @@ const userSwagger = {
         },
         responses: {
           200: {
-            description: "User exists",
+            description: "Verification request accepted",
             content: {
               "application/json": {
                 schema: {
                   type: "object",
                   properties: {
-                    message: { type: "string", example: "User exists" }
+                    message: {
+                      type: "string",
+                      example: "If the ID is registered, you may proceed to set a new password."
+                    },
+                    can_proceed: { type: "boolean", example: true }
                   }
                 }
               }
             }
           },
           400: { description: "Invalid ID format or missing field" },
-          404: { description: "User not found" },
           429: { description: "Too many requests" },
+          500: { description: "Failed to verify ID" },
         },
       },
     },
@@ -307,6 +311,7 @@ const userSwagger = {
           400: { description: "Invalid ID format, missing field, or weak password" },
           404: { description: "User not found" },
           429: { description: "Too many requests" },
+          500: { description: "Password reset failed" },
         },
       },
     },

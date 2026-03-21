@@ -17,12 +17,17 @@ function PasswordResetForm() {
   const[status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const[apiMessage, setApiMessage] = useState("");
 
-     const criteria =  useMemo(() => [
-    { label: "At least 8 characters", met: password.length >= 8 },
-    { label: "At least 1 uppercase letter", met: /[A-Z]/.test(password) },
-    { label: "At least 1 number", met: /[0-9]/.test(password) },
-    { label: "At least 1 special character", met: /[!@#$%^&*(),.?":{}|<>]/.test(password) },
-  ], [password]);
+  const criteria = useMemo(
+    () => [
+      { label: "At least 8 characters", met: password.length >= 8 },
+      { label: "At most 72 characters", met: password.length <= 72 },
+      { label: "At least 1 lowercase letter", met: /[a-z]/.test(password) },
+      { label: "At least 1 uppercase letter", met: /[A-Z]/.test(password) },
+      { label: "At least 1 number", met: /\d/.test(password) },
+      { label: "At least 1 special character", met: /[^A-Za-z\d]/.test(password) },
+    ],
+    [password]
+  );
 
 const isPasswordValid = useMemo(() => criteria.every(item => item.met), [criteria]);
   const validationError = useMemo(() => {
@@ -115,6 +120,7 @@ const isPasswordValid = useMemo(() => criteria.every(item => item.met), [criteri
                 placeholder="********"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
+                maxLength={72}
                 required
               />
             </div>

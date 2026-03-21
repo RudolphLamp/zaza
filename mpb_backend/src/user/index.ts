@@ -974,16 +974,16 @@ export const verifyId = async (req: Request, res: Response) => {
   }
 
   try {
-    const user = await prisma.user.findUnique({
+    await prisma.user.findUnique({
       where: { south_african_id: southAfricanId },
       select: { south_african_id: true }
     });
 
-    if (!user) {
-      return res.status(404).json({ error: "User not found" });
-    }
-
-    return res.status(200).json({ message: "User exists" });
+    return res.status(200).json({
+      message:
+        "If the ID is registered, you may proceed to set a new password.",
+      can_proceed: true,
+    });
   } catch (error) {
     console.error("POST /api/users/verify-id failed:", error);
     return res.status(500).json({ error: "Failed to verify ID" });

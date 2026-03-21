@@ -38,7 +38,7 @@ export default function ResetPasswordPage() {
         router.push(`/users/reset-password/confirm-new-pass?id=${idNumber}`);
       } else {
         const data = await res.json().catch(() => ({}));
-        setError(data.error || "ID not found. Please check your ID number and try again.");
+        setError(data.error || "We couldn't process that request. Please try again.");
       }
     } catch (err) {
       setError("Something went wrong. Please try again.");
