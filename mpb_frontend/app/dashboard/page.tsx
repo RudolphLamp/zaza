@@ -1,12 +1,32 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
+
+type DashboardUser = {
+  first_name: string;
+  last_name: string;
+  email: string;
+};
+
+const isDashboardUser = (value: unknown): value is DashboardUser => {
+  if (!value || typeof value !== "object"){ 
+    return false
+  };
+
+  const candidate = value as Record<string, unknown>;
+  return (
+    typeof candidate.first_name === "string" &&
+    typeof candidate.last_name === "string" &&
+    typeof candidate.email === "string"
+  );
+};
 
 export default function DashboardPage() {
   const router = useRouter();
-  
-  const [user, setUser] = useState<any>(null);
+
+  const [user, setUser] = useState<DashboardUser | null>(null);
   const [isLoadingLogout, setIsLoadingLogout] = useState(false);
 
   useEffect(() => {
@@ -20,7 +40,12 @@ export default function DashboardPage() {
     }
 
     try {
-      setUser(JSON.parse(storedUserStr));
+      const parsedUser: unknown = JSON.parse(storedUserStr);
+      if (!isDashboardUser(parsedUser)) {
+        router.push("/users/login");
+        return;
+      }
+      setUser(parsedUser);
     } catch {
       router.push("/users/login");
     }
@@ -30,10 +55,12 @@ export default function DashboardPage() {
     setIsLoadingLogout(true);
     const refreshToken = localStorage.getItem("refreshToken");
 
+    const apiBase = (process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:3001").replace(/\/$/, "");
+
     try {
       if (refreshToken) {
-        await fetch("http://localhost:3001/api/users/logout", {
-          method: "POST",
+        await fetch(`${apiBase}/api/users/logout`, {
+          method: "DELETE",
           headers: {
             "Content-Type": "application/json",
           },
@@ -74,7 +101,14 @@ export default function DashboardPage() {
         </div>
         <div className="avatar">
           <div className="w-8 rounded-full">
-            <img src={`https://api.dicebear.com/9.x/notionists/svg?seed=${user.first_name}&backgroundColor=ffffff`} alt="User Avatar" />
+            <Image
+              src={`https://api.dicebear.com/9.x/notionists/svg?seed=${user.first_name}&backgroundColor=ffffff`}
+              alt="User Avatar"
+              width={32}
+              height={32}
+              className="w-8 h-8 rounded-full"
+              unoptimized
+            />
           </div>
         </div>
       </div>
@@ -88,18 +122,18 @@ export default function DashboardPage() {
               Welcome back, {user.first_name}!
             </h1>
             <p className="text-lg text-base-content/60 font-medium">
-              Here is what's happening in your municipality today.
+              Here is what&apos;s happening in your municipality today.
             </p>
           </div>
           <div className="hidden md:flex items-center gap-4">
             <div className="text-right">
-                <p className="font-bold text-base-content">{user.first_name} {user.last_name}</p>
-                <p className="text-sm text-base-content/60">{user.email}</p>
+              <p className="font-bold text-base-content">{user.first_name} {user.last_name}</p>
+              <p className="text-sm text-base-content/60">{user.email}</p>
             </div>
-            <button 
-                onClick={handleLogout} 
-                disabled={isLoadingLogout} 
-                className="btn btn-neutral btn-sm rounded-full px-6"
+            <button
+              onClick={handleLogout}
+              disabled={isLoadingLogout}
+              className="btn btn-neutral btn-sm rounded-full px-6"
             >
               {isLoadingLogout ? "..." : "Log Out"}
             </button>
@@ -120,7 +154,7 @@ export default function DashboardPage() {
             <p className="text-base-content/60 font-bold mb-1">Current Bill</p>
             <h3 className="text-3xl font-extrabold text-base-content">R 1,450.00</h3>
           </div>
-          
+
           <div className="dashboard-stat-card">
             <div className="flex justify-between items-start mb-6">
               <div className="w-12 h-12 bg-success/20 text-success rounded-2xl flex items-center justify-center">
@@ -135,7 +169,7 @@ export default function DashboardPage() {
           </div>
 
           <div className="dashboard-stat-primary">
-              <div className="absolute top-0 right-0 w-24 h-24 bg-white/10 rounded-full translate-x-8 -translate-y-8"></div>
+            <div className="absolute top-0 right-0 w-24 h-24 bg-white/10 rounded-full translate-x-8 -translate-y-8"></div>
             <div className="flex justify-between items-start mb-6 relative z-10">
               <div className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center">
                 <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-primary-content" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -178,22 +212,29 @@ export default function DashboardPage() {
             ))}
           </div>
         </div>
-        
+
         {/* Mobile Logout Button (Visible only on small screens) */}
         <div className="md:hidden flex flex-col gap-2 items-center text-center p-6 bg-base-200 rounded-3xl">
-           <div className="w-16 h-16 rounded-full mb-2 bg-base-300 overflow-hidden border-4 border-base-100 shadow-sm">
-             <img src={`https://api.dicebear.com/9.x/notionists/svg?seed=${user.first_name}&backgroundColor=ffffff`} alt="Avatar" />
-           </div>
-           <p className="font-bold text-lg text-base-content">{user.first_name} {user.last_name}</p>
-           <p className="text-sm text-base-content/60 mb-4">{user.email}</p>
-           
-           <button 
-             onClick={handleLogout} 
-             disabled={isLoadingLogout}
-             className="btn btn-block btn-neutral rounded-full font-bold"
-           >
-             {isLoadingLogout ? "..." : "Log Out Securely"}
-           </button>
+          <div className="w-16 h-16 rounded-full mb-2 bg-base-300 overflow-hidden border-4 border-base-100 shadow-sm">
+            <Image
+              src={`https://api.dicebear.com/9.x/notionists/svg?seed=${user.first_name}&backgroundColor=ffffff`}
+              alt="Avatar"
+              width={64}
+              height={64}
+              className="w-16 h-16 rounded-full"
+              unoptimized
+            />
+          </div>
+          <p className="font-bold text-lg text-base-content">{user.first_name} {user.last_name}</p>
+          <p className="text-sm text-base-content/60 mb-4">{user.email}</p>
+
+          <button
+            onClick={handleLogout}
+            disabled={isLoadingLogout}
+            className="btn btn-block btn-neutral rounded-full font-bold"
+          >
+            {isLoadingLogout ? "..." : "Log Out Securely"}
+          </button>
         </div>
 
       </div>

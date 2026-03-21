@@ -50,8 +50,8 @@ export default function LoginPage() {
 
       const nextRoute = getRouteByRoles(data.roles || []);
       router.push(nextRoute);
-    } catch (err: any) {
-      setError(err.message || "An unexpected error occurred");
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "An unexpected error occurred");
     } finally {
       setIsLoading(false);
     }
