@@ -71,4 +71,27 @@ describe("Profile management handler unit tests", () => {
       error: "Invalid token type or missing token",
     });
   });
+
+  it("getProfile returns 404 when the user record is not found", async () => {
+    jwt.verify.mockReturnValue({ sub: "9001015001081", type: "access" });
+    mockPrisma.user.findUnique.mockResolvedValue(null);
+    const res = createMockRes();
+
+    await getProfile({ body: { access_token: "valid-access-token" } } as any, res);
+
+    expect(mockPrisma.user.findUnique).toHaveBeenCalledWith({
+      where: { south_african_id: "9001015001081" },
+      select: {
+        first_name: true,
+        last_name: true,
+        email: true,
+        phone_number: true,
+        home_address: true,
+      },
+    });
+    expect(res.status).toHaveBeenCalledWith(404);
+    expect(res.json).toHaveBeenCalledWith({
+      error: "User with these credentials not found",
+    });
+  });
 });
