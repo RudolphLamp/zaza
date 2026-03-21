@@ -1,9 +1,7 @@
 @import "tailwindcss";
 
-@custom-variant dark (&:is(.dark *));
-
 @plugin "daisyui" {
-  themes: light --default, dark;
+  themes: light --default;
 }
 
 /* Base Light Theme Overrides */
@@ -22,20 +20,6 @@
   /* Generic object sizing and roundness */
   --radius-box: 2rem;
   --radius-btn: 9999px; /* Fully rounded buttons */
-}
-
-/* Dark Theme Overrides */
-[data-theme="dark"] {
-  --color-base-100: #130C1A;
-  --color-base-200: #24172B;
-  --color-base-300: #342642;
-  --color-base-content: #ffffff;
-  --color-primary: #8D4EA7;
-  --color-primary-content: #ffffff;
-  --color-neutral: #8D4EA7;
-  --color-neutral-content: #ffffff;
-  --color-success: #10b981;
-  --color-error: #ef4444;
 }
 
 body {
@@ -140,7 +124,7 @@ body {
     @apply flex items-center justify-center p-8 md:p-12 lg:p-24 relative bg-base-100;
   }
   .auth-form-card {
-    @apply w-full max-w-lg border-2 border-base-200 dark:border-none bg-base-100 dark:bg-base-200 rounded-[3rem] p-8 md:p-12 shadow-sm;
+    @apply w-full max-w-lg border-2 border-base-200 bg-base-100 rounded-[3rem] p-8 md:p-12 shadow-sm;
   }
 
   /* Auth UI Elements */
@@ -171,7 +155,7 @@ body {
     @apply text-sm font-bold text-base-content/80 px-1;
   }
   .auth-input {
-    @apply input bg-base-200 dark:bg-base-300 border-none w-full rounded-full focus:outline-none focus:ring-2 focus:ring-primary/50 text-base-content placeholder:text-base-content/40 px-6 font-medium h-14;
+    @apply input bg-base-200 border-none w-full rounded-full focus:outline-none focus:ring-2 focus:ring-primary/50 text-base-content placeholder:text-base-content/40 px-6 font-medium h-14;
   }
   .auth-btn {
     @apply btn btn-neutral text-neutral-content border-none w-full rounded-full h-14 text-lg mt-4 font-bold;
@@ -208,7 +192,7 @@ body {
   
   /* OTP Elements */
   .otp-input {
-    @apply w-12 h-14 sm:w-14 sm:h-16 text-center text-2xl font-bold rounded-xl md:rounded-2xl border-none focus:outline-none focus:ring-2 focus:ring-primary/50 bg-base-200 dark:bg-base-300 text-base-content shadow-inner block;
+    @apply w-12 h-14 sm:w-14 sm:h-16 text-center text-2xl font-bold rounded-xl md:rounded-2xl border-none focus:outline-none focus:ring-2 focus:ring-primary/50 bg-base-200 text-base-content shadow-inner block;
   }
 }
 

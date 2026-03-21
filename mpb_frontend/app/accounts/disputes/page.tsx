@@ -1,5 +1,8 @@
 "use client";
 import { useState, useEffect } from "react";
+import { ApiClient } from "@/public/ApiClient/ApiClient";
+
+const apiClient = new ApiClient();
 
 interface Dispute {
   dispute_id: number;
@@ -33,12 +36,7 @@ export default function Disputes() {
 
   async function fetchDisputes() {
     try {
-      const base = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:51212";
-      const response = await fetch(`${base}/api/accounts/${accountId}/disputes`);
-
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);//http 404 error thrown here
-
-      const json: DisputeApiResponse = await response.json();
+      const json: DisputeApiResponse = await apiClient.get(`/api/accounts/${accountId}/disputes`);
 
       if (!json.success) throw new Error("API returned success: false");
 
@@ -68,18 +66,12 @@ export default function Disputes() {
     setErrorMsg("");
     setSuccessMsg("");
     try {
-      const base = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:51212";
-      const res = await fetch(`${base}/api/accounts/newDispute`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          accID: accountId,
-          month,
-          reason: category,
-          description,
-        }),
+      const data = await apiClient.post<{ success: boolean; error?: string }>(`/api/accounts/newDispute`, {
+        accID: accountId,
+        month,
+        reason: category,
+        description,
       });
-      const data = await res.json();
       if (data.success) {
         setSuccessMsg("Dispute submitted successfully!");
         setCategory("");
