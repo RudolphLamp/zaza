@@ -135,4 +135,20 @@ describe("Password reset handler unit tests", () => {
         "Password must be 8-72 chars and include uppercase, lowercase, number and symbol",
     });
   });
+
+  it("resetPassword returns 404 when the user does not exist", async () => {
+    mockPrisma.user.findUnique.mockResolvedValue(null);
+    const res = createMockRes();
+
+    await resetPassword(
+      { body: { south_african_id: "9001015001081", password: "StrongP@ss1" }, ip: "10.0.0.3" } as any,
+      res
+    );
+
+    expect(bcrypt.hash).not.toHaveBeenCalled();
+    expect(res.status).toHaveBeenCalledWith(404);
+    expect(res.json).toHaveBeenCalledWith({
+      error: "User not found",
+    });
+  });
 });
