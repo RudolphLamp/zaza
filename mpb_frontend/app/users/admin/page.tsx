@@ -1,24 +1,35 @@
 "use client";
 
 import Link from "next/link";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 
 type UserRow = {
   userId: string;
   fullName: string;
   email: string;
   southAfricanId: string;
-  role: "Admin" | "Artisan" | "Resident" | "Worker";
-  status: "Active" | "Pending" | "Suspended";
+  role: string;
+  status: string;
   createdAt: string;
   lastLogin: string;
+};
+
+type AdminListApiUser = {
+  south_african_id: string;
+  first_name: string;
+  last_name: string;
+  email: string;
+  roles: string[];
+  account_status: string | null;
+  created_at: string | null;
+  last_login_at: string | null;
 };
 
 type ConfirmAction =
   | {
       type: "role";
       userId: string;
-      nextRole: UserRow["role"];
+      nextRole: string;
     }
   | {
       type: "status";
@@ -27,59 +38,53 @@ type ConfirmAction =
     }
   | null;
 
+function normalizeStatus(status: string | null): string {
+  const normalized = (status || "").trim().toLowerCase();
+  if (normalized === "active") return "Active";
+  if (normalized === "suspended") return "Suspended";
+  if (normalized === "pending") return "Pending";
+  if (normalized.length === 0) return "Unknown";
+  return normalized.charAt(0).toUpperCase() + normalized.slice(1);
+}
+
+function formatDisplayDate(date: string | null, includeTime = false): string {
+  if (!date) return "N/A";
+  const parsed = new Date(date);
+  if (Number.isNaN(parsed.getTime())) return "N/A";
+  return includeTime ? parsed.toLocaleString() : parsed.toLocaleDateString();
+}
+
 // This page will fetch the users first later
 export default function AdminPortalPage() {
   const [searchQuery, setSearchQuery] = useState("");
-  const [roleFilter, setRoleFilter] = useState<"All" | UserRow["role"]>("All");
-  const [statusFilter, setStatusFilter] = useState<"All" | UserRow["status"]>("All");
+  const [roleFilter, setRoleFilter] = useState<string>("All");
+  const [statusFilter, setStatusFilter] = useState<string>("All");
   const [sortBy, setSortBy] = useState<"created-desc" | "created-asc" | "role-asc">("created-desc");
-  const [users, setUsers] = useState<UserRow[]>([
-    {
-      userId: "USR-0001",
-      fullName: "Anele Khumalo",
-      email: "anele.khumalo@misp.local",
-      southAfricanId: "9003155219086",
-      role: "Admin",
-      status: "Active",
-      createdAt: "2025-04-18",
-      lastLogin: "2026-03-19 14:31",
-    },
-    {
-      userId: "USR-0002",
-      fullName: "Lerato Dlamini",
-      email: "lerato.dlamini@misp.local",
-      southAfricanId: "9408215321083",
-      role: "Artisan",
-      status: "Active",
-      createdAt: "2025-06-02",
-      lastLogin: "2026-03-20 08:12",
-    },
-    {
-      userId: "USR-0003",
-      fullName: "Thabo Ndlovu",
-      email: "thabo.ndlovu@misp.local",
-      southAfricanId: "8801295113081",
-      role: "Worker",
-      status: "Pending",
-      createdAt: "2026-01-09",
-      lastLogin: "Never",
-    },
-    {
-      userId: "USR-0004",
-      fullName: "Nokuthula Mokoena",
-      email: "nokuthula.mokoena@misp.local",
-      southAfricanId: "9207045342088",
-      role: "Resident",
-      status: "Suspended",
-      createdAt: "2025-02-12",
-      lastLogin: "2026-02-28 17:46",
-    },
-  ]);
-  const [pendingRoleByUser, setPendingRoleByUser] = useState<Record<string, UserRow["role"]>>({});
+  const [users, setUsers] = useState<UserRow[]>([]);
+  const [pendingRoleByUser, setPendingRoleByUser] = useState<Record<string, string>>({});
   const [confirmAction, setConfirmAction] = useState<ConfirmAction>(null);
   const [detailsUserId, setDetailsUserId] = useState<string | null>(null);
   const [isLoadingUsers, setIsLoadingUsers] = useState(true);
+  const [isActionLoading, setIsActionLoading] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [uiNotice, setUiNotice] = useState<{ type: "success" | "error"; message: string } | null>(null);
+  const apiBase = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
+
+  const availableRoleOptions = useMemo(() => {
+    const roleSet = new Set(["Admin", "Artisan", "Resident", "Worker"]);
+    users.forEach((user) => {
+      if (user.role && user.role !== "Unassigned") roleSet.add(user.role);
+    });
+    return Array.from(roleSet).sort((a, b) => a.localeCompare(b));
+  }, [users]);
+
+  const availableStatusOptions = useMemo(() => {
+    const statusSet = new Set<string>();
+    users.forEach((user) => {
+      if (user.status) statusSet.add(user.status);
+    });
+    return Array.from(statusSet).sort((a, b) => a.localeCompare(b));
+  }, [users]);
 
   const filteredUsers = useMemo(() => {
     const normalizedQuery = searchQuery.trim().toLowerCase();
@@ -121,7 +126,64 @@ export default function AdminPortalPage() {
     [users, detailsUserId],
   );
 
-  const applyConfirmedAction = () => {
+  const loadUsers = useCallback(async () => {
+    setIsLoadingUsers(true);
+    setLoadError(null);
+
+    try {
+      const accessToken = localStorage.getItem("accessToken");
+      if (!accessToken) {
+        setLoadError("Your session has expired. Please log in again to view admin users.");
+        setUsers([]);
+        return;
+      }
+
+      const response = await fetch(`${apiBase}/api/users/admin/list`, {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+        },
+      });
+
+      if (!response.ok) {
+        if (response.status === 401) {
+          setLoadError("Unauthorized access. Please sign in again.");
+        } else if (response.status === 403) {
+          setLoadError("You do not have permission to view admin user data.");
+        } else {
+          setLoadError("Unable to load admin users right now. Please try again.");
+        }
+        setUsers([]);
+        return;
+      }
+
+      const payload = (await response.json()) as { users?: AdminListApiUser[] };
+      const serverUsers = Array.isArray(payload.users) ? payload.users : [];
+
+      const mappedUsers: UserRow[] = serverUsers.map((user) => {
+        const resolvedRole = user.roles?.[0] || "Unassigned";
+        return {
+          userId: user.south_african_id,
+          fullName: `${user.first_name} ${user.last_name}`.trim() || user.south_african_id,
+          email: user.email,
+          southAfricanId: user.south_african_id,
+          role: resolvedRole,
+          status: normalizeStatus(user.account_status),
+          createdAt: formatDisplayDate(user.created_at),
+          lastLogin: user.last_login_at ? formatDisplayDate(user.last_login_at, true) : "Never",
+        };
+      });
+
+      setUsers(mappedUsers);
+    } catch (_error) {
+      setLoadError("Unable to load admin users right now. Please try again.");
+      setUsers([]);
+    } finally {
+      setIsLoadingUsers(false);
+    }
+  }, [apiBase]);
+
+  const applyConfirmedAction = async () => {
     if (!confirmAction) return;
     if (!confirmUser) {
       setUiNotice({
@@ -132,44 +194,94 @@ export default function AdminPortalPage() {
       return;
     }
 
-    setUsers((prevUsers) =>
-      prevUsers.map((user) => {
-        if (user.userId !== confirmAction.userId) return user;
-
-        if (confirmAction.type === "role") {
-          return { ...user, role: confirmAction.nextRole };
-        }
-
-        return { ...user, status: confirmAction.nextStatus };
-      }),
-    );
-
-    if (confirmAction.type === "role") {
-      setPendingRoleByUser((prev) => ({
-        ...prev,
-        [confirmAction.userId]: confirmAction.nextRole,
-      }));
+    const accessToken = localStorage.getItem("accessToken");
+    if (!accessToken) {
       setUiNotice({
-        type: "success",
-        message: `${confirmUser.fullName}'s role was updated to ${confirmAction.nextRole} (local mock).`,
+        type: "error",
+        message: "Your session has expired. Please sign in again.",
       });
-    } else {
+      setConfirmAction(null);
+      return;
+    }
+
+    setIsActionLoading(true);
+    try {
+      const endpoint =
+        confirmAction.type === "role"
+          ? `${apiBase}/api/users/admin/${confirmAction.userId}/role`
+          : `${apiBase}/api/users/admin/${confirmAction.userId}/status`;
+
+      const body =
+        confirmAction.type === "role"
+          ? { role: confirmAction.nextRole }
+          : { status: confirmAction.nextStatus.toLowerCase() };
+
+      const response = await fetch(endpoint, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${accessToken}`,
+        },
+        body: JSON.stringify(body),
+      });
+
+      if (!response.ok) {
+        if (response.status === 401) {
+          setUiNotice({
+            type: "error",
+            message: "Unauthorized. Please sign in again.",
+          });
+        } else if (response.status === 403) {
+          setUiNotice({
+            type: "error",
+            message: "You do not have permission to perform this admin action.",
+          });
+        } else if (response.status === 404) {
+          setUiNotice({
+            type: "error",
+            message: "The selected user could not be found.",
+          });
+        } else {
+          setUiNotice({
+            type: "error",
+            message: "Unable to complete this action right now. Please try again.",
+          });
+        }
+        return;
+      }
+
+      const payload = (await response.json()) as { message?: string };
       setUiNotice({
         type: "success",
         message:
-          confirmAction.nextStatus === "Suspended"
-            ? `${confirmUser.fullName} was suspended (local mock).`
-            : `${confirmUser.fullName} was activated (local mock).`,
+          payload.message ||
+          (confirmAction.type === "role"
+            ? "User role updated successfully."
+            : "User status updated successfully."),
       });
-    }
 
-    setConfirmAction(null);
+      if (confirmAction.type === "role") {
+        setPendingRoleByUser((prev) => ({
+          ...prev,
+          [confirmAction.userId]: confirmAction.nextRole,
+        }));
+      }
+
+      setConfirmAction(null);
+      await loadUsers();
+    } catch (_error) {
+      setUiNotice({
+        type: "error",
+        message: "Unable to complete this action right now. Please try again.",
+      });
+    } finally {
+      setIsActionLoading(false);
+    }
   };
 
   useEffect(() => {
-    const loadTimer = setTimeout(() => setIsLoadingUsers(false), 450);
-    return () => clearTimeout(loadTimer);
-  }, []);
+    void loadUsers();
+  }, [loadUsers]);
 
   useEffect(() => {
     if (!uiNotice) return;
@@ -240,6 +352,14 @@ export default function AdminPortalPage() {
             </div>
           )}
 
+          {loadError && (
+            <div className="px-3 md:px-4 mb-4">
+              <div className="alert alert-error rounded-2xl">
+                <span className="font-medium">{loadError}</span>
+              </div>
+            </div>
+          )}
+
           <div className="px-3 md:px-4 mb-6">
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3 md:gap-4">
               <label className="input input-bordered bg-base-100 flex items-center gap-2 rounded-2xl h-12 xl:col-span-2">
@@ -265,24 +385,27 @@ export default function AdminPortalPage() {
               <select
                 className="select select-bordered bg-base-100 rounded-2xl h-12 font-medium"
                 value={roleFilter}
-                onChange={(e) => setRoleFilter(e.target.value as "All" | UserRow["role"])}
+                onChange={(e) => setRoleFilter(e.target.value)}
               >
                 <option value="All">All Roles</option>
-                <option value="Admin">Admin</option>
-                <option value="Artisan">Artisan</option>
-                <option value="Resident">Resident</option>
-                <option value="Worker">Worker</option>
+                {availableRoleOptions.map((roleOption) => (
+                  <option key={roleOption} value={roleOption}>
+                    {roleOption}
+                  </option>
+                ))}
               </select>
 
               <select
                 className="select select-bordered bg-base-100 rounded-2xl h-12 font-medium"
                 value={statusFilter}
-                onChange={(e) => setStatusFilter(e.target.value as "All" | UserRow["status"])}
+                onChange={(e) => setStatusFilter(e.target.value)}
               >
                 <option value="All">All Statuses</option>
-                <option value="Active">Active</option>
-                <option value="Pending">Pending</option>
-                <option value="Suspended">Suspended</option>
+                {availableStatusOptions.map((statusOption) => (
+                  <option key={statusOption} value={statusOption}>
+                    {statusOption}
+                  </option>
+                ))}
               </select>
             </div>
 
@@ -317,6 +440,15 @@ export default function AdminPortalPage() {
                   <div className="h-10 bg-base-200 rounded-xl animate-pulse" />
                   <div className="h-10 bg-base-200 rounded-xl animate-pulse" />
                 </div>
+              </div>
+            </div>
+          ) : loadError ? (
+            <div className="px-3 md:px-4">
+              <div className="rounded-3xl border border-base-300 p-10 md:p-12 text-center bg-base-100">
+                <h3 className="text-xl md:text-2xl font-extrabold text-base-content">Could not load admin users</h3>
+                <p className="text-base-content/60 font-medium mt-2">
+                  Please check your session and try refreshing the page.
+                </p>
               </div>
             </div>
           ) : users.length === 0 ? (
@@ -381,19 +513,23 @@ export default function AdminPortalPage() {
                             onChange={(e) =>
                               setPendingRoleByUser((prev) => ({
                                 ...prev,
-                                [user.userId]: e.target.value as UserRow["role"],
+                                [user.userId]: e.target.value,
                               }))
                             }
                           >
-                            <option value="Admin">Admin</option>
-                            <option value="Artisan">Artisan</option>
-                            <option value="Resident">Resident</option>
-                            <option value="Worker">Worker</option>
+                            {availableRoleOptions.map((roleOption) => (
+                              <option key={roleOption} value={roleOption}>
+                                {roleOption}
+                              </option>
+                            ))}
                           </select>
                           <button
                             type="button"
                             className="btn btn-xs btn-outline rounded-lg"
-                            disabled={(pendingRoleByUser[user.userId] ?? user.role) === user.role}
+                            disabled={
+                              isActionLoading ||
+                              (pendingRoleByUser[user.userId] ?? user.role) === user.role
+                            }
                             onClick={() =>
                               setConfirmAction({
                                 type: "role",
@@ -412,6 +548,7 @@ export default function AdminPortalPage() {
                             className={`btn btn-xs rounded-lg ${
                               user.status === "Suspended" ? "btn-success" : "btn-warning"
                             }`}
+                            disabled={isActionLoading}
                             onClick={() =>
                               setConfirmAction({
                                 type: "status",
@@ -425,6 +562,7 @@ export default function AdminPortalPage() {
                           <button
                             type="button"
                             className="btn btn-xs btn-ghost rounded-lg"
+                            disabled={isActionLoading}
                             onClick={() => setDetailsUserId(user.userId)}
                           >
                             View Details
@@ -477,14 +615,20 @@ export default function AdminPortalPage() {
                   : `Activate ${confirmUser.fullName}'s account and restore access?`}
             </p>
             <p className="text-xs text-base-content/60">
-              This is currently a local mock action and does not call the backend yet.
+              This action will be sent securely to the backend and may change user access.
             </p>
             <div className="modal-action">
-              <button type="button" className="btn btn-ghost rounded-xl" onClick={() => setConfirmAction(null)}>
+              <button
+                type="button"
+                className="btn btn-ghost rounded-xl"
+                disabled={isActionLoading}
+                onClick={() => setConfirmAction(null)}
+              >
                 Cancel
               </button>
               <button
                 type="button"
+                disabled={isActionLoading}
                 className={`btn rounded-xl ${
                   confirmAction.type === "status" && confirmAction.nextStatus === "Suspended"
                     ? "btn-warning"
@@ -492,7 +636,7 @@ export default function AdminPortalPage() {
                 }`}
                 onClick={applyConfirmedAction}
               >
-                Confirm
+                {isActionLoading ? "Applying..." : "Confirm"}
               </button>
             </div>
           </div>
