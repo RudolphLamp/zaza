@@ -255,6 +255,27 @@ describe("Profile management handler unit tests", () => {
     });
   });
 
+  it("updateProfile returns 400 for an invalid phone_number", async () => {
+    jwt.verify.mockReturnValue({ sub: "9001015001081", type: "access" });
+    const res = createMockRes();
+
+    await updateProfile(
+      {
+        body: {
+          access_token: "valid-access-token",
+          phone_number: "abc-not-a-phone",
+        },
+      } as any,
+      res
+    );
+
+    expect(mockPrisma.user.update).not.toHaveBeenCalled();
+    expect(res.status).toHaveBeenCalledWith(400);
+    expect(res.json).toHaveBeenCalledWith({
+      error: "Invalid phone_number format. Must be 10 digits in length with characters 0-9",
+    });
+  });
+
   it("updateProfile normalizes fields and returns 200 on success", async () => {
     const updatedUser = {
       first_name: "Atidaishe",
