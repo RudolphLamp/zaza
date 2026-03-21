@@ -62,4 +62,23 @@ describe("Password reset handler unit tests", () => {
       error: "Invalid south_african_id format",
     });
   });
+
+  it("verifyId returns 200 when the ID lookup completes", async () => {
+    mockPrisma.user.findUnique.mockResolvedValue({
+      south_african_id: "9001015001081",
+    });
+    const res = createMockRes();
+
+    await verifyId({ body: { south_african_id: "9001015001081" }, ip: "10.0.0.1" } as any, res);
+
+    expect(mockPrisma.user.findUnique).toHaveBeenCalledWith({
+      where: { south_african_id: "9001015001081" },
+      select: { south_african_id: true },
+    });
+    expect(res.status).toHaveBeenCalledWith(200);
+    expect(res.json).toHaveBeenCalledWith({
+      message: "If the ID is registered, you may proceed to set a new password.",
+      can_proceed: true,
+    });
+  });
 });
