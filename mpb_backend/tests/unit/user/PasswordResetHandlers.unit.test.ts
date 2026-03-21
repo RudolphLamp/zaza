@@ -93,4 +93,15 @@ describe("Password reset handler unit tests", () => {
       error: "Failed to verify ID",
     });
   });
+
+  it("resetPassword returns 400 when south_african_id or password is missing", async () => {
+    const res = createMockRes();
+
+    await resetPassword({ body: { south_african_id: "9001015001081" } } as any, res);
+
+    expect(res.status).toHaveBeenCalledWith(400);
+    expect(res.json).toHaveBeenCalledWith({
+      error: "south_african_id and password are required",
+    });
+  });
 });
