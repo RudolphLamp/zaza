@@ -191,4 +191,23 @@ describe("Password reset handler unit tests", () => {
       message: "Password updated successfully",
     });
   });
+
+  it("resetPassword returns 500 when the transactional update fails", async () => {
+    mockPrisma.user.findUnique.mockResolvedValue({
+      south_african_id: "9001015001081",
+    });
+    bcrypt.hash.mockResolvedValue("hashed-password");
+    mockPrisma.$transaction.mockRejectedValue(new Error("tx failed"));
+    const res = createMockRes();
+
+    await resetPassword(
+      { body: { south_african_id: "9001015001081", password: "StrongP@ss1" }, ip: "10.0.0.4" } as any,
+      res
+    );
+
+    expect(res.status).toHaveBeenCalledWith(500);
+    expect(res.json).toHaveBeenCalledWith({
+      error: "Password reset failed",
+    });
+  });
 });
