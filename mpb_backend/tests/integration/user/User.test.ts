@@ -91,7 +91,7 @@ const createAndLoginUser = async () => {
   describe('Password reset flow', () => { 
     it.skip('should return success for a valid ID in the reset flow', async () => {
       const {user} = await createAndLoginUser();
-      const response = await request(app).post('/api/users/forgot-password').send({south_african_id: (await user).south_african_id});
+      const response = await request(app).post('/api/users/forgot-password').send({south_african_id: user.south_african_id});
 
       expect(response.status).toBe(200);
       expect(response.body.message).toBeDefined();
@@ -161,6 +161,7 @@ const createAndLoginUser = async () => {
       const response = await request(app).post('/api/users/verify-otp').send({ otp: '123456'});
       expect(response.status).toBe(200);
     })
+    
 
     it.skip('should fail if an invalid or expire OTP is provided', async () => {
       const response = await request(app).post('/api/users/verify-otp').send({ otp: '000000'});
