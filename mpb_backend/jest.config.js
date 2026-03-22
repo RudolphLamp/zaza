@@ -5,6 +5,7 @@ module.exports = {
 
   roots: ['<rootDir>/tests'],
   testMatch: ['**/?(*.)+(spec|test).ts'],
+  setupFiles: ['<rootDir>/tests/setup.ts'],
 
   verbose: true,
   forceExit: true,
