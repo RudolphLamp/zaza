@@ -5,6 +5,7 @@ import { Prisma } from "../generatedPrisma/client";
 import { prisma } from "../prisma";
 import { authenticateAccessToken } from "./auth";
 import { sendEmail } from "./sendEmail";
+import { generateEmailHTML, generateEmailText } from './emailTemplate';
 
 const router = Router();
 
@@ -723,21 +724,12 @@ export const register = async (req: Request, res: Response) => {
         },
       });
 
-      // Send email with OTP
+      // Send email with OTP EmailTemplate
       await sendEmail({
         to: email,
         subject: "Welcome! Verify your email",
-        html: `
-          <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-              <h2 style="color: #333;">Welcome ${firstName}!</h2>
-              <p>Thank you for registering. Please verify your email by entering the one time pin provided below:</p>
-              <h3>${otp}</h3>
-              <p>If you didn't make this registration, please ignore this email.</p>
-              <p>This code will expire in 5 minutes.</p>
-              <p>Best regards,<br>Your User-App Team</p>
-          </div>
-        `,
-        text: `Welcome ${firstName}! Thank you for registering. Please verify your email by entering the one time pin: ${otp}\n\nThis code will expire in 5 minutes.`,
+        html: generateEmailHTML({ firstName, otp, purpose: 'registration' }),
+        text: generateEmailText({ firstName, otp, purpose: 'registration' }),
       });
       
       console.log(`✅ OTP sent to ${email} for registration verification`);
@@ -933,22 +925,12 @@ export const requestOtp = async (req: Request, res: Response) => {
       },
     });
 
-    // Send email with OTP
+    // Send email with OTP EmailTemplate
     await sendEmail({
       to: email,
       subject: "Login verification",
-      html: `
-        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-            <h2 style="color: #333;">Login Verification</h2>
-            <p>Hello ${user.first_name},</p>
-            <p>Please verify your login by entering the one time pin provided below:</p>
-            <h3>${otp}</h3>
-            <p>If you didn't make this login attempt, please ignore this email.</p>
-            <p>This code will expire in 5 minutes.</p>
-            <p>Best regards,<br>Your User-App Team</p>
-        </div>
-      `,
-      text: `Hello ${user.first_name},\n\nPlease verify your login by entering the one time pin: ${otp}\n\nIf you didn't make this login attempt, please ignore this email.\n\nThis code will expire in 5 minutes.`,
+      html: generateEmailHTML({ firstName: user.first_name, otp, purpose: 'login' }),
+      text: generateEmailText({ firstName: user.first_name, otp, purpose: 'login' }),
     });
 
     return res.status(200).json({ 
