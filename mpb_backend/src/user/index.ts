@@ -5,7 +5,6 @@ import { Prisma } from "../generatedPrisma/client";
 import { prisma } from "../prisma";
 import { authenticateAccessToken } from "./auth";
 import { sendEmail } from "./sendEmail";
-import { otp2fa } from "better-auth/plugins";
 
 const router = Router();
 
