@@ -718,7 +718,7 @@ export const register = async (req: Request, res: Response) => {
         data: {
           south_african_id: southAfricanId,
           otp_hash: otpHash,
-          purpose: "LOGIN",
+          purpose: "REGISTRATION",
           expires_at: expiresAt,
           is_used: false,
         },
@@ -758,18 +758,25 @@ export const register = async (req: Request, res: Response) => {
 };
 
 export const verifyOtp = async (req: Request, res: Response) => {
-  const email = sanitizeText(req.body?.email)?.toLowerCase() || null;
-  const otp = sanitizeText(req.body?.otp);
+  const { email, otp, type = "LOGIN" } = req.body;
+  const sanitizedEmail = sanitizeText(email)?.toLowerCase() || null;
+  const sanitizedOtp = sanitizeText(otp);
+  const purpose = sanitizeText(type)?.toUpperCase() || "LOGIN";
 
-  if (!email || !otp) {
+  if (!sanitizedEmail || !sanitizedOtp) {
     return res.status(400).json({ error: "email and otp are required" });
   }
 
-  if (!isValidEmail(email)) {
+  if (!isValidEmail(sanitizedEmail)) {
     return res.status(400).json({ error: "Invalid email format" });
   }
 
-  const rateLimitKey = getRateLimitKey(req, "verify-otp", email);
+  const validPurposes = ["LOGIN", "REGISTRATION"];
+  if (!validPurposes.includes(purpose)) {
+    return res.status(400).json({ error: "Invalid verification type" });
+  }
+
+  const rateLimitKey = getRateLimitKey(req, "verify-otp", sanitizedEmail);
   if (consumeRateLimit(rateLimitKey, 5, 15 * 60 * 1000)) {
     return res.status(429).json({ error: "Too many verification attempts" });
   }
@@ -777,7 +784,7 @@ export const verifyOtp = async (req: Request, res: Response) => {
   try {
     // Find user by email
     const user = await prisma.user.findUnique({
-      where: { email },
+      where: { email: sanitizedEmail },
       select: {
         south_african_id: true,
         first_name: true,
@@ -799,11 +806,11 @@ export const verifyOtp = async (req: Request, res: Response) => {
       return res.status(403).json({ error: "ACCOUNT_INACTIVE" });
     }
 
-    // Find the OTP record
+    // Find the OTP record with the specified purpose
     const otpRecord = await prisma.authOtp.findFirst({
       where: {
         south_african_id: user.south_african_id,
-        purpose: "LOGIN",
+        purpose: purpose,
         is_used: false,
         expires_at: {
           gt: new Date(),
@@ -819,7 +826,7 @@ export const verifyOtp = async (req: Request, res: Response) => {
     }
 
     // Verify the OTP against the hash
-    const isValidOtp = await bcrypt.compare(otp, otpRecord.otp_hash);
+    const isValidOtp = await bcrypt.compare(sanitizedOtp, otpRecord.otp_hash);
     
     if (!isValidOtp) {
       return res.status(401).json({ error: "Invalid OTP" });
@@ -845,9 +852,12 @@ export const verifyOtp = async (req: Request, res: Response) => {
       },
     });
 
-    await logAudit(prisma, user.south_african_id, "USER_LOGIN_VIA_OTP", req, {
-      email,
+    // Log the appropriate audit action based on purpose
+    const auditAction = purpose === "REGISTRATION" ? "USER_REGISTERED_AND_VERIFIED" : "USER_LOGIN_VIA_OTP";
+    await logAudit(prisma, user.south_african_id, auditAction, req, {
+      email: sanitizedEmail,
       roles,
+      purpose,
     });
 
     return res.status(200).json({
@@ -908,7 +918,7 @@ export const requestOtp = async (req: Request, res: Response) => {
 
     // Generate OTP (6 digits)
     const otp = Math.floor(100000 + Math.random() * 900000).toString();
-    
+
     // Hash the OTP before storing (for security)
     const otpHash = await bcrypt.hash(otp, 10);
     

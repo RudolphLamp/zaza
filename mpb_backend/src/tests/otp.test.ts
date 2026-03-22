@@ -179,10 +179,19 @@ describe('OTP Authentication', () => {
       expect(response2.status).toBe(400);
     });
 
+    it('should return 400 for invalid type', async () => {
+      const response = await request(app)
+        .post('/api/users/verify-otp')
+        .send({ email: testUser.email, otp: validOtp, type: 'INVALID_TYPE' });
+
+      expect(response.status).toBe(400);
+      expect(response.body.error).toBe('Invalid verification type');
+    });
+
     it('should return 401 for non-existent user', async () => {
       const response = await request(app)
         .post('/api/users/verify-otp')
-        .send({ email: 'nonexistent@test.com', otp: validOtp });
+        .send({ email: 'nonexistent@test.com', otp: validOtp, type: 'LOGIN' });
 
       expect(response.status).toBe(401);
       expect(response.body.error).toBe('Invalid or expired OTP');
@@ -196,7 +205,7 @@ describe('OTP Authentication', () => {
 
       const response = await request(app)
         .post('/api/users/verify-otp')
-        .send({ email: testUser.email, otp: validOtp });
+        .send({ email: testUser.email, otp: validOtp, type: 'LOGIN' });
 
       expect(response.status).toBe(403);
       expect(response.body.error).toBe('ACCOUNT_INACTIVE');
@@ -205,32 +214,30 @@ describe('OTP Authentication', () => {
     it('should return 401 for invalid OTP', async () => {
       const response = await request(app)
         .post('/api/users/verify-otp')
-        .send({ email: testUser.email, otp: 'wrong-otp' });
+        .send({ email: testUser.email, otp: 'wrong-otp', type: 'LOGIN' });
 
       expect(response.status).toBe(401);
       expect(response.body.error).toBe('Invalid OTP');
     });
 
     it('should return 401 for expired OTP', async () => {
- 
       await prisma.authOtp.create({
-    data: {
-      south_african_id: testUser.south_african_id,
-      otp_hash: await bcrypt.hash('expired', 10),
-      purpose: 'LOGIN',
-      expires_at: new Date(Date.now() - 1000), // Expired
-      is_used: false
-    }
-  });
+        data: {
+          south_african_id: testUser.south_african_id,
+          otp_hash: await bcrypt.hash('expired', 10),
+          purpose: 'LOGIN',
+          expires_at: new Date(Date.now() - 1000), // Expired
+          is_used: false
+        }
+      });
 
-  const response = await request(app)
-    .post('/api/users/verify-otp')
-    .send({ email: testUser.email, otp: 'expired' });
+      const response = await request(app)
+        .post('/api/users/verify-otp')
+        .send({ email: testUser.email, otp: 'expired', type: 'LOGIN' });
 
-  expect(response.status).toBe(401);
-  // Update this line to match what your API actually returns
-  expect(response.body.error).toBe('Invalid OTP'); // or 'Invalid OTP'
-});
+      expect(response.status).toBe(401);
+      expect(response.body.error).toBe('Invalid or expired OTP');
+    });
 
     it('should return 401 for already used OTP', async () => {
       await prisma.authOtp.update({
@@ -240,18 +247,18 @@ describe('OTP Authentication', () => {
 
       const response = await request(app)
         .post('/api/users/verify-otp')
-        .send({ email: testUser.email, otp: validOtp });
+        .send({ email: testUser.email, otp: validOtp, type: 'LOGIN' });
 
       expect(response.status).toBe(401);
       expect(response.body.error).toBe('Invalid or expired OTP');
     });
 
-    it('should successfully verify OTP and return tokens', async () => {
+    it('should successfully verify LOGIN OTP and return tokens', async () => {
       (bcrypt.compare as jest.Mock).mockResolvedValue(true);
 
       const response = await request(app)
         .post('/api/users/verify-otp')
-        .send({ email: testUser.email, otp: validOtp });
+        .send({ email: testUser.email, otp: validOtp, type: 'LOGIN' });
 
       expect(response.status).toBe(200);
       expect(response.body).toHaveProperty('accessToken');
@@ -261,6 +268,38 @@ describe('OTP Authentication', () => {
 
       const usedOtp = await prisma.authOtp.findUnique({
         where: { auth_id: otpRecord.auth_id }
+      });
+      expect(usedOtp?.is_used).toBe(true);
+    });
+
+    it('should successfully verify REGISTRATION OTP without tokens', async () => {
+      (bcrypt.compare as jest.Mock).mockResolvedValue(true);
+      
+      // Create registration OTP
+      const registrationOtp = '654321';
+      const registrationOtpHash = await bcrypt.hash(registrationOtp, 10);
+      const registrationRecord = await prisma.authOtp.create({
+        data: {
+          south_african_id: testUser.south_african_id,
+          otp_hash: registrationOtpHash,
+          purpose: 'REGISTRATION',
+          expires_at: new Date(Date.now() + 5 * 60 * 1000),
+          is_used: false
+        }
+      });
+
+      const response = await request(app)
+        .post('/api/users/verify-otp')
+        .send({ email: testUser.email, otp: registrationOtp, type: 'REGISTRATION' });
+
+      expect(response.status).toBe(200);
+      expect(response.body).toHaveProperty('message', 'Email verified successfully');
+      expect(response.body).toHaveProperty('verified', true);
+      expect(response.body).not.toHaveProperty('accessToken');
+      expect(response.body).not.toHaveProperty('refreshToken');
+
+      const usedOtp = await prisma.authOtp.findUnique({
+        where: { auth_id: registrationRecord.auth_id }
       });
       expect(usedOtp?.is_used).toBe(true);
     });
