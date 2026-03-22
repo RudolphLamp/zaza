@@ -1,13 +1,10 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Search, Plus } from "lucide-react"; // Icons for the search bar
+import { Search, MapPin, Hash, Plus} from "lucide-react"; // Icons for the search bar
 import FaultCategoriesNav from "@/serviceComponents/faultCategoriesNav";
 import Fault from "@/serviceComponents/fault";
-import Link from "next/link";
-import { ApiClient } from "@/public/ApiClient/ApiClient";
-
-const apiClient = new ApiClient();
+import Link from "next/link"; 
 
 interface FaultData {
   fault_id: number;
@@ -39,24 +36,27 @@ export default function Faults() {
       setLoading(true);
       try {
         let endpoint = showOnlyMine
-          ? `/api/services/user/${MOCK_USER_ID}/faults`
-          : `/api/services/faults`;
+          ? `${apiUrl}/api/services/user/${MOCK_USER_ID}/faults`
+          : `${apiUrl}/api/services/faults`;
 
         // Add category filter for global list
         if (!showOnlyMine && activeCategory) {
           endpoint += `?parent_category=${activeCategory.charAt(0).toUpperCase() + activeCategory.slice(1)}`;
         }
 
-        const data = await apiClient.get<{ response: FaultData[] }>(endpoint);
+        const res = await fetch(endpoint);
+        const data = await res.json();
 
-        let results = data.response || [];
-        // Manual category filter for user-specific list
-        if (showOnlyMine && activeCategory) {
-          results = results.filter(
-            (f: FaultData) => f.parent_category.toLowerCase() === activeCategory.toLowerCase(),
-          );
+        if (res.ok) {
+          let results = data.response || [];
+          // Manual category filter for user-specific list
+          if (showOnlyMine && activeCategory) {
+            results = results.filter(
+              (f: FaultData) => f.parent_category.toLowerCase() === activeCategory.toLowerCase(),
+            );
+          }
+          setFaults(results);
         }
-        setFaults(results);
       } catch (error) {
         console.error("Fetch error:", error);
       } finally {
@@ -154,7 +154,7 @@ export default function Faults() {
 
       {!loading && displayedFaults.length === 0 && (
         <div className="text-center py-20 bg-gray-50 border-2 border-dashed rounded-lg">
-          <p className="text-gray-500 italic">No matches found for &quot;{searchQuery}&quot;</p>
+          <p className="text-gray-500 italic">No matches found for "{searchQuery}"</p>
         </div>
       )}
 
