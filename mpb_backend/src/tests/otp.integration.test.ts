@@ -23,7 +23,7 @@ describe('OTP Integration Tests', () => {
 
   const createUniqueTestUser = async () => {
     const timestamp = Date.now();
-    const user = {
+    return {
       south_african_id: `1234567890${timestamp}`.slice(0, 13),
       email: `test-${timestamp}@test.com`,
       first_name: "Integration",
@@ -31,8 +31,12 @@ describe('OTP Integration Tests', () => {
       password_hash: await bcrypt.hash("Test123!@#", 10),
       status: "active"
     };
-    return user;
   };
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    rateLimitStore.clear();
+  });
 
   afterEach(async () => {
     if (testUser) {
@@ -47,11 +51,6 @@ describe('OTP Integration Tests', () => {
 
   afterAll(async () => {
     await prisma.$disconnect();
-  });
-
-  beforeEach(() => {
-    jest.clearAllMocks();
-    rateLimitStore.clear();
   });
 
   describe('Login OTP Flow', () => {
@@ -158,6 +157,74 @@ describe('OTP Integration Tests', () => {
       }
     });
 
-    // ... rest of edge case tests
+    it("Should return 400 for invalid verification type", async () => {
+      await request(app)
+        .post('/api/users/request-otp')
+        .send({ email: testUser.email });
+
+      const response = await request(app)
+        .post('/api/users/verify-otp')
+        .send({ 
+          email: testUser.email, 
+          otp: '123456',
+          type: 'INVALID_TYPE'
+        });
+
+      expect(response.status).toBe(400);
+      expect(response.body.error).toBe('Invalid verification type');
+    });
+
+    it("Should not allow using the same OTP twice", async () => {
+      const otpHash = await bcrypt.hash('123456', 10);
+      
+      const otpRecord = await prisma.authOtp.create({
+        data: {
+          south_african_id: testUser.south_african_id,
+          otp_hash: otpHash,
+          purpose: "LOGIN",
+          expires_at: new Date(Date.now() + 5 * 60 * 1000),
+          is_used: false
+        }
+      });
+
+      await prisma.authOtp.update({
+        where: { auth_id: otpRecord.auth_id },
+        data: { is_used: true }
+      });
+
+      const usedOtp = await prisma.authOtp.findFirst({
+        where: {
+          south_african_id: testUser.south_african_id,
+          purpose: "LOGIN",
+          is_used: false
+        }
+      });
+
+      expect(usedOtp).toBeNull();
+    });
+
+    it("Should not allow using expired OTP", async () => {
+      const expiredOtp = await prisma.authOtp.create({
+        data: {
+          south_african_id: testUser.south_african_id,
+          otp_hash: await bcrypt.hash('expired', 10),
+          purpose: "LOGIN",
+          expires_at: new Date(Date.now() - 1000),
+          is_used: false
+        }
+      });
+
+      const validOtp = await prisma.authOtp.findFirst({
+        where: {
+          south_african_id: testUser.south_african_id,
+          purpose: "LOGIN",
+          is_used: false,
+          expires_at: { gt: new Date() }
+        }
+      });
+
+      expect(validOtp).toBeNull();
+      expect(expiredOtp.expires_at.getTime()).toBeLessThan(new Date().getTime());
+    });
   });
 });

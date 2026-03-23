@@ -29,6 +29,10 @@ describe('OTP Authentication', () => {
     jest.clearAllMocks();
     rateLimitStore.clear();
     
+    // Set up bcrypt mock to return a default value
+    (bcrypt.hash as jest.Mock).mockResolvedValue('hashed_otp_mock');
+    (bcrypt.compare as jest.Mock).mockResolvedValue(true);
+    
     // Create unique user for each test
     const timestamp = Date.now();
     testUser = {
@@ -98,6 +102,9 @@ describe('OTP Authentication', () => {
         }
       });
 
+      // Reset the mock to ensure it returns a valid value for this test
+      (bcrypt.hash as jest.Mock).mockResolvedValue('new_hashed_otp');
+
       const response = await request(app)
         .post('/api/users/request-otp')
         .send({ email: testUser.email });
@@ -139,8 +146,6 @@ describe('OTP Authentication', () => {
     });
 
     it('should send email with OTP', async () => {
-      (bcrypt.hash as jest.Mock).mockResolvedValue('hashed_otp');
-
       const response = await request(app)
         .post('/api/users/request-otp')
         .send({ email: testUser.email });
@@ -263,8 +268,6 @@ describe('OTP Authentication', () => {
     });
 
     it('should successfully verify LOGIN OTP and return tokens', async () => {
-      (bcrypt.compare as jest.Mock).mockResolvedValue(true);
-
       const response = await request(app)
         .post('/api/users/verify-otp')
         .send({ email: testUser.email, otp: validOtp, type: 'LOGIN' });
@@ -282,8 +285,6 @@ describe('OTP Authentication', () => {
     });
 
     it('should successfully verify REGISTRATION OTP and return tokens', async () => {
-      (bcrypt.compare as jest.Mock).mockResolvedValue(true);
-      
       const registrationOtp = '654321';
       const registrationOtpHash = await bcrypt.hash(registrationOtp, 10);
       const registrationRecord = await prisma.authOtp.create({
