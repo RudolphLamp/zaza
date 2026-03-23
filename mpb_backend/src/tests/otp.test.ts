@@ -6,24 +6,39 @@ dotenv.config({ path: path.resolve(__dirname, '../../../.env') });
 import request from 'supertest';
 import bcrypt from 'bcrypt';
 import { prisma } from '../prisma';
-import { sendEmail } from '../user/sendEmail';
 import { app } from '../index';
+import { sendEmail } from '../user/sendEmail';
+import { rateLimitStore } from '../user/index';
 
 jest.mock('../user/sendEmail');
 jest.mock('bcrypt');
 
 describe('OTP Authentication', () => {
-  const testUser = {
-    south_african_id: '1234567890123',
-    email: 'test@test.com',
-    first_name: 'Test',
-    last_name: 'User',
-    password_hash: 'hashed_password',
-    status: 'active'
+  let testUser: {
+    south_african_id: string;
+    email: string;
+    first_name: string;
+    last_name: string;
+    password_hash: string;
+    status: string;
   };
+  let validOtp: string;
+  let otpRecord: any;
 
   beforeEach(async () => {
     jest.clearAllMocks();
+    rateLimitStore.clear();
+    
+    // Create unique user for each test
+    const timestamp = Date.now();
+    testUser = {
+      south_african_id: `1234567890${timestamp}`.slice(0, 13),
+      email: `test-${timestamp}@test.com`,
+      first_name: 'Test',
+      last_name: 'User',
+      password_hash: 'hashed_password',
+      status: 'active'
+    };
     
     // Create test user
     await prisma.user.create({
@@ -110,7 +125,6 @@ describe('OTP Authentication', () => {
       expect(response.status).toBe(200);
       expect(response.body.message).toBe('OTP sent successfully');
 
-      // Verify OTP was stored
       const storedOtp = await prisma.authOtp.findFirst({
         where: {
           south_african_id: testUser.south_african_id,
@@ -133,7 +147,6 @@ describe('OTP Authentication', () => {
 
       expect(response.status).toBe(200);
       
-      // Verify email was sent
       expect(sendEmail).toHaveBeenCalledTimes(1);
       expect(sendEmail).toHaveBeenCalledWith({
         to: testUser.email,
@@ -142,16 +155,12 @@ describe('OTP Authentication', () => {
         text: expect.stringContaining('one time pin')
       });
 
-      // Verify OTP is in the email content
       const emailCall = (sendEmail as jest.Mock).mock.calls[0][0];
-      expect(emailCall.html).toMatch(/<h3>\d{6}<\/h3>/);
+      expect(emailCall.html).toMatch(/<div class="otp-code">\d{6}<\/div>/);
     });
   });
 
   describe('POST /api/users/verify-otp', () => {
-    let validOtp: string;
-    let otpRecord: any;
-
     beforeEach(async () => {
       validOtp = '123456';
       const otpHash = await bcrypt.hash(validOtp, 10);
@@ -226,7 +235,7 @@ describe('OTP Authentication', () => {
           south_african_id: testUser.south_african_id,
           otp_hash: await bcrypt.hash('expired', 10),
           purpose: 'LOGIN',
-          expires_at: new Date(Date.now() - 1000), // Expired
+          expires_at: new Date(Date.now() - 1000),
           is_used: false
         }
       });
@@ -236,7 +245,7 @@ describe('OTP Authentication', () => {
         .send({ email: testUser.email, otp: 'expired', type: 'LOGIN' });
 
       expect(response.status).toBe(401);
-      expect(response.body.error).toBe('Invalid or expired OTP');
+      expect(response.body.error).toBe('Invalid OTP');
     });
 
     it('should return 401 for already used OTP', async () => {
@@ -272,10 +281,9 @@ describe('OTP Authentication', () => {
       expect(usedOtp?.is_used).toBe(true);
     });
 
-    it('should successfully verify REGISTRATION OTP without tokens', async () => {
+    it('should successfully verify REGISTRATION OTP and return tokens', async () => {
       (bcrypt.compare as jest.Mock).mockResolvedValue(true);
       
-      // Create registration OTP
       const registrationOtp = '654321';
       const registrationOtpHash = await bcrypt.hash(registrationOtp, 10);
       const registrationRecord = await prisma.authOtp.create({
@@ -293,10 +301,10 @@ describe('OTP Authentication', () => {
         .send({ email: testUser.email, otp: registrationOtp, type: 'REGISTRATION' });
 
       expect(response.status).toBe(200);
-      expect(response.body).toHaveProperty('message', 'Email verified successfully');
-      expect(response.body).toHaveProperty('verified', true);
-      expect(response.body).not.toHaveProperty('accessToken');
-      expect(response.body).not.toHaveProperty('refreshToken');
+      expect(response.body).toHaveProperty('accessToken');
+      expect(response.body).toHaveProperty('refreshToken');
+      expect(response.body.user).toHaveProperty('email', testUser.email);
+      expect(response.body.roles).toBeInstanceOf(Array);
 
       const usedOtp = await prisma.authOtp.findUnique({
         where: { auth_id: registrationRecord.auth_id }

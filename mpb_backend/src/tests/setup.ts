@@ -1,8 +1,7 @@
 import dotenv from 'dotenv';
 import path from 'path';
 
-// Load .env from the root MPB directory (three levels up from src/tests)
-// Path: src/tests/ -> src/ -> mpb_backend/ -> MPB/
+
 const envPath = path.resolve(__dirname, '../../../.env');
 console.log('Loading .env from:', envPath);
 

@@ -82,7 +82,7 @@ type RoleLookupClient = {
   };
 };
 
-const rateLimitStore = new Map<string, RateLimitRecord>();
+export const rateLimitStore = new Map<string, RateLimitRecord>();
 
 function getRequiredEnv(name: string): string {
   const value = process.env[name];
@@ -925,15 +925,28 @@ export const requestOtp = async (req: Request, res: Response) => {
     const expiresAt = new Date(Date.now() + 5 * 60 * 1000); // 5 minutes
 
     // Store OTP in database
-    await prisma.authOtp.create({
-      data: {
-        south_african_id: user.south_african_id,
-        otp_hash: otpHash,
-        purpose: "LOGIN",
-        expires_at: expiresAt,
-        is_used: false,
-      },
-    });
+    // await prisma.authOtp.create({
+    //   data: {
+    //     south_african_id: user.south_african_id,
+    //     otp_hash: otpHash,
+    //     purpose: "LOGIN",
+    //     expires_at: expiresAt,
+    //     is_used: false,
+    //   },
+    // });
+
+    const otpData = {
+  south_african_id: user.south_african_id,
+  otp_hash: otpHash,
+  purpose: "LOGIN",
+  expires_at: expiresAt,
+  is_used: false,
+};
+console.log('DEBUG: Creating OTP with data:', JSON.stringify(otpData, null, 2));
+
+await prisma.authOtp.create({
+  data: otpData,
+});
 
     // Send email with OTP EmailTemplate
     await sendEmail({
