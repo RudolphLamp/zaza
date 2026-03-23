@@ -22,17 +22,18 @@ describe('OTP Integration Tests', () => {
   };
 
   const createUniqueTestUser = async () => {
-    const timestamp = Date.now();
-    return {
-      south_african_id: `1234567890${timestamp}`.slice(0, 13),
-      email: `test-${timestamp}@test.com`,
-      first_name: "Integration",
-      last_name: "Test",
-      password_hash: await bcrypt.hash("Test123!@#", 10),
-      status: "active"
-    };
+  const timestamp = Date.now();
+  const random = Math.random().toString(36).substring(2, 8);
+  const uniqueId = `${timestamp}${random}`.slice(0, 13);
+  return {
+    south_african_id: uniqueId,
+    email: `test-${timestamp}-${random}@test.com`,
+    first_name: "Integration",
+    last_name: "Test",
+    password_hash: await bcrypt.hash("Test123!@#", 10),
+    status: "active"
   };
-
+};
   beforeEach(() => {
     jest.clearAllMocks();
     rateLimitStore.clear();
