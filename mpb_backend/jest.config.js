@@ -35,6 +35,9 @@ module.exports = {
   preset: 'ts-jest',
   testEnvironment: 'node',
 
+  roots: ['<rootDir>/tests'],
+  testMatch: ['**/?(*.)+(spec|test).ts'],
+  setupFiles: ['<rootDir>/tests/setup.ts'],
   roots: ['<rootDir>/src'],
   testMatch: ['**/tests/**/*.test.ts'],
 

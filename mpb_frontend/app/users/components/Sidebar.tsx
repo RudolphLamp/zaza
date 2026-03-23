@@ -4,6 +4,7 @@ import Link from "next/link";
 import React, { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { AlertTriangle, ClipboardList, LayoutDashboard } from "lucide-react";
+import { ApiClient } from "@/public/ApiClient/ApiClient";
 
 export default function Sidebar({
   activePath,
@@ -40,17 +41,10 @@ export default function Sidebar({
 
     const refreshToken = localStorage.getItem("refreshToken");
 
-    const apiBase = (process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:3001").replace(/\/$/, "");
-
     try {
       if (refreshToken) {
-        await fetch(`${apiBase}/api/users/logout`, {
-          method: "DELETE",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({ refreshToken }),
-        });
+        const api = new ApiClient();
+        await api.delete("/api/users/logout", { refreshToken });
       }
     } catch (err) {
       console.error("Sidebar Logout error", err);

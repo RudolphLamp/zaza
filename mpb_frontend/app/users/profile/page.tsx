@@ -140,26 +140,7 @@ export default function ProfilePage() {
                   className="input bg-base-200 border-none w-full rounded-2xl focus:outline-none focus:ring-2 focus:ring-primary/50 text-base-content px-6 font-bold h-14 shadow-inner"
                 />
               </div>
-
-              <h3 className="text-2xl font-bold text-base-content mt-8 mb-4">Preferences</h3>
-
-              <div className="grid md:grid-cols-2 gap-8">
-                <div className="space-y-2">
-                  <label className="text-sm font-bold text-base-content/80 px-1">Theme</label>
-                  <input
-                    type="text"
-                    className="input bg-base-200 border-none w-full rounded-2xl focus:outline-none focus:ring-2 focus:ring-primary/50 text-base-content px-6 font-bold h-14 shadow-inner"
-                  />
-                </div>
-
-                <div className="space-y-2">
-                  <label className="text-sm font-bold text-base-content/80 px-1">Language</label>
-                  <input
-                    type="text"
-                    className="input bg-base-200 border-none w-full rounded-2xl focus:outline-none focus:ring-2 focus:ring-primary/50 text-base-content px-6 font-bold h-14 shadow-inner"
-                  />
-                </div>
-              </div>
+              
               {/* Once this button is pressed, the values in the form need to be checked for changes. If changes, then send req. */}
               <div className="pt-6 border-t border-base-200 flex justify-center">
                 <button type="submit" className="btn btn-error text-error-content rounded-full px-8 h-12 font-bold shadow-sm">

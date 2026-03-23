@@ -148,6 +148,12 @@ function makeWrongTypeToken(sub = "9001015009087"): string {
   });
 }
 
+function makeAdminAccessToken(sub = "9001015009087"): string {
+  return jwt.sign({ sub, roles: ["Admin"], type: "access" }, ACCESS_SECRET, {
+    expiresIn: "15m",
+  });
+}
+
 // ── Reusable data ─────────────────────────────────────────────────────────────
 
 /** A complete valid registration payload — passes all input validators. */
@@ -191,17 +197,27 @@ const DB_USER_ROW = {
  */
 describe("GET /api/users — [MISSING from User.test.ts] Fetch all users", () => {
   let app: Application;
+  let adminAccessToken: string;
 
   beforeEach(() => {
     app = makeApp();
     jest.clearAllMocks();
-
+    adminAccessToken = makeAdminAccessToken();
+    (prisma.user.findUnique as jest.Mock).mockResolvedValue({
+      south_african_id: "9001015009087",
+      status: "active",
+    });
+    (prisma.userRole.findMany as jest.Mock).mockResolvedValue([
+      { role: { name: "Admin" } },
+    ]);
   });
 
   it("should return 200 with an array of public user objects (password_hash stripped)", async () => {
     (prisma.user.findMany as jest.Mock).mockResolvedValue([DB_USER_ROW]);
 
-    const res = await request(app).get("/api/users");
+    const res = await request(app)
+      .get("/api/users")
+      .set("Authorization", `Bearer ${adminAccessToken}`);
 
     expect(res.status).toBe(200);
     expect(Array.isArray(res.body)).toBe(true);
@@ -216,7 +232,9 @@ describe("GET /api/users — [MISSING from User.test.ts] Fetch all users", () =>
 
     (prisma.user.findMany as jest.Mock).mockResolvedValue([]);
 
-    const res = await request(app).get("/api/users");
+    const res = await request(app)
+      .get("/api/users")
+      .set("Authorization", `Bearer ${adminAccessToken}`);
 
     expect(res.status).toBe(200);
     expect(res.body).toEqual([]);
@@ -227,7 +245,9 @@ describe("GET /api/users — [MISSING from User.test.ts] Fetch all users", () =>
 
     (prisma.user.findMany as jest.Mock).mockRejectedValue(new Error("DB error"));
 
-    const res = await request(app).get("/api/users");
+    const res = await request(app)
+      .get("/api/users")
+      .set("Authorization", `Bearer ${adminAccessToken}`);
 
     expect(res.status).toBe(500);
     expect(res.body).toHaveProperty("error", "Failed to fetch users");
@@ -238,7 +258,9 @@ describe("GET /api/users — [MISSING from User.test.ts] Fetch all users", () =>
   it("should map Date objects to ISO strings in the response", async () => {
     (prisma.user.findMany as jest.Mock).mockResolvedValue([DB_USER_ROW]);
 
-    const res = await request(app).get("/api/users");
+    const res = await request(app)
+      .get("/api/users")
+      .set("Authorization", `Bearer ${adminAccessToken}`);
 
     expect(typeof res.body[0].created_at).toBe("string");
     expect(res.body[0].created_at).toMatch(/^\d{4}-\d{2}-\d{2}T/);
@@ -256,7 +278,9 @@ describe("GET /api/users — [MISSING from User.test.ts] Fetch all users", () =>
     };
     (prisma.user.findMany as jest.Mock).mockResolvedValue([minimalRow]);
 
-    const res = await request(app).get("/api/users");
+    const res = await request(app)
+      .get("/api/users")
+      .set("Authorization", `Bearer ${adminAccessToken}`);
 
     expect(res.status).toBe(200);
     expect(res.body[0].phone_number).toBeNull();
@@ -996,10 +1020,19 @@ describe("DELETE /api/users/logout — [PARTIALLY covered in User.test.ts] Logou
  */
 describe("toPublicUser() — [MISSING from User.test.ts] date serialisation", () => {
   let app: Application;
+  let adminAccessToken: string;
 
   beforeEach(() => {
     app = makeApp();
     jest.clearAllMocks();
+    adminAccessToken = makeAdminAccessToken();
+    (prisma.user.findUnique as jest.Mock).mockResolvedValue({
+      south_african_id: "9001015009087",
+      status: "active",
+    });
+    (prisma.userRole.findMany as jest.Mock).mockResolvedValue([
+      { role: { name: "Admin" } },
+    ]);
   });
 
   it("[MISSING] GET /api/users should convert Date objects to ISO strings", async () => {
@@ -1009,7 +1042,9 @@ describe("toPublicUser() — [MISSING from User.test.ts] date serialisation", ()
       updated_at: new Date("2025-06-02T10:00:00Z"),
     }]);
 
-    const res = await request(app).get("/api/users");
+    const res = await request(app)
+      .get("/api/users")
+      .set("Authorization", `Bearer ${adminAccessToken}`);
 
     expect(res.body[0].created_at).toBe("2025-06-01T10:00:00.000Z");
     expect(res.body[0].updated_at).toBe("2025-06-02T10:00:00.000Z");
