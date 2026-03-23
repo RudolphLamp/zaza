@@ -1,7 +1,5 @@
 import { betterAuth } from "better-auth";
 import { pool } from "./db";
-import { emailOTP } from "better-auth/plugins";
-import { sendEmail } from "./sendEmail";
 import dotenv from "dotenv";
 
 dotenv.config();
