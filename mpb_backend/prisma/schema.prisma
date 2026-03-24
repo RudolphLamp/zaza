@@ -1,8 +1,7 @@
 generator client {
   provider = "prisma-client"
-  output = "../src/generatedPrisma"
+  output   = "../src/generatedPrisma"
 }
-
 
 datasource db {
   provider = "postgresql"
@@ -49,21 +48,21 @@ model Account {
 }
 
 model User {
-  south_african_id   String    @id @db.VarChar(13)
-  password_hash      String
-  first_name         String    @db.VarChar(255)
-  last_name          String    @db.VarChar(255)
-  email              String    @unique @db.VarChar(255)
-  home_address       String?
-  phone_number       String?   @db.VarChar(20)
-  refresh_token      String?
-  status             String?   @default("active") @db.VarChar(50)
-  created_at         DateTime? @default(now()) @db.Timestamptz(6)
-  updated_at         DateTime? @default(now()) @db.Timestamptz(6)
-  user_roles         UserRole[]
-  auth_otps          AuthOtp[]
-  audit_logs         AuditLog[]
-  account_links      AccountLink[]
+  south_african_id String        @id @db.VarChar(13)
+  password_hash    String
+  first_name       String        @db.VarChar(255)
+  last_name        String        @db.VarChar(255)
+  email            String        @unique @db.VarChar(255)
+  home_address     String?
+  phone_number     String?       @db.VarChar(20)
+  refresh_token    String?
+  status           String?       @default("active") @db.VarChar(50)
+  created_at       DateTime?     @default(now()) @db.Timestamptz(6)
+  updated_at       DateTime?     @default(now()) @db.Timestamptz(6)
+  user_roles       UserRole[]
+  auth_otps        AuthOtp[]
+  audit_logs       AuditLog[]
+  account_links    AccountLink[]
 
   @@map("users")
 }
@@ -82,12 +81,12 @@ model BillingDispute {
 }
 
 model Role {
-  role_id           Int              @id @default(autoincrement())
-  name              String           @unique @db.VarChar(50)
-  description       String?
-  created_at        DateTime?        @default(now()) @db.Timestamptz(6)
-  user_roles        UserRole[]
-  role_permissions  RolePermission[]
+  role_id          Int              @id @default(autoincrement())
+  name             String           @unique @db.VarChar(50)
+  description      String?
+  created_at       DateTime?        @default(now()) @db.Timestamptz(6)
+  user_roles       UserRole[]
+  role_permissions RolePermission[]
 
   @@map("roles")
 }
@@ -105,8 +104,8 @@ model Permission {
 model UserRole {
   south_african_id String
   role_id          Int
-  user             User @relation(fields: [south_african_id], references: [south_african_id], onDelete: Cascade, onUpdate: NoAction)
-  role             Role @relation(fields: [role_id], references: [role_id], onDelete: Cascade, onUpdate: NoAction)
+  user             User   @relation(fields: [south_african_id], references: [south_african_id], onDelete: Cascade, onUpdate: NoAction)
+  role             Role   @relation(fields: [role_id], references: [role_id], onDelete: Cascade, onUpdate: NoAction)
 
   @@id([south_african_id, role_id])
   @@map("user_roles")
@@ -123,25 +122,25 @@ model RolePermission {
 }
 
 model AuthOtp {
-  auth_id           Int       @id @default(autoincrement())
-  south_african_id  String
-  otp_hash          String
-  purpose           String    @db.VarChar(50)
-  expires_at        DateTime
-  is_used           Boolean?  @default(false)
-  created_at        DateTime? @default(now()) @db.Timestamptz(6)
-  user              User      @relation(fields: [south_african_id], references: [south_african_id], onDelete: Cascade, onUpdate: NoAction)
+  auth_id          Int       @id @default(autoincrement())
+  south_african_id String
+  otp_hash         String
+  purpose          String    @db.VarChar(50)
+  expires_at       DateTime
+  is_used          Boolean?  @default(false)
+  created_at       DateTime? @default(now()) @db.Timestamptz(6)
+  user             User      @relation(fields: [south_african_id], references: [south_african_id], onDelete: Cascade, onUpdate: NoAction)
 
   @@map("auth_otps")
 }
 
 model AuditLog {
-  audit_id          Int       @id @default(autoincrement())
-  south_african_id  String?
-  action            String    @db.VarChar(100)
-  details           Json?
-  created_at        DateTime? @default(now()) @db.Timestamptz(6)
-  user              User?     @relation(fields: [south_african_id], references: [south_african_id], onDelete: SetNull, onUpdate: NoAction)
+  audit_id         Int       @id @default(autoincrement())
+  south_african_id String?
+  action           String    @db.VarChar(100)
+  details          Json?
+  created_at       DateTime? @default(now()) @db.Timestamptz(6)
+  user             User?     @relation(fields: [south_african_id], references: [south_african_id], onDelete: SetNull, onUpdate: NoAction)
 
   @@map("audit_logs")
 }
@@ -153,18 +152,19 @@ model AccountLink {
   is_active            Boolean?  @default(true)
   created_at           DateTime? @default(now()) @db.Timestamptz(6)
   user                 User      @relation(fields: [south_african_id], references: [south_african_id], onDelete: Cascade, onUpdate: NoAction)
+  faults               Fault[]
 
   @@map("account_links")
 }
 
 model AuthUser {
-  id             String                     @id
+  id             String        @id
   name           String?
-  email          String?                    @unique
-  email_verified DateTime?                  @db.Timestamptz(6)
+  email          String?       @unique
+  email_verified DateTime?     @db.Timestamptz(6)
   image          String?
-  created_at     DateTime?                  @default(now()) @db.Timestamptz(6)
-  updated_at     DateTime?                  @default(now()) @db.Timestamptz(6)
+  created_at     DateTime?     @default(now()) @db.Timestamptz(6)
+  updated_at     DateTime?     @default(now()) @db.Timestamptz(6)
   accounts       AuthAccount[]
   sessions       AuthSession[]
 
@@ -211,12 +211,12 @@ model AuthVerificationToken {
   @@id([identifier, token])
   @@map("auth_verification_tokens")
 }
+
 // This is your Prisma schema file,
 // learn more about it in the docs: https://pris.ly/d/prisma-schema
 
 // Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
 // Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
-
 
 enum Priority {
   low
@@ -233,72 +233,73 @@ enum Status {
 }
 
 model work_order {
-  work_order_id    Int               @id @default(autoincrement())
-  priority         Priority
-  created_at       DateTime          @default(now())
-  status           Status            @default(pending)
-  fault_id         Int      //fk for faults
-  category_id      Int      //fk for fault_categories
-  group_id        Int
+  work_order_id Int      @id @default(autoincrement())
+  priority      Priority
+  created_at    DateTime @default(now())
+  status        Status   @default(pending)
+  fault_id      Int //fk for faults
+  category_id   Int //fk for fault_categories
+  group_id      Int
 
   audit_trails     audit_trail[]     @relation("work_order_audit_trails")
   quality_approval quality_approval? @relation("work_order_quality_approval")
 
-  work_group       work_group        @relation("work_order_group",fields:[group_id],references:[group_id])
+  work_group work_group @relation("work_order_group", fields: [group_id], references: [group_id])
 }
 
 model Fault {
-  fault_id             Int                   @id @default(autoincrement())
-  refNum               String                @unique
-  priority             String
-  status               String
-  description          String?
-  requires_field_work  Boolean               @default(true)
-  created_at           DateTime              @default(now())
-  updated_at           DateTime              @updatedAt
-  resolved_at          DateTime?
-  user_id              Int
-  assigned_to          Int?
-  category_id          Int
-  category             Fault_Categories      @relation(fields: [category_id], references: [category_id])
-  address_id           Int?
-  address              Addresses?            @relation(fields: [address_id], references: [address_id])
-  gps_id               Int?
-  gps                  GPS_Location?         @relation(fields: [gps_id], references: [gps_id])
-  images               Fault_Images[]
-  status_history       Fault_Status_History[]
+  fault_id            Int                    @id @default(autoincrement())
+  refNum              String                 @unique
+  priority            String
+  status              String
+  description         String?
+  requires_field_work Boolean                @default(true)
+  created_at          DateTime               @default(now())
+  updated_at          DateTime               @updatedAt
+  resolved_at         DateTime?
+  user_id             Int
+  account_link        AccountLink            @relation(fields: [user_id], references: [id])
+  assigned_to         Int?
+  category_id         Int
+  category            Fault_Categories       @relation(fields: [category_id], references: [category_id])
+  address_id          Int?
+  address             Addresses?             @relation(fields: [address_id], references: [address_id])
+  gps_id              Int?
+  gps                 GPS_Location?          @relation(fields: [gps_id], references: [gps_id])
+  images              Fault_Images[]
+  status_history      Fault_Status_History[]
 
   @@map("faults")
 }
 
 model Fault_Categories {
-  category_id                Int     @id @default(autoincrement())
-  parent_category            String
-  subcategory_name           String
-  description                String?
-  default_priority           String
-  department_assigned        String
-  estimated_resolution_time  Int
-  active_status              Boolean @default(true)
-  faults                     Fault[]
+  category_id               Int     @id @default(autoincrement())
+  parent_category           String
+  subcategory_name          String
+  description               String?
+  default_priority          String
+  department_assigned       String
+  estimated_resolution_time Int
+  active_status             Boolean @default(true)
+  faults                    Fault[]
 
   @@map("fault_categories")
 }
 
 model Fault_Images {
-  image_id     Int      @id @default(autoincrement())
-  image_url    String
-  image_type   String
-  uploaded_by  String
-  uploaded_at  DateTime @default(now())
-  fault_id     Int
-  fault        Fault    @relation(fields: [fault_id], references: [fault_id])
+  image_id    Int      @id @default(autoincrement())
+  image_url   String
+  image_type  String
+  uploaded_by String
+  uploaded_at DateTime @default(now())
+  fault_id    Int
+  fault       Fault    @relation(fields: [fault_id], references: [fault_id])
 
   @@map("fault_images")
 }
 
 model Addresses {
-  address_id Int    @id @default(autoincrement())
+  address_id Int     @id @default(autoincrement())
   street     String
   suburb     String
   city       String
@@ -309,14 +310,14 @@ model Addresses {
 }
 
 model Fault_Status_History {
-  history_id  Int      @id @default(autoincrement())
-  old_status  String
-  new_status  String
-  changed_by  String
-  notes       String?
-  changed_at  DateTime @default(now())
-  fault_id    Int
-  fault       Fault    @relation(fields: [fault_id], references: [fault_id])
+  history_id Int      @id @default(autoincrement())
+  old_status String
+  new_status String
+  changed_by String
+  notes      String?
+  changed_at DateTime @default(now())
+  fault_id   Int
+  fault      Fault    @relation(fields: [fault_id], references: [fault_id])
 
   @@map("fault_status_history")
 }
@@ -332,45 +333,43 @@ model GPS_Location {
 }
 
 model audit_trail {
-  log_id        Int        @id @default(autoincrement())
+  log_id        Int      @id @default(autoincrement())
   action        String
-  timestamp     DateTime   @default(now())
+  timestamp     DateTime @default(now())
   performed_by  String
   evidence_docs String
   work_order_id Int
 
-  work_order    work_order @relation("work_order_audit_trails",fields: [work_order_id],references: [work_order_id])
+  work_order work_order @relation("work_order_audit_trails", fields: [work_order_id], references: [work_order_id])
 }
 
 model quality_approval {
-  approval_id   Int        @id @default(autoincrement())
+  approval_id   Int      @id @default(autoincrement())
   decision      String
   reason        String?
   reviewed_by   String
-  reviewed_at   DateTime   @default(now())
-  work_order_id Int        @unique
+  reviewed_at   DateTime @default(now())
+  work_order_id Int      @unique
 
-  work_order    work_order @relation("work_order_quality_approval",fields: [work_order_id],references: [work_order_id])
+  work_order work_order @relation("work_order_quality_approval", fields: [work_order_id], references: [work_order_id])
 }
 
-model work_group{  
-  group_id Int          @id @default(autoincrement())
-  on_site Boolean           @default(false)
+model work_group {
+  group_id Int     @id @default(autoincrement())
+  on_site  Boolean @default(false)
 
-  work_orders   work_order[]     @relation("work_order_group")
-  members       group_members[]  @relation("group_members_relation")
-  assigned_vehicles assigned_vehicles[]
-  assigned_equipment assigned_equipment[]
+  work_orders work_order[]    @relation("work_order_group")
+  members     group_members[] @relation("group_members_relation")
 }
 
-model group_members{
-  sa_id_number String  @id 
-  group_role String 
-  availability Boolean  @default(true)
-  group_id Int 
-  skill_type String
+model group_members {
+  sa_id_number String  @id
+  group_role   String
+  availability Boolean @default(true)
+  group_id     Int
+  skill_type   String
 
-  work_group    work_group @relation("group_members_relation",fields:[group_id],references:[group_id])
+  work_group work_group @relation("group_members_relation", fields: [group_id], references: [group_id])
 }
 
 model vehicles {
