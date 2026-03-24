@@ -264,15 +264,23 @@ export default function ProfilePage() {
 
       const updatedProfile = await response.json();
 
+      // Update React state directly with server response to reflect saved values
+      const user = updatedProfile.user || updatedProfile;
+      if (user.first_name) setFirstName(user.first_name);
+      if (user.last_name) setLastName(user.last_name);
+      if (user.email) setEmail(user.email);
+      if (user.phone_number !== undefined) setPhoneNumber(user.phone_number || "");
+      if (user.home_address !== undefined) setHomeAddress(user.home_address || "");
+
       // Update localStorage with new profile data
       if (storedUserStr) {
         try {
           const userSession = JSON.parse(storedUserStr);
-          userSession.first_name = updatedProfile.user?.first_name ?? updatedProfile.first_name;
-          userSession.last_name = updatedProfile.user?.last_name ?? updatedProfile.last_name;
-          userSession.email = updatedProfile.user?.email ?? updatedProfile.email;
-          userSession.phone_number = updatedProfile.user?.phone_number ?? updatedProfile.phone_number;
-          userSession.home_address = updatedProfile.user?.home_address ?? updatedProfile.home_address;
+          userSession.first_name = user.first_name;
+          userSession.last_name = user.last_name;
+          userSession.email = user.email;
+          userSession.phone_number = user.phone_number;
+          userSession.home_address = user.home_address;
           localStorage.setItem("user", JSON.stringify(userSession));
         } catch (err) {
           console.error("Failed to update localStorage", err);
@@ -280,10 +288,12 @@ export default function ProfilePage() {
       }
 
       setSubmitSuccess(true);
-      // Clear success message after 3 seconds
+      setValidationErrors({}); // Clear any validation errors on success
+      
+      // Clear success message after 4 seconds
       setTimeout(() => {
         setSubmitSuccess(false);
-      }, 3000);
+      }, 4000);
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : "Failed to update profile";
       setSubmitError(errorMessage);
@@ -466,27 +476,43 @@ export default function ProfilePage() {
               
               {/* Success message after form submission */}
               {submitSuccess && (
-                <div className="alert alert-success shadow-lg">
-                  <svg xmlns="http://www.w3.org/2000/svg" className="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24">
+                <div className="alert alert-success shadow-lg border-l-4 border-success bg-success/10 fade-in">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="stroke-current shrink-0 h-6 w-6 text-success" fill="none" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
-                  <div>
-                    <h3 className="font-bold">Success</h3>
-                    <div className="text-sm">Your profile has been updated successfully</div>
+                  <div className="flex-1">
+                    <h3 className="font-bold text-success">Profile Updated Successfully</h3>
+                    <div className="text-sm text-success/80">Your profile changes have been saved and are now visible to other users.</div>
                   </div>
+                  <button
+                    type="button"
+                    onClick={() => setSubmitSuccess(false)}
+                    className="btn btn-ghost btn-sm"
+                    aria-label="Close success message"
+                  >
+                    ✕
+                  </button>
                 </div>
               )}
 
               {/* Error message for form submission */}
               {submitError && (
-                <div className="alert alert-error shadow-lg">
-                  <svg xmlns="http://www.w3.org/2000/svg" className="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24">
+                <div className="alert alert-error shadow-lg border-l-4 border-error bg-error/10">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="stroke-current shrink-0 h-6 w-6 text-error" fill="none" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 14l-2-2m0 0l-2-2m2 2l2-2m-2 2l-2 2m7-2a5 5 0 11-10 0 5 5 0 0110 0z" />
                   </svg>
-                  <div>
-                    <h3 className="font-bold">Error Updating Profile</h3>
-                    <div className="text-sm">{submitError}</div>
+                  <div className="flex-1">
+                    <h3 className="font-bold text-error">Error Updating Profile</h3>
+                    <div className="text-sm text-error/80">{submitError}</div>
                   </div>
+                  <button
+                    type="button"
+                    onClick={() => setSubmitError(null)}
+                    className="btn btn-ghost btn-sm"
+                    aria-label="Close error message"
+                  >
+                    ✕
+                  </button>
                 </div>
               )}
               
