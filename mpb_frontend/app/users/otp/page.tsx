@@ -1,10 +1,34 @@
 "use client";
 
 import Link from "next/link";
-import React, { useRef } from "react";
+import { useRouter } from "next/navigation";
+import React, { useEffect, useRef, useState } from "react";
+
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:3001";
+
+function getRouteByRoles(roles: string[]): string {
+  if (roles.includes("Admin")) return "/dashboard";
+  if (roles.includes("Artisan")) return "/dispatch";
+  if (roles.includes("Worker")) return "/fieldops";
+  if (roles.includes("Resident")) return "/dashboard";
+  return "/dashboard";
+}
 
 export default function OTPPage() {
+  const router = useRouter();
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
+  const [email, setEmail] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+
+  // on page load, retrieve email stored from register and clear localStorage
+  useEffect(() => {
+    const userEmail = localStorage.getItem("userEmail");
+    if(userEmail)
+      setEmail(userEmail);
+
+    localStorage.removeItem("userEmail");
+  }, []);
 
   const handleChange = (index: number, value: string) => {
     if (value && index < 5) {
@@ -15,6 +39,68 @@ export default function OTPPage() {
   const handleKeyDown = (index: number, e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "Backspace" && !e.currentTarget.value && index > 0) {
       inputRefs.current[index - 1]?.focus();
+    }
+  };
+
+  const handleVerify = async () => {
+    const otp = inputRefs.current.map((input) => input?.value).join("");
+    // make request
+    try {
+      setIsLoading(true);
+      const res = await fetch(`${API_BASE_URL}/api/users/verify-otp`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          email,
+          otp,
+          type : "REGISTRATION"
+        }),
+      });
+
+      if (!res.ok) {
+        const data = await res.json();
+        throw new Error(data.error || "Verification failed");
+      }
+
+      router.push("/users/login");
+      
+    } catch (err: any) {
+      setError(err.message || "An unexpected error occurred");
+    } finally {
+      setIsLoading(false);
+    }
+
+
+    inputRefs.current.map((input) => {
+      if(input)
+        input.value = "";
+    } )
+  };
+
+  const handleRequestOtp = async () => {
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/users/request-otp`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          email,
+          type : "REGISTRATION"
+        }),
+      });
+      
+      if (!res.ok) {
+        const data = await res.json();
+        throw new Error(data.error || "Resend request failed");
+      }
+
+    } catch (err: any) {
+      setError(err.message || "An unexpected error occurred");
+    } finally {
+      setIsLoading(false);
     }
   };
   
@@ -120,21 +206,20 @@ export default function OTPPage() {
  
           </div>
 
+          {/* TODO: Add Error Messages for OTP stuff */}
+
           <button
             type="button" 
-            onClick={() => {
-
-            }}
+            onClick={handleVerify}
             className="auth-btn"
+            disabled={isLoading}
           >
             Verify Code
           </button>
 
           <div className="auth-footer mt-4">
             Didn't receive the code?{" "}
-            <button onClick={() => {
-
-            }}
+            <button onClick={handleRequestOtp}
              className="auth-link">
               Resend Now
             </button>
