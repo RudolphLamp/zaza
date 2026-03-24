@@ -6,13 +6,6 @@ import React, { useState } from "react";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:3001";
 
-function getRouteByRoles(roles: string[]): string {
-  if (roles.includes("Admin")) return "/dashboard";
-  if (roles.includes("Artisan")) return "/dispatch";
-  if (roles.includes("Worker")) return "/fieldops";
-  if (roles.includes("Resident")) return "/dashboard";
-  return "/dashboard";
-}
 
 export default function RegisterPage() {
   const router = useRouter();
