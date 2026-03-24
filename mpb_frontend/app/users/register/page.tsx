@@ -61,7 +61,7 @@ export default function RegisterPage() {
       // temp store email
       localStorage.setItem("userEmail", data.user.email);
       // redirect to OTP
-      router.push("/otp");
+      router.push("/users/otp");
 
       
     } catch (err: any) {
