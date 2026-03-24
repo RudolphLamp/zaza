@@ -81,6 +81,7 @@ export default function OTPPage() {
 
   const handleRequestOtp = async () => {
     try {
+      setIsLoading(true);
       const res = await fetch(`${API_BASE_URL}/api/users/request-otp`, {
         method: "POST",
         headers: {
@@ -206,8 +207,12 @@ export default function OTPPage() {
  
           </div>
 
-          {/* TODO: Add Error Messages for OTP stuff */}
-
+          {error && (
+            <div className="p-3 text-sm text-error bg-error/10 border border-error/20 rounded-lg">
+              {error}
+            </div>
+          )}
+          
           <button
             type="button" 
             onClick={handleVerify}
@@ -220,6 +225,7 @@ export default function OTPPage() {
           <div className="auth-footer mt-4">
             Didn't receive the code?{" "}
             <button onClick={handleRequestOtp}
+              disabled={isLoading}
              className="auth-link">
               Resend Now
             </button>
