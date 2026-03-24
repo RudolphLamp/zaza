@@ -11,6 +11,13 @@ type ProfileData = {
   home_address: string | null;
 };
 
+type ValidationErrors = {
+  firstName?: string;
+  lastName?: string;
+  email?: string;
+  phoneNumber?: string;
+};
+
 export default function ProfilePage() {
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
@@ -22,6 +29,67 @@ export default function ProfilePage() {
   const [submitting, setSubmitting] = useState(false);
   const [submitSuccess, setSubmitSuccess] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [validationErrors, setValidationErrors] = useState<ValidationErrors>({});
+
+  // Validation functions
+  const isValidEmail = (value: string): boolean => {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+  };
+
+  const isValidPhoneNumber = (value: string): boolean => {
+    if (!value) return true; // Phone is optional
+    const normalized = value.replace(/\s+/g, "");
+    return /^\+?\d{7,15}$/.test(normalized);
+  };
+
+  const isValidName = (value: string): boolean => {
+    return /^[a-zA-Z\s'-]{2,100}$/.test(value);
+  };
+
+  // Validation on Submit
+  const validateForm = (): boolean => {
+    const errors: ValidationErrors = {};
+
+    // Validate firstName
+    if (!firstName.trim()) {
+      errors.firstName = "Name is required";
+    } else if (!isValidName(firstName)) {
+      errors.firstName = "Name must contain only letters, spaces, hyphens, and apostrophes (2-100 characters)";
+    }
+
+    // Validate lastName
+    if (!lastName.trim()) {
+      errors.lastName = "Surname is required";
+    } else if (!isValidName(lastName)) {
+      errors.lastName = "Surname must contain only letters, spaces, hyphens, and apostrophes (2-100 characters)";
+    }
+
+    // Validate email
+    if (!email.trim()) {
+      errors.email = "Email is required";
+    } else if (!isValidEmail(email)) {
+      errors.email = "Please enter a valid email address";
+    }
+
+    // Validate phoneNumber (optional)
+    if (phoneNumber && !isValidPhoneNumber(phoneNumber)) {
+      errors.phoneNumber = "Phone number must contain 7-15 digits (spaces allowed)";
+    }
+
+    setValidationErrors(errors);
+    return Object.keys(errors).length === 0;
+  };
+
+  // Clear validation error for a field when user corrects it
+  const clearFieldError = (field: keyof ValidationErrors) => {
+    if (validationErrors[field]) {
+      setValidationErrors((prev) => {
+        const updated = { ...prev };
+        delete updated[field];
+        return updated;
+      });
+    }
+  };
 
   useEffect(() => {
     const fetchProfile = async () => {
@@ -101,6 +169,11 @@ export default function ProfilePage() {
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    
+    // Validate form before submission
+    if (!validateForm()) {
+      return;
+    }
     
     try {
       setSubmitting(true);
@@ -249,9 +322,17 @@ export default function ProfilePage() {
                   <input
                     type="text"
                     value={firstName}
-                    onChange={(e) => setFirstName(e.target.value)}
-                    className="input bg-base-200 border-none w-full rounded-2xl focus:outline-none focus:ring-2 focus:ring-primary/50 text-base-content px-6 font-bold h-14 shadow-inner"
+                    onChange={(e) => {
+                      setFirstName(e.target.value);
+                      clearFieldError('firstName');
+                    }}
+                    className={`input bg-base-200 border-none w-full rounded-2xl focus:outline-none focus:ring-2 text-base-content px-6 font-bold h-14 shadow-inner ${
+                      validationErrors.firstName ? 'focus:ring-error/50' : 'focus:ring-primary/50'
+                    }`}
                   />
+                  {validationErrors.firstName && (
+                    <p className="text-error text-sm px-1 font-medium">{validationErrors.firstName}</p>
+                  )}
                 </div>
 
                 <div className="space-y-2">
@@ -259,9 +340,17 @@ export default function ProfilePage() {
                   <input
                     type="text"
                     value={lastName}
-                    onChange={(e) => setLastName(e.target.value)}
-                    className="input bg-base-200 border-none w-full rounded-2xl focus:outline-none focus:ring-2 focus:ring-primary/50 text-base-content px-6 font-bold h-14 shadow-inner"
+                    onChange={(e) => {
+                      setLastName(e.target.value);
+                      clearFieldError('lastName');
+                    }}
+                    className={`input bg-base-200 border-none w-full rounded-2xl focus:outline-none focus:ring-2 text-base-content px-6 font-bold h-14 shadow-inner ${
+                      validationErrors.lastName ? 'focus:ring-error/50' : 'focus:ring-primary/50'
+                    }`}
                   />
+                  {validationErrors.lastName && (
+                    <p className="text-error text-sm px-1 font-medium">{validationErrors.lastName}</p>
+                  )}
                 </div>
               </div>
 
@@ -271,18 +360,34 @@ export default function ProfilePage() {
                   <input
                     type="email"
                     value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    className="input bg-base-200 border-none w-full rounded-2xl focus:outline-none focus:ring-2 focus:ring-primary/50 text-base-content px-6 font-bold h-14 shadow-inner"
+                    onChange={(e) => {
+                      setEmail(e.target.value);
+                      clearFieldError('email');
+                    }}
+                    className={`input bg-base-200 border-none w-full rounded-2xl focus:outline-none focus:ring-2 text-base-content px-6 font-bold h-14 shadow-inner ${
+                      validationErrors.email ? 'focus:ring-error/50' : 'focus:ring-primary/50'
+                    }`}
                   />
+                  {validationErrors.email && (
+                    <p className="text-error text-sm px-1 font-medium">{validationErrors.email}</p>
+                  )}
                 </div>
                 <div className="space-y-2">
                   <label className="text-sm font-bold text-base-content/80 px-1">Number</label>
                   <input
                     type="tel"
                     value={phoneNumber}
-                    onChange={(e) => setPhoneNumber(e.target.value)}
-                    className="input bg-base-200 border-none w-full rounded-2xl focus:outline-none focus:ring-2 focus:ring-primary/50 text-base-content px-6 font-bold h-14 shadow-inner"
+                    onChange={(e) => {
+                      setPhoneNumber(e.target.value);
+                      clearFieldError('phoneNumber');
+                    }}
+                    className={`input bg-base-200 border-none w-full rounded-2xl focus:outline-none focus:ring-2 text-base-content px-6 font-bold h-14 shadow-inner ${
+                      validationErrors.phoneNumber ? 'focus:ring-error/50' : 'focus:ring-primary/50'
+                    }`}
                   />
+                  {validationErrors.phoneNumber && (
+                    <p className="text-error text-sm px-1 font-medium">{validationErrors.phoneNumber}</p>
+                  )}
                 </div>
               </div>
 
@@ -349,9 +454,9 @@ export default function ProfilePage() {
               <div className="pt-6 border-t border-base-200 flex justify-center">
                 <button 
                   type="submit" 
-                  disabled={submitting}
+                  disabled={submitting || Object.keys(validationErrors).length > 0}
                   className={`btn rounded-full px-8 h-12 font-bold shadow-sm flex items-center gap-2 ${
-                    submitting 
+                    submitting || Object.keys(validationErrors).length > 0
                       ? "btn-disabled opacity-50 cursor-not-allowed" 
                       : "btn-error text-error-content"
                   }`}
