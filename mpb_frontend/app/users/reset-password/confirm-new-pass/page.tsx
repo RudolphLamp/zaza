@@ -43,14 +43,39 @@ const isPasswordValid = useMemo(() => criteria.every(item => item.met), [criteri
     }
     setStatus("loading");
 
-    setTimeout(() => {
-            setStatus("success");
-            setApiMessage("Your password has been reset successfully! Redirecting to login...");
-            setTimeout(() => {
-                router.push("/users/login");
-            }, 3000);
-            }, 3000);
-        };
+    //replaced with real backend endpoint
+    
+
+        try {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/users/reset-password`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ 
+          south_african_id: userId,//match keys 
+          password: password 
+        }),
+      });
+
+      const data = await res.json();
+
+      if (res.ok) {
+      
+        setStatus("success");
+        setApiMessage("Your password has been reset successfully!");
+        
+        // Auto-redirect after 3 seconds
+        setTimeout(() => {
+          router.push("/users/login");
+        }, 3000);
+      } else {
+        // Handle Backend Errors
+        throw new Error(data.message || "Failed to reset password. Please try again.");
+      }
+    } catch (err: any) {
+      setStatus("error");
+      setApiMessage(err.message);
+    }
+  };
 
         if (status === "success") {
             return(
