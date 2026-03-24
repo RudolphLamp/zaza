@@ -1,10 +1,22 @@
 "use client";
 
 import Link from "next/link";
-import React from "react";
+import React, { useRef } from "react";
 
 export default function OTPPage() {
-  
+  const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
+
+  const handleChange = (index: number, value: string) => {
+    if (value && index < 5) {
+      inputRefs.current[index + 1]?.focus();
+    }
+  };
+
+  const handleKeyDown = (index: number, e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Backspace" && !e.currentTarget.value && index > 0) {
+      inputRefs.current[index - 1]?.focus();
+    }
+  };
   
   return (
     <div className="auth-wrapper">
@@ -90,15 +102,18 @@ export default function OTPPage() {
             <br/>email address.
           </p>
 
-          <div className="auth-form-panel gap-4">
+          <div className="flex gap-4 my-4">
             {
               [0, 1, 2, 3, 4, 5].map((index) => (
                 <input 
                 key={index}
+                ref={(el) => {inputRefs.current[index] = el} }
                 type="text" 
                 className="otp-input" 
                 maxLength={1} 
                 inputMode="numeric"
+                onChange={(e) => handleChange(index, e.target.value)}
+                onKeyDown={(e) => handleKeyDown(index, e)}
                 />
               ))
             }
