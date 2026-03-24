@@ -19,6 +19,9 @@ export default function ProfilePage() {
   const [homeAddress, setHomeAddress] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitSuccess, setSubmitSuccess] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   useEffect(() => {
     const fetchProfile = async () => {
@@ -96,6 +99,87 @@ export default function ProfilePage() {
     fetchProfile();
   }, []);
 
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    
+    try {
+      setSubmitting(true);
+      setSubmitError(null);
+      setSubmitSuccess(false);
+
+      // Get access token from localStorage
+      const storedUserStr = localStorage.getItem("user");
+      let accessToken: string | null = null;
+
+      if (storedUserStr) {
+        try {
+          const userSession = JSON.parse(storedUserStr);
+          accessToken = userSession.accessToken;
+        } catch (err) {
+          console.error("Failed to parse user session", err);
+        }
+      }
+
+      if (!accessToken) {
+        setSubmitError("Authentication token not found. Please log in again.");
+        setSubmitting(false);
+        return;
+      }
+
+      // Send profile update to backend
+      const response = await fetch("http://localhost:3002/api/users/update-profile", {
+        method: "PUT",
+        headers: {
+          "Authorization": `Bearer ${accessToken}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          first_name: firstName,
+          last_name: lastName,
+          email,
+          phone_number: phoneNumber,
+          home_address: homeAddress,
+        }),
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(
+          errorData.error || `Failed to update profile (${response.status})`
+        );
+      }
+
+      const updatedProfile = await response.json();
+
+      // Update localStorage with new profile data
+      if (storedUserStr) {
+        try {
+          const userSession = JSON.parse(storedUserStr);
+          userSession.first_name = updatedProfile.first_name;
+          userSession.last_name = updatedProfile.last_name;
+          userSession.email = updatedProfile.email;
+          userSession.phone_number = updatedProfile.phone_number;
+          userSession.home_address = updatedProfile.home_address;
+          localStorage.setItem("user", JSON.stringify(userSession));
+        } catch (err) {
+          console.error("Failed to update localStorage", err);
+        }
+      }
+
+      setSubmitSuccess(true);
+      // Clear success message after 3 seconds
+      setTimeout(() => {
+        setSubmitSuccess(false);
+      }, 3000);
+    } catch (err) {
+      const errorMessage = err instanceof Error ? err.message : "Failed to update profile";
+      setSubmitError(errorMessage);
+      console.error("Profile update error:", err);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   return (
     <>
       {/* Mobile Navbar */}
@@ -156,7 +240,7 @@ export default function ProfilePage() {
             </div>
 
             {/* Details Form */}
-            <form className="space-y-6">
+            <form className="space-y-6" onSubmit={handleSubmit}>
               <h3 className="text-2xl font-bold text-base-content mb-4">Details</h3>
 
               <div className="grid md:grid-cols-2 gap-8">
@@ -235,10 +319,45 @@ export default function ProfilePage() {
                 />
               </div>
               
+              {/* Success message after form submission */}
+              {submitSuccess && (
+                <div className="alert alert-success shadow-lg">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                  <div>
+                    <h3 className="font-bold">Success</h3>
+                    <div className="text-sm">Your profile has been updated successfully</div>
+                  </div>
+                </div>
+              )}
+
+              {/* Error message for form submission */}
+              {submitError && (
+                <div className="alert alert-error shadow-lg">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 14l-2-2m0 0l-2-2m2 2l2-2m-2 2l-2 2m7-2a5 5 0 11-10 0 5 5 0 0110 0z" />
+                  </svg>
+                  <div>
+                    <h3 className="font-bold">Error Updating Profile</h3>
+                    <div className="text-sm">{submitError}</div>
+                  </div>
+                </div>
+              )}
+              
               {/* Once this button is pressed, the values in the form need to be checked for changes. If changes, then send req. */}
               <div className="pt-6 border-t border-base-200 flex justify-center">
-                <button type="submit" className="btn btn-error text-error-content rounded-full px-8 h-12 font-bold shadow-sm">
-                  Confirm All
+                <button 
+                  type="submit" 
+                  disabled={submitting}
+                  className={`btn rounded-full px-8 h-12 font-bold shadow-sm flex items-center gap-2 ${
+                    submitting 
+                      ? "btn-disabled opacity-50 cursor-not-allowed" 
+                      : "btn-error text-error-content"
+                  }`}
+                >
+                  {submitting && <span className="loading loading-spinner loading-sm"></span>}
+                  {submitting ? "Updating..." : "Confirm All"}
                 </button>
               </div>
             </form>
