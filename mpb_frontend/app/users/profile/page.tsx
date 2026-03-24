@@ -3,27 +3,97 @@
 import Link from "next/link";
 import React, { useEffect, useState } from "react";
 
+type ProfileData = {
+  first_name: string;
+  last_name: string;
+  email: string;
+  phone_number: string | null;
+  home_address: string | null;
+};
+
 export default function ProfilePage() {
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
   const [phoneNumber, setPhoneNumber] = useState("");
   const [homeAddress, setHomeAddress] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    const storedUserStr = localStorage.getItem("user");
-    if (storedUserStr) {
+    const fetchProfile = async () => {
       try {
-        const user = JSON.parse(storedUserStr);
-        if (user.first_name) setFirstName(user.first_name);
-        if (user.last_name) setLastName(user.last_name);
-        if (user.email) setEmail(user.email);
-        if (user.phone_number) setPhoneNumber(user.phone_number);
-        if (user.home_address) setHomeAddress(user.home_address);
+        setLoading(true);
+        setError(null);
+
+        // Get access token from localStorage
+        const storedUserStr = localStorage.getItem("user");
+        let accessToken: string | null = null;
+
+        if (storedUserStr) {
+          try {
+            const userSession = JSON.parse(storedUserStr);
+            accessToken = userSession.accessToken;
+          } catch (err) {
+            console.error("Failed to parse user session", err);
+          }
+        }
+
+        if (!accessToken) {
+          setError("Authentication token not found. Please log in again.");
+          setLoading(false);
+          return;
+        }
+
+        // Fetch profile from backend - using the /get-profile endpoint
+        const response = await fetch("http://localhost:3002/api/users/get-profile", {
+          method: "GET",
+          headers: {
+            "Authorization": `Bearer ${accessToken}`,
+            "Content-Type": "application/json",
+          },
+        });
+
+        if (!response.ok) {
+          const errorData = await response.json().catch(() => ({}));
+          throw new Error(
+            errorData.error || `Failed to fetch profile (${response.status})`
+          );
+        }
+
+        const profileData: ProfileData = await response.json();
+
+        // Populate form with fetched data
+        setFirstName(profileData.first_name || "");
+        setLastName(profileData.last_name || "");
+        setEmail(profileData.email || "");
+        setPhoneNumber(profileData.phone_number || "");
+        setHomeAddress(profileData.home_address || "");
       } catch (err) {
-        console.error("Failed to parse user session", err);
+        const errorMessage = err instanceof Error ? err.message : "Failed to load profile";
+        setError(errorMessage);
+        console.error("Profile fetch error:", err);
+
+        // Fallback to localStorage if API fails
+        const storedUserStr = localStorage.getItem("user");
+        if (storedUserStr) {
+          try {
+            const user = JSON.parse(storedUserStr);
+            if (user.first_name) setFirstName(user.first_name);
+            if (user.last_name) setLastName(user.last_name);
+            if (user.email) setEmail(user.email);
+            if (user.phone_number) setPhoneNumber(user.phone_number);
+            if (user.home_address) setHomeAddress(user.home_address);
+          } catch (fallbackErr) {
+            console.error("Failed to parse user session", fallbackErr);
+          }
+        }
+      } finally {
+        setLoading(false);
       }
-    }
+    };
+
+    fetchProfile();
   }, []);
 
   return (
@@ -41,7 +111,31 @@ export default function ProfilePage() {
           <div className="w-6"></div> {/* Spacer for centering */}
         </div>
 
-        {/* Content Padding */}
+      {/* Loading State */}
+      {loading && (
+        <div className="flex items-center justify-center min-h-screen">
+          <div className="text-center">
+            <div className="loading loading-spinner loading-lg text-primary mb-4"></div>
+            <p className="text-lg text-base-content/70">Loading your profile...</p>
+          </div>
+        </div>
+      )}
+
+      {/* Error Banner */}
+      {error && !loading && (
+        <div className="alert alert-error shadow-lg mx-4 mt-4">
+          <svg xmlns="http://www.w3.org/2000/svg" className="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 14l-2-2m0 0l-2-2m2 2l2-2m-2 2l-2 2m7-2a5 5 0 11-10 0 5 5 0 0110 0z" />
+          </svg>
+          <div>
+            <h3 className="font-bold">Error Loading Profile</h3>
+            <div className="text-sm">{error}</div>
+          </div>
+        </div>
+      )}
+
+      {/* Content - Only show when not loading */}
+      {!loading && (
         <div className="profile-content-pad">
           {/* Header */}
           <header className="mb-10 lg:mb-14">
@@ -150,6 +244,7 @@ export default function ProfilePage() {
             </form>
           </div>
         </div>
+      )}
     </>
   );
 }
