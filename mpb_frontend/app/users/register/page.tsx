@@ -64,6 +64,12 @@ export default function RegisterPage() {
         throw new Error(data.error || "Registration failed");
       }
 
+      // res.ok is true
+      // temp store email
+      localStorage.setItem("userEmail", data.user.email);
+      // redirect to OTP
+      router.push("/otp");
+
       
     } catch (err: any) {
       setError(err.message || "An unexpected error occurred");
