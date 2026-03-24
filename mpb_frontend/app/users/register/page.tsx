@@ -64,26 +64,7 @@ export default function RegisterPage() {
         throw new Error(data.error || "Registration failed");
       }
 
-      const loginRes = await fetch(`${API_BASE_URL}/api/users/login`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ email, password }),
-      });
-
-      const loginData = await loginRes.json();
-      if (!loginRes.ok) {
-        throw new Error(loginData.error || "Auto login failed after registration");
-      }
-
-      localStorage.setItem("accessToken", loginData.accessToken);
-      localStorage.setItem("refreshToken", loginData.refreshToken);
-      localStorage.setItem("user", JSON.stringify(loginData.user));
-      localStorage.setItem("roles", JSON.stringify(loginData.roles || []));
-
-      const nextRoute = getRouteByRoles(loginData.roles || []);
-      router.push(nextRoute);
+      
     } catch (err: any) {
       setError(err.message || "An unexpected error occurred");
     } finally {
