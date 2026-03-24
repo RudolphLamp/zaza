@@ -4,6 +4,8 @@ import Link from "next/link";
 import React from "react";
 
 export default function OTPPage() {
+  
+  
   return (
     <div className="auth-wrapper">
       {/* Left Section (Primary Background) */}
@@ -26,15 +28,17 @@ export default function OTPPage() {
 
           {/* Main Heading & Subtext */}
           <h1 className="auth-title">
-            OTP is
-            <br /> disabled.
+            Verify your
+            <br /> identity.
           </h1>
           <p className="auth-subtitle">
-            For Demo 1, registration activates your account immediately.
-            <br /> Please return to login.
+            We employ strict security measures
+            <br /> to ensure that your municipal
+            account remains safe and protected
+            <br /> from unauthorized access.
           </p>
         </div>
-
+        
         {/* Footer Avatars */}
         <div className="auth-avatar-container">
           <div className="auth-avatar-group">
