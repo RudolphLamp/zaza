@@ -179,6 +179,7 @@ export default function ProfilePage() {
       setSubmitting(true);
       setSubmitError(null);
       setSubmitSuccess(false);
+      setValidationErrors({}); // Clear any previous field errors
 
       // Get access token from localStorage
       const storedUserStr = localStorage.getItem("user");
@@ -213,13 +214,52 @@ export default function ProfilePage() {
           phone_number: phoneNumber,
           home_address: homeAddress,
         }),
+      }).catch((err) => {
+        throw new Error(
+          err instanceof TypeError
+            ? "Network error: Unable to reach the server. Please check your connection and try again."
+            : err.message || "An unexpected error occurred"
+        );
       });
 
       if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(
-          errorData.error || `Failed to update profile (${response.status})`
-        );
+        let errorData: any = {};
+        try {
+          errorData = await response.json();
+        } catch (parseErr) {
+          console.error("Failed to parse error response", parseErr);
+        }
+
+        // Map backend error messages to field-level errors
+        const fieldErrors: ValidationErrors = {};
+        const errorMessage = errorData.error || errorData.message || "";
+
+        // Parse field-specific errors from backend
+        if (errorMessage.includes("first_name")) {
+          fieldErrors.firstName = "Invalid name: " + errorMessage;
+        } else if (errorMessage.includes("last_name")) {
+          fieldErrors.lastName = "Invalid surname: " + errorMessage;
+        } else if (errorMessage.includes("email")) {
+          fieldErrors.email = errorMessage.includes("already in use") 
+            ? "This email is already in use" 
+            : "Invalid email: " + errorMessage;
+        } else if (errorMessage.includes("phone_number")) {
+          fieldErrors.phoneNumber = "Invalid phone number: " + errorMessage;
+        }
+
+        // If we have field errors, set them so the user can correct them
+        if (Object.keys(fieldErrors).length > 0) {
+          setValidationErrors(fieldErrors);
+          setSubmitError(null); // Don't show general error if we have field errors
+        } else {
+          // General error for unexpected failures
+          setSubmitError(
+            errorMessage || `Failed to update profile (${response.status}). Please try again.`
+          );
+        }
+
+        setSubmitting(false);
+        return;
       }
 
       const updatedProfile = await response.json();
@@ -228,11 +268,11 @@ export default function ProfilePage() {
       if (storedUserStr) {
         try {
           const userSession = JSON.parse(storedUserStr);
-          userSession.first_name = updatedProfile.first_name;
-          userSession.last_name = updatedProfile.last_name;
-          userSession.email = updatedProfile.email;
-          userSession.phone_number = updatedProfile.phone_number;
-          userSession.home_address = updatedProfile.home_address;
+          userSession.first_name = updatedProfile.user?.first_name ?? updatedProfile.first_name;
+          userSession.last_name = updatedProfile.user?.last_name ?? updatedProfile.last_name;
+          userSession.email = updatedProfile.user?.email ?? updatedProfile.email;
+          userSession.phone_number = updatedProfile.user?.phone_number ?? updatedProfile.phone_number;
+          userSession.home_address = updatedProfile.user?.home_address ?? updatedProfile.home_address;
           localStorage.setItem("user", JSON.stringify(userSession));
         } catch (err) {
           console.error("Failed to update localStorage", err);
