@@ -83,14 +83,48 @@ export default function OTPPage() {
       <div className="auth-form-panel">
         <div className="auth-form-card">
           <h2 className="auth-heading">
-            OTP disabled for Demo 1
+            Check Your Email
           </h2>
           <p className="auth-subheading">
-            Continue by signing in with your email and password.
+            We've sent a 6-digit verification code to your 
+            <br/>email address.
           </p>
-          <Link href="/users/login" className="auth-btn block text-center mt-8">
-            Back to Login
-          </Link>
+
+          <div className="auth-form-panel gap-4">
+            {
+              [0, 1, 2, 3, 4, 5].map((index) => (
+                <input 
+                key={index}
+                type="text" 
+                className="otp-input" 
+                maxLength={1} 
+                inputMode="numeric"
+                />
+              ))
+            }
+ 
+          </div>
+
+          <button
+            type="button" 
+            onClick={() => {
+
+            }}
+            className="auth-btn"
+          >
+            Verify Code
+          </button>
+
+          <div className="auth-footer mt-4">
+            Didn't receive the code?{" "}
+            <button onClick={() => {
+
+            }}
+             className="auth-link">
+              Resend Now
+            </button>
+          </div>
+
         </div>
       </div>
     </div>
