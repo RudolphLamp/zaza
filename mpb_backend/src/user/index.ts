@@ -874,7 +874,8 @@ export const verifyOtp = async (req: Request, res: Response) => {
 
 
 export const requestOtp = async (req: Request, res: Response) => {
-  const email = sanitizeText(req.body?.email)?.toLowerCase() || null;
+  const { email, type = "LOGIN" } = req.body;
+  const purpose = sanitizeText(type)?.toUpperCase() || "LOGIN";
 
   if (!email) {
     return res.status(400).json({ error: "email is required" });
@@ -882,6 +883,11 @@ export const requestOtp = async (req: Request, res: Response) => {
 
   if (!isValidEmail(email)) {
     return res.status(400).json({ error: "Invalid email format" });
+  }
+
+  const validPurposes = ["LOGIN", "REGISTRATION"];
+  if (!validPurposes.includes(purpose)) {
+    return res.status(400).json({ error: "Invalid verification type" });
   }
 
   const rateLimitKey = getRateLimitKey(req, "request-otp", email);
@@ -929,7 +935,7 @@ export const requestOtp = async (req: Request, res: Response) => {
       data: {
         south_african_id: user.south_african_id,
         otp_hash: otpHash,
-        purpose: "LOGIN",
+        purpose: purpose,
         expires_at: expiresAt,
         is_used: false,
       },
@@ -938,9 +944,9 @@ export const requestOtp = async (req: Request, res: Response) => {
     // Send email with OTP EmailTemplate
     await sendEmail({
       to: email,
-      subject: "Login verification",
-      html: generateEmailHTML({ firstName: user.first_name, otp, purpose: 'login' }),
-      text: generateEmailText({ firstName: user.first_name, otp, purpose: 'login' }),
+      subject: purpose == "LOGIN" ? "Login verification" : "Registration verification",
+      html: generateEmailHTML({ firstName: user.first_name, otp, purpose: purpose == "LOGIN" ? "login" : "registration" }),
+      text: generateEmailText({ firstName: user.first_name, otp, purpose: purpose == "LOGIN" ? "login" : "registration" }),
     });
 
     return res.status(200).json({ 
