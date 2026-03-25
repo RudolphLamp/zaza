@@ -19,7 +19,6 @@
     "setup:fresh-reset": "yarn repo:clean && yarn repo:db:nuke && yarn setup:from-scratch",
     "repo:rebuild": "yarn setup:fresh-reset",
     "db:studio": "yarn --cwd mpb_backend studio",
-
     "repo:update:win": "yarn repo:update",
     "repo:clean:win": "powershell -NoProfile -Command \"$paths=@('node_modules','mpb_backend/node_modules','mpb_backend/dist','mpb_backend/src/generatedPrisma','mpb_frontend/node_modules','mpb_frontend/.next'); foreach ($p in $paths) { if (Test-Path $p) { Remove-Item -Recurse -Force $p } }\"",
     "repo:db:up:win": "docker compose up -d postgres && powershell -NoProfile -Command \"$ready=$false; for ($i = 0; $i -lt 60; $i++) { docker compose exec -T postgres sh -lc 'pg_isready -U \\\"$POSTGRES_USER\\\" -d \\\"$POSTGRES_DB\\\"' *> $null; if ($LASTEXITCODE -eq 0) { $ready=$true; break }; Write-Host 'Waiting for postgres...'; Start-Sleep -Seconds 1 }; if (-not $ready) { Write-Error 'Postgres did not become ready in time'; exit 1 }\"",
@@ -37,11 +36,17 @@
     "repo:rebuild:win": "yarn setup:fresh-reset:win"
   },
   "devDependencies": {
+    "@types/jest": "^30.0.0",
     "@types/pdfkit": "^0.17.5",
-    "concurrently": "^9.2.1"
+    "@types/supertest": "^7.2.0",
+    "concurrently": "^9.2.1",
+    "jest": "^30.3.0",
+    "supertest": "^7.2.2",
+    "ts-jest": "^29.4.6"
   },
   "dependencies": {
     "pdfkit": "^0.17.2",
+    "postmark": "^4.0.7",
     "yarn": "^1.22.22"
   }
 }

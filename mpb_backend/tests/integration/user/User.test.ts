@@ -1,194 +1,364 @@
-import request from 'supertest'
-import {app} from '../../../src/index'; 
-import {prisma} from '../../../src/prisma';
+/// <reference types="jest" />
+import { beforeEach, describe, expect, it, jest } from "@jest/globals";
+import express = require("express");
+import request = require("supertest");
 
-
-describe('User integration tests', () => {
-  beforeAll(async ()=> {
-  })
-
-  afterAll(async ()=> {
-    await prisma.$disconnect();
-  })
-
-  beforeEach(async ()=> {
-    await prisma.user.deleteMany();
-  })
-
-//helper function
-const createAndLoginUser = async () => {
-  const dummyUser = await prisma.user.create({
-    data: {
-      south_african_id: '0101015001081',
-      email: 'test@gmail.com',
-      password_hash: 'Hashedpassword123+',
-      first_name: 'Integration',
-      last_name: 'Tester',
-    },
-  })
-
-  const loginResponse = await request(app)
-    .post('/api/users/login')
-    .send({ email: 'test@example.com', password: 'hashedpassword123' })
-
-    return {
-      user: dummyUser,
-      token: loginResponse.body.token
-    };
+type RegisterUserRecord = {
+  south_african_id: string;
+  first_name: string;
+  last_name: string;
+  email: string;
+  phone_number: string;
+  home_address: string;
+  status: string;
+  created_at: Date;
+  updated_at: Date;
 };
 
-  describe('Profile retrieval and update', () => { 
-    it.skip('should allow an authenticated user to fetch their own profile', async () => {
-      const {user, token} = await createAndLoginUser();
-      const profileRequest = request(app).get('/api/users/profile').set('Authorization', `Bearer ${token}`);
-      const response = await profileRequest;  
+type LoginUserRecord = RegisterUserRecord & {
+  password_hash: string;
+};
 
-      expect(response.status).toBe(200);
-      expect(response.body.email).toBe(user.email);
+const mockPrisma = {
+  user: {
+    findMany: jest.fn() as any,
+    findUnique: jest.fn() as any,
+  },
+  role: {
+    findFirst: jest.fn() as any,
+  },
+  userRole: {
+    findMany: jest.fn() as any,
+  },
+  $transaction: jest.fn() as any,
+};
 
-    })
+class MockPrismaClientKnownRequestError extends Error {
+  code: string;
 
-    it.skip('should allow an authenticated user to update their profile', async ()=> {
-      const {user, token} = await createAndLoginUser();
-      const updatePayload = {
-        first_name: 'MyMom',
-        phone_number: '0123456789'
-      };
+  constructor(message: string, code: string) {
+    super(message);
+    this.code = code;
+    this.name = "PrismaClientKnownRequestError";
+  }
+}
 
-      const updateRequest = request(app).put('/api/users/profile').set('Authorization', `Bearer ${token}`).send(updatePayload);
-      const response = await updateRequest;
+jest.mock("bcrypt", () => ({
+  __esModule: true,
+  default: {
+    hash: jest.fn(),
+    compare: jest.fn(),
+  },
+}));
 
-      expect(response.status).toBe(200);
-      expect(response.body.first_name).toBe(updatePayload.first_name);
-      expect(response.body.phone_number).toBe(updatePayload.phone_number);
+jest.mock("../../../src/prisma", () => ({
+  prisma: mockPrisma,
+}));
 
-      const dbUser = await prisma.user.findUnique({
-        where: {south_african_id: user.south_african_id}
-      });
+jest.mock("../../../src/generatedPrisma/client", () => ({
+  Prisma: {
+    PrismaClientKnownRequestError: MockPrismaClientKnownRequestError,
+  },
+}));
 
-      expect(dbUser?.first_name).toBe(updatePayload.first_name);
+const bcrypt = require("bcrypt").default as {
+  hash: jest.Mock;
+  compare: jest.Mock;
+};
+const userRouter = require("../../../src/user").default;
 
-    })
+describe("User register route", () => {
+  const app = express();
+  app.use(express.json());
+  app.use("/api/users", userRouter);
 
-    it.skip('should return correct error responsse for invalid update payload', async ()=> {
-      const {user, token} = await createAndLoginUser();
-      const updatePayload = {
-        first_name: ""
-      };
-
-      const updateRequest = request(app).put('/api/users/profile').set('Authorization', `Bearer ${token}`).send(updatePayload);
-      const response = await updateRequest;
-
-      expect(response.status).toBe(401);
-    })
-
-    it.skip('should reject unauthenticated requests to profile endpoints', async () => {
-      const response = await request(app).get('/api/users/profile');
-      expect(response.status).toBe(401);
-    })
+  beforeEach(() => {
+    jest.clearAllMocks();
+    process.env.ACCESS_TOKEN_SECRET = "test-access-secret";
+    process.env.REFRESH_TOKEN_SECRET = "test-refresh-secret";
+    mockPrisma.$transaction.mockReset();
+    mockPrisma.role.findFirst.mockReset();
+    mockPrisma.user.findMany.mockReset();
+    mockPrisma.user.findUnique.mockReset();
+    mockPrisma.userRole.findMany.mockReset();
+    (bcrypt.hash as any).mockResolvedValue("hashed-password");
   });
 
-  describe('Password reset flow', () => { 
-    it.skip('should return success for a valid ID in the reset flow', async () => {
-      const {user} = await createAndLoginUser();
-      const response = await request(app).post('/api/users/forgot-password').send({south_african_id: user.south_african_id});
-
-      expect(response.status).toBe(200);
-      expect(response.body.message).toBeDefined();
-    })
-
-    it.skip('should return an error for an invalidID', async () => {
-      const response = await request(app).post('/api/users/forgot-password').send({ south_african_id: '0000000000000'});
-      expect(response.status).toBe(404);
-      expect(response.body.error).toBeDefined();
-    })
-
-    it.skip('should accept a valid new password', async () => {
-      const {user} = await createAndLoginUser();
-      const newPasswordPayload = {
-          south_african_id: user.south_african_id,
-        new_password: 'SuperNewPassword123!',
-        reset_token: 'dummy-token-123' 
+  it("returns 201 with persisted public profile fields on successful registration", async () => {
+    mockPrisma.$transaction.mockImplementation(async (callback: any) => {
+      const tx = {
+        role: {
+          findFirst: (jest.fn() as any).mockResolvedValue({ role_id: 7 }),
+        },
+        user: {
+          create: (jest.fn() as any).mockResolvedValue({
+            south_african_id: "9001015001081",
+            first_name: "Atidaishe",
+            last_name: "Mupanemunda",
+            email: "mups@example.com",
+            phone_number: "0821234567",
+            home_address: "123 Silver Lakes, Pretoria",
+            status: "active",
+            created_at: new Date("2026-03-15T17:37:30.558Z"),
+            updated_at: new Date("2026-03-15T17:37:30.558Z"),
+          } satisfies RegisterUserRecord),
+        },
+        userRole: {
+          create: (jest.fn() as any).mockResolvedValue({}),
+        },
+        auditLog: {
+          create: (jest.fn() as any).mockResolvedValue({}),
+        },
       };
 
-      const response = await request(app).post('/api/users/reset-password').send(newPasswordPayload);
-      expect(response.status).toBe(200);
+      return callback(tx);
+    });
 
-      // const updatedUser = await prisma.user.findUnique({
-      //   where: { south_african_id: (await user).south_african_id }
-      // });
+    const res = await request(app).post("/api/users/register").send({
+      south_african_id: "9001015001081",
+      first_name: "Atidaishe",
+      last_name: "Mupanemunda",
+      email: "MUPS@example.com",
+      password: "StrongP@ss1",
+      phone_number: "0821234567",
+      home_address: "123 Silver Lakes, Pretoria",
+    });
 
-      // const isMatch = await bcrypt.compare(newPasswordPayload.new_password, updatedUser!.password_hash);
-      // expect(isMatch).toBe(true);
-      
-    })
-
-    it.skip('should reject and invalid new password', async ()=> {
-      const {user} = await createAndLoginUser();
-      const response = await request(app).post('/api/users/reset-password').send({
-        south_african_id: user.south_african_id,
-        new_password: 'weak',
-        reset_token: 'dummy-token-123' 
-      });   
-      expect(response.status).toBe(400);
-      expect(response.body.error).toBeDefined();
-    })
+    expect(res.status).toBe(201);
+    expect(res.body).toEqual({
+      message: "User registered successfully.",
+      user: {
+        south_african_id: "9001015001081",
+        first_name: "Atidaishe",
+        last_name: "Mupanemunda",
+        email: "mups@example.com",
+        phone_number: "0821234567",
+        home_address: "123 Silver Lakes, Pretoria",
+        status: "active",
+        created_at: "2026-03-15T17:37:30.558Z",
+        updated_at: "2026-03-15T17:37:30.558Z",
+      },
+    });
+    expect(bcrypt.hash).toHaveBeenCalledWith("StrongP@ss1", 12);
   });
 
-  describe('OTP Registration', () => { 
-    it('should trigger OTP verification correctcly upon registration', async () => {
-      const registerPayload = {
-        south_african_id: '8001015001081',
-        first_name: 'New',
-        last_name: 'Resident',
-        email: 'new.resident@gmail.com',
-        password: 'StrongPassword123!' 
+  it("returns 400 when required fields are missing", async () => {
+    const res = await request(app).post("/api/users/register").send({
+      email: "mups@example.com",
+      password: "StrongP@ss1",
+    });
+
+    expect(res.status).toBe(400);
+    expect(res.body).toEqual({
+      error:
+        "south_african_id, first_name, last_name, email and password are required",
+    });
+    expect(mockPrisma.$transaction).not.toHaveBeenCalled();
+  });
+
+  it("returns 400 for invalid profile field formats", async () => {
+    const res = await request(app).post("/api/users/register").send({
+      south_african_id: "not-valid",
+      first_name: "A",
+      last_name: "Mupanemunda",
+      email: "not-an-email",
+      password: "weak",
+      phone_number: "bad-number",
+    });
+
+    expect(res.status).toBe(400);
+    expect(res.body).toEqual({ error: "Invalid south_african_id format" });
+    expect(mockPrisma.$transaction).not.toHaveBeenCalled();
+  });
+
+  it("returns 409 when Prisma reports a duplicate user", async () => {
+    const duplicateError = new MockPrismaClientKnownRequestError(
+      "duplicate",
+      "P2002"
+    );
+
+    (mockPrisma.$transaction as any).mockRejectedValue(duplicateError);
+
+    const res = await request(app).post("/api/users/register").send({
+      south_african_id: "9001015001081",
+      first_name: "Atidaishe",
+      last_name: "Mupanemunda",
+      email: "mups@example.com",
+      password: "StrongP@ss1",
+    });
+
+    expect(res.status).toBe(409);
+    expect(res.body).toEqual({ error: "User already exists" });
+  });
+
+  it("returns 500 when the default Resident role is missing", async () => {
+    mockPrisma.$transaction.mockImplementation(async (callback: any) => {
+      const tx = {
+        role: {
+          findFirst: (jest.fn() as any).mockResolvedValue(null),
+        },
+        user: {
+          create: jest.fn() as any,
+        },
+        userRole: {
+          create: jest.fn() as any,
+        },
+        auditLog: {
+          create: jest.fn() as any,
+        },
       };
 
-      const response = await request(app).post('/api/users/register').send(registerPayload);
+      return callback(tx);
+    });
 
-      expect(response.status).toBe(201);
-      expect(response.body.message).toBe('User registered successfully.');
-      expect(response.body.user.email).toBe(registerPayload.email);
+    const res = await request(app).post("/api/users/register").send({
+      south_african_id: "9001015001081",
+      first_name: "Atidaishe",
+      last_name: "Mupanemunda",
+      email: "mups@example.com",
+      password: "StrongP@ss1",
+    });
 
-      const dbUser = await prisma.user.findUnique({
-        where: { email: registerPayload.email }
-      });
-      expect(dbUser).not.toBeNull();
-    })
-
-    it.skip('should success only when a valid OTP is provided', async () => {
-      const response = await request(app).post('/api/users/verify-otp').send({ otp: '123456'});
-      expect(response.status).toBe(200);
-    })
-    
-
-    it.skip('should fail if an invalid or expire OTP is provided', async () => {
-      const response = await request(app).post('/api/users/verify-otp').send({ otp: '000000'});
-      expect(response.status).toBe(400);
-    })
-
-    it('should fail registration with invalid email format', async () => {
-      const response = await request(app).post('/api/users/register').send({
-          south_african_id: '8001015001081',
-          first_name: 'Bad',
-          last_name: 'Email',
-          email: 'not-an-email',
-          password: 'StrongPassword123!'  
-      });
-
-      expect(response.status).toBe(400);
-      expect(response.body.error).toBe('Invalid email format');
-    })
-
-    //i should ask about the tokens thing
-    it.skip('should not trigger OTP for the standard login', async () => {
-      const {token} = await createAndLoginUser();
-
-      expect(token).toBeDefined();
-      expect(typeof token).toBe('string');
-    })
+    expect(res.status).toBe(500);
+    expect(res.body).toEqual({ error: "Registration failed" });
   });
 
+  it("returns 200 with tokens, roles, and public profile fields on successful login", async () => {
+    const loginUser: LoginUserRecord = {
+      south_african_id: "9001015001081",
+      first_name: "Atidaishe",
+      last_name: "Mupanemunda",
+      email: "mups@example.com",
+      phone_number: "0821234567",
+      home_address: "123 Silver Lakes, Pretoria",
+      status: "active",
+      created_at: new Date("2026-03-15T17:37:30.558Z"),
+      updated_at: new Date("2026-03-15T17:37:30.558Z"),
+      password_hash: "stored-password-hash",
+    };
 
+    mockPrisma.user.findUnique = (jest.fn() as any).mockResolvedValue(loginUser);
+    mockPrisma.userRole.findMany = (jest.fn() as any).mockResolvedValue([
+      { role: { name: "Resident" } },
+    ]);
+    (bcrypt.compare as any)
+      .mockResolvedValueOnce(true);
+    mockPrisma.$transaction.mockImplementation(async (callback: any) => {
+      const tx = {
+        user: {
+          update: (jest.fn() as any).mockResolvedValue({}),
+        },
+        auditLog: {
+          create: (jest.fn() as any).mockResolvedValue({}),
+        },
+      };
+
+      return callback(tx);
+    });
+
+    const res = await request(app).post("/api/users/login").send({
+      email: "MUPS@example.com",
+      password: "StrongP@ss1",
+    });
+
+    expect(res.status).toBe(200);
+    expect(res.body).toHaveProperty("accessToken");
+    expect(res.body).toHaveProperty("refreshToken");
+    expect(res.body.roles).toEqual(["Resident"]);
+    expect(res.body.user).toEqual({
+      south_african_id: "9001015001081",
+      first_name: "Atidaishe",
+      last_name: "Mupanemunda",
+      email: "mups@example.com",
+      phone_number: "0821234567",
+      home_address: "123 Silver Lakes, Pretoria",
+      status: "active",
+      created_at: "2026-03-15T17:37:30.558Z",
+      updated_at: "2026-03-15T17:37:30.558Z",
+    });
+    expect(bcrypt.compare).toHaveBeenCalledWith(
+      "StrongP@ss1",
+      "stored-password-hash"
+    );
+  });
+
+  it("returns 400 when login input is incomplete", async () => {
+    const res = await request(app).post("/api/users/login").send({
+      email: "mups@example.com",
+    });
+
+    expect(res.status).toBe(400);
+    expect(res.body).toEqual({ error: "email and password are required" });
+  });
+
+  it("returns 400 for invalid login email format", async () => {
+    const res = await request(app).post("/api/users/login").send({
+      email: "not-an-email",
+      password: "StrongP@ss1",
+    });
+
+    expect(res.status).toBe(400);
+    expect(res.body).toEqual({ error: "Invalid email format" });
+  });
+
+  it("returns 401 when the user does not exist", async () => {
+    mockPrisma.user.findUnique = (jest.fn() as any).mockResolvedValue(null);
+    (bcrypt.compare as any).mockResolvedValueOnce(false);
+
+    const res = await request(app).post("/api/users/login").send({
+      email: "mups@example.com",
+      password: "StrongP@ss1",
+    });
+
+    expect(res.status).toBe(401);
+    expect(res.body).toEqual({ error: "Invalid credentials" });
+  });
+
+  it("returns 401 when the password is incorrect", async () => {
+    mockPrisma.user.findUnique = (jest.fn() as any).mockResolvedValue({
+      south_african_id: "9001015001081",
+      first_name: "Atidaishe",
+      last_name: "Mupanemunda",
+      email: "mups@example.com",
+      phone_number: "0821234567",
+      home_address: "123 Silver Lakes, Pretoria",
+      status: "active",
+      created_at: new Date("2026-03-15T17:37:30.558Z"),
+      updated_at: new Date("2026-03-15T17:37:30.558Z"),
+      password_hash: "stored-password-hash",
+    } satisfies LoginUserRecord);
+    (bcrypt.compare as any).mockResolvedValueOnce(false);
+
+    const res = await request(app).post("/api/users/login").send({
+      email: "mups@example.com",
+      password: "WrongP@ss1",
+    });
+
+    expect(res.status).toBe(401);
+    expect(res.body).toEqual({ error: "Invalid credentials" });
+  });
+
+  it("returns 403 when the account is inactive", async () => {
+    mockPrisma.user.findUnique = (jest.fn() as any).mockResolvedValue({
+      south_african_id: "9001015001081",
+      first_name: "Atidaishe",
+      last_name: "Mupanemunda",
+      email: "mups@example.com",
+      phone_number: "0821234567",
+      home_address: "123 Silver Lakes, Pretoria",
+      status: "inactive",
+      created_at: new Date("2026-03-15T17:37:30.558Z"),
+      updated_at: new Date("2026-03-15T17:37:30.558Z"),
+      password_hash: "stored-password-hash",
+    } satisfies LoginUserRecord);
+    (bcrypt.compare as any).mockResolvedValueOnce(true);
+
+    const res = await request(app).post("/api/users/login").send({
+      email: "mups@example.com",
+      password: "StrongP@ss1",
+    });
+
+    expect(res.status).toBe(403);
+    expect(res.body).toEqual({ error: "ACCOUNT_INACTIVE" });
+  });
 });
