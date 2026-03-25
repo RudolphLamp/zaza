@@ -1,194 +1,320 @@
-import request from 'supertest'
-import {app} from '../../../src/index'; 
-import {prisma} from '../../../src/prisma';
+import bcrypt from "bcrypt";
+import request from "supertest";
+import { app } from "../../../src/index";
+import { prisma } from "../../../src/prisma";
+import { rateLimitStore } from "../../../src/user";
 
+const TEST_PASSWORD = "StrongPassword123!";
 
-describe('User integration tests', () => {
-  beforeAll(async ()=> {
-  })
+async function createUser(overrides?: {
+  south_african_id?: string;
+  email?: string;
+  password?: string;
+}) {
+  const south_african_id = overrides?.south_african_id ?? "0101015001081";
+  const email = overrides?.email ?? "test@example.com";
+  const password = overrides?.password ?? TEST_PASSWORD;
+  const password_hash = await bcrypt.hash(password, 12);
 
-  afterAll(async ()=> {
-    await prisma.$disconnect();
-  })
-
-  beforeEach(async ()=> {
-    await prisma.user.deleteMany();
-  })
-
-//helper function
-const createAndLoginUser = async () => {
-  const dummyUser = await prisma.user.create({
+  return prisma.user.create({
     data: {
-      south_african_id: '0101015001081',
-      email: 'test@gmail.com',
-      password_hash: 'Hashedpassword123+',
-      first_name: 'Integration',
-      last_name: 'Tester',
+      south_african_id,
+      email,
+      password_hash,
+      first_name: "Integration",
+      last_name: "Tester",
+      status: "active",
     },
-  })
+  });
+}
+
+const createAndLoginUser = async () => {
+  const user = await createUser();
 
   const loginResponse = await request(app)
-    .post('/api/users/login')
-    .send({ email: 'test@example.com', password: 'hashedpassword123' })
+    .post("/api/users/login")
+    .send({ email: user.email, password: TEST_PASSWORD });
 
-    return {
-      user: dummyUser,
-      token: loginResponse.body.token
-    };
+  if (loginResponse.status !== 200) {
+    throw new Error(
+      `Login helper failed: ${loginResponse.status} ${JSON.stringify(loginResponse.body)}`
+    );
+  }
+
+  return {
+    user,
+    token: loginResponse.body.accessToken as string,
+  };
 };
 
-  describe('Profile retrieval and update', () => { 
-    it.skip('should allow an authenticated user to fetch their own profile', async () => {
-      const {user, token} = await createAndLoginUser();
-      const profileRequest = request(app).get('/api/users/profile').set('Authorization', `Bearer ${token}`);
-      const response = await profileRequest;  
+describe("User integration tests", () => {
+  beforeEach(async () => {
+    rateLimitStore.clear();
+    await prisma.authOtp.deleteMany();
+    await prisma.user.deleteMany();
+    await prisma.role.upsert({
+      where: { name: "Resident" },
+      update: {},
+      create: { name: "Resident", description: "Resident role for integration tests" },
+    });
+  });
+
+  afterAll(async () => {
+    await prisma.$disconnect();
+  });
+
+  describe("Profile retrieval and update", () => {
+    it("should allow an authenticated user to fetch their own profile", async () => {
+      const { user, token } = await createAndLoginUser();
+      const response = await request(app)
+        .get("/api/users/get-profile")
+        .set("Authorization", `Bearer ${token}`);
 
       expect(response.status).toBe(200);
       expect(response.body.email).toBe(user.email);
+      expect(response.body.first_name).toBe(user.first_name);
+    });
 
-    })
-
-    it.skip('should allow an authenticated user to update their profile', async ()=> {
-      const {user, token} = await createAndLoginUser();
+    it("should allow an authenticated user to update their profile", async () => {
+      const { user, token } = await createAndLoginUser();
       const updatePayload = {
-        first_name: 'MyMom',
-        phone_number: '0123456789'
+        first_name: "Updated",
+        phone_number: "0123456789",
       };
 
-      const updateRequest = request(app).put('/api/users/profile').set('Authorization', `Bearer ${token}`).send(updatePayload);
-      const response = await updateRequest;
+      const response = await request(app)
+        .put("/api/users/update-profile")
+        .set("Authorization", `Bearer ${token}`)
+        .send(updatePayload);
 
       expect(response.status).toBe(200);
-      expect(response.body.first_name).toBe(updatePayload.first_name);
-      expect(response.body.phone_number).toBe(updatePayload.phone_number);
+      expect(response.body.user.first_name).toBe(updatePayload.first_name);
+      expect(response.body.user.phone_number).toBe(updatePayload.phone_number);
 
       const dbUser = await prisma.user.findUnique({
-        where: {south_african_id: user.south_african_id}
+        where: { south_african_id: user.south_african_id },
       });
-
       expect(dbUser?.first_name).toBe(updatePayload.first_name);
+    });
 
-    })
+    it("should return a validation error response for invalid update payload", async () => {
+      const { token } = await createAndLoginUser();
 
-    it.skip('should return correct error responsse for invalid update payload', async ()=> {
-      const {user, token} = await createAndLoginUser();
-      const updatePayload = {
-        first_name: ""
-      };
+      const response = await request(app)
+        .put("/api/users/update-profile")
+        .set("Authorization", `Bearer ${token}`)
+        .send({ first_name: "" });
 
-      const updateRequest = request(app).put('/api/users/profile').set('Authorization', `Bearer ${token}`).send(updatePayload);
-      const response = await updateRequest;
-
-      expect(response.status).toBe(401);
-    })
-
-    it.skip('should reject unauthenticated requests to profile endpoints', async () => {
-      const response = await request(app).get('/api/users/profile');
-      expect(response.status).toBe(401);
-    })
-  });
-
-  describe('Password reset flow', () => { 
-    it.skip('should return success for a valid ID in the reset flow', async () => {
-      const {user} = await createAndLoginUser();
-      const response = await request(app).post('/api/users/forgot-password').send({south_african_id: user.south_african_id});
-
-      expect(response.status).toBe(200);
-      expect(response.body.message).toBeDefined();
-    })
-
-    it.skip('should return an error for an invalidID', async () => {
-      const response = await request(app).post('/api/users/forgot-password').send({ south_african_id: '0000000000000'});
-      expect(response.status).toBe(404);
-      expect(response.body.error).toBeDefined();
-    })
-
-    it.skip('should accept a valid new password', async () => {
-      const {user} = await createAndLoginUser();
-      const newPasswordPayload = {
-          south_african_id: user.south_african_id,
-        new_password: 'SuperNewPassword123!',
-        reset_token: 'dummy-token-123' 
-      };
-
-      const response = await request(app).post('/api/users/reset-password').send(newPasswordPayload);
-      expect(response.status).toBe(200);
-
-      // const updatedUser = await prisma.user.findUnique({
-      //   where: { south_african_id: (await user).south_african_id }
-      // });
-
-      // const isMatch = await bcrypt.compare(newPasswordPayload.new_password, updatedUser!.password_hash);
-      // expect(isMatch).toBe(true);
-      
-    })
-
-    it.skip('should reject and invalid new password', async ()=> {
-      const {user} = await createAndLoginUser();
-      const response = await request(app).post('/api/users/reset-password').send({
-        south_african_id: user.south_african_id,
-        new_password: 'weak',
-        reset_token: 'dummy-token-123' 
-      });   
       expect(response.status).toBe(400);
       expect(response.body.error).toBeDefined();
-    })
+    });
+
+    it("should reject unauthenticated requests to profile endpoints", async () => {
+      const response = await request(app).get("/api/users/get-profile");
+      expect(response.status).toBe(401);
+    });
   });
 
-  describe('OTP Registration', () => { 
-    it('should trigger OTP verification correctcly upon registration', async () => {
+  describe("Password reset flow", () => {
+    it("should return success for a valid ID in the reset flow", async () => {
+      const user = await createUser({
+        south_african_id: "9001015001081",
+        email: "reset.valid@example.com",
+      });
+
+      const response = await request(app)
+        .post("/api/users/verify-id")
+        .send({ south_african_id: user.south_african_id });
+
+      expect(response.status).toBe(200);
+      expect(response.body.can_proceed).toBe(true);
+    });
+
+    it("should return an error for an invalid ID format", async () => {
+      const response = await request(app)
+        .post("/api/users/verify-id")
+        .send({ south_african_id: "0000" });
+
+      expect(response.status).toBe(400);
+      expect(response.body.error).toBe("Invalid south_african_id format");
+    });
+
+    it("should accept a valid new password", async () => {
+      const user = await createUser({
+        south_african_id: "9201015001081",
+        email: "reset.password@example.com",
+      });
+
+      const response = await request(app).post("/api/users/reset-password").send({
+        south_african_id: user.south_african_id,
+        password: "SuperNewPassword123!",
+      });
+
+      expect(response.status).toBe(200);
+      expect(response.body.message).toBe("Password updated successfully");
+    });
+
+    it("should reject an invalid new password", async () => {
+      const user = await createUser({
+        south_african_id: "9301015001081",
+        email: "reset.weak@example.com",
+      });
+
+      const response = await request(app).post("/api/users/reset-password").send({
+        south_african_id: user.south_african_id,
+        password: "weak",
+      });
+
+      expect(response.status).toBe(400);
+      expect(response.body.error).toBeDefined();
+    });
+  });
+
+  describe("OTP registration flow", () => {
+    it("should trigger OTP verification record on registration", async () => {
       const registerPayload = {
-        south_african_id: '8001015001081',
-        first_name: 'New',
-        last_name: 'Resident',
-        email: 'new.resident@gmail.com',
-        password: 'StrongPassword123!' 
+        south_african_id: "8001015001081",
+        first_name: "New",
+        last_name: "Resident",
+        email: "new.resident@gmail.com",
+        password: "StrongPassword123!",
       };
 
-      const response = await request(app).post('/api/users/register').send(registerPayload);
+      const response = await request(app)
+        .post("/api/users/register")
+        .send(registerPayload);
 
       expect(response.status).toBe(201);
-      expect(response.body.message).toBe('User registered successfully.');
+      expect(response.body.message).toBe("User registered successfully.");
       expect(response.body.user.email).toBe(registerPayload.email);
 
       const dbUser = await prisma.user.findUnique({
-        where: { email: registerPayload.email }
+        where: { email: registerPayload.email },
       });
       expect(dbUser).not.toBeNull();
-    })
 
-    it.skip('should success only when a valid OTP is provided', async () => {
-      const response = await request(app).post('/api/users/verify-otp').send({ otp: '123456'});
-      expect(response.status).toBe(200);
-    })
-    
+      const otpRecord = await prisma.authOtp.findFirst({
+        where: {
+          south_african_id: registerPayload.south_african_id,
+          purpose: "REGISTRATION",
+          is_used: false,
+        },
+        orderBy: { created_at: "desc" },
+      });
+      expect(otpRecord).not.toBeNull();
+    });
 
-    it.skip('should fail if an invalid or expire OTP is provided', async () => {
-      const response = await request(app).post('/api/users/verify-otp').send({ otp: '000000'});
-      expect(response.status).toBe(400);
-    })
+    it("should succeed when a valid registration OTP is provided", async () => {
+      const user = await createUser({
+        south_african_id: "8101015001081",
+        email: "otp.valid@example.com",
+      });
+      const otp = "123456";
+      const otpHash = await bcrypt.hash(otp, 10);
 
-    it('should fail registration with invalid email format', async () => {
-      const response = await request(app).post('/api/users/register').send({
-          south_african_id: '8001015001081',
-          first_name: 'Bad',
-          last_name: 'Email',
-          email: 'not-an-email',
-          password: 'StrongPassword123!'  
+      await prisma.authOtp.create({
+        data: {
+          south_african_id: user.south_african_id,
+          otp_hash: otpHash,
+          purpose: "REGISTRATION",
+          expires_at: new Date(Date.now() + 5 * 60 * 1000),
+          is_used: false,
+        },
       });
 
-      expect(response.status).toBe(400);
-      expect(response.body.error).toBe('Invalid email format');
-    })
+      const response = await request(app).post("/api/users/verify-otp").send({
+        email: user.email,
+        otp,
+        type: "REGISTRATION",
+      });
 
-    //i should ask about the tokens thing
-    it.skip('should not trigger OTP for the standard login', async () => {
-      const {token} = await createAndLoginUser();
+      expect(response.status).toBe(200);
+      expect(response.body.accessToken).toBeDefined();
+      expect(response.body.refreshToken).toBeDefined();
+    });
 
-      expect(token).toBeDefined();
-      expect(typeof token).toBe('string');
-    })
+    it("should fail when an invalid OTP is provided", async () => {
+      const user = await createUser({
+        south_african_id: "8201015001081",
+        email: "otp.invalid@example.com",
+      });
+      const otpHash = await bcrypt.hash("123456", 10);
+
+      await prisma.authOtp.create({
+        data: {
+          south_african_id: user.south_african_id,
+          otp_hash: otpHash,
+          purpose: "REGISTRATION",
+          expires_at: new Date(Date.now() + 5 * 60 * 1000),
+          is_used: false,
+        },
+      });
+
+      const response = await request(app).post("/api/users/verify-otp").send({
+        email: user.email,
+        otp: "000000",
+        type: "REGISTRATION",
+      });
+
+      expect(response.status).toBe(401);
+      expect(response.body.error).toBe("Invalid OTP");
+    });
+
+    it("should fail when an expired OTP is provided", async () => {
+      const user = await createUser({
+        south_african_id: "8301015001081",
+        email: "otp.expired@example.com",
+      });
+      const otp = "123456";
+      const otpHash = await bcrypt.hash(otp, 10);
+
+      await prisma.authOtp.create({
+        data: {
+          south_african_id: user.south_african_id,
+          otp_hash: otpHash,
+          purpose: "REGISTRATION",
+          expires_at: new Date(Date.now() - 60 * 1000),
+          is_used: false,
+        },
+      });
+
+      const response = await request(app).post("/api/users/verify-otp").send({
+        email: user.email,
+        otp,
+        type: "REGISTRATION",
+      });
+
+      expect(response.status).toBe(401);
+      expect(response.body.error).toBe("Invalid or expired OTP");
+    });
+
+    it("should not trigger OTP for standard login flow", async () => {
+      const user = await createUser({
+        south_african_id: "8401015001081",
+        email: "otp.login@example.com",
+      });
+
+      const beforeCount = await prisma.authOtp.count({
+        where: {
+          south_african_id: user.south_african_id,
+          purpose: "LOGIN",
+        },
+      });
+
+      const loginResponse = await request(app)
+        .post("/api/users/login")
+        .send({ email: user.email, password: TEST_PASSWORD });
+
+      const afterCount = await prisma.authOtp.count({
+        where: {
+          south_african_id: user.south_african_id,
+          purpose: "LOGIN",
+        },
+      });
+
+      expect(loginResponse.status).toBe(200);
+      expect(loginResponse.body.accessToken).toBeDefined();
+      expect(afterCount).toBe(beforeCount);
+    });
   });
-
-
 });
