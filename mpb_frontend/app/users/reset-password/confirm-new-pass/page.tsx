@@ -4,6 +4,11 @@ import React, { useState, Suspense, useMemo } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { CheckCircle } from "lucide-react";
 
+const API_BASE_URL =
+  process.env.NEXT_PUBLIC_API_BASE_URL ||
+  process.env.NEXT_PUBLIC_API_URL ||
+  "http://localhost:3001";
+
 function PasswordResetForm() {
     const searchParams = useSearchParams();
     const router = useRouter();
@@ -18,6 +23,7 @@ function PasswordResetForm() {
      const criteria =  useMemo(() => [
     { label: "At least 8 characters", met: password.length >= 8 },
     { label: "At least 1 uppercase letter", met: /[A-Z]/.test(password) },
+    { label: "At least 1 lowercase letter", met: /[a-z]/.test(password) },
     { label: "At least 1 number", met: /[0-9]/.test(password) },
     { label: "At least 1 special character", met: /[!@#$%^&*(),.?":{}|<>]/.test(password) },
   ], [password]);
@@ -41,16 +47,42 @@ const isPasswordValid = useMemo(() => criteria.every(item => item.met), [criteri
       setApiMessage("Missing verification details. Please restart the reset flow.");
       return;
     }
+    setApiMessage("");
     setStatus("loading");
 
-    setTimeout(() => {
-            setStatus("success");
-            setApiMessage("Your password has been reset successfully! Redirecting to login...");
-            setTimeout(() => {
-                router.push("/users/login");
-            }, 3000);
-            }, 3000);
-        };
+    //replaced with real backend endpoint
+    
+
+        try {
+      const res = await fetch(`${API_BASE_URL}/api/users/reset-password`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ 
+          south_african_id: userId,//match keys 
+          password: password 
+        }),
+      });
+
+      const data = await res.json();
+
+      if (res.ok) {
+      
+        setStatus("success");
+        setApiMessage("Your password has been reset successfully!");
+        
+        // Auto-redirect after 3 seconds
+        setTimeout(() => {
+          router.push("/users/login");
+        }, 3000);
+      } else {
+        // Handle Backend Errors
+        throw new Error(data.error || data.message || "Failed to reset password. Please try again.");
+      }
+    } catch (err: any) {
+      setStatus("error");
+      setApiMessage(err.message);
+    }
+  };
 
         if (status === "success") {
             return(
@@ -136,6 +168,10 @@ const isPasswordValid = useMemo(() => criteria.every(item => item.met), [criteri
             >
                 {status === "loading" ? "Processing..." : "Reset Password"}
             </button>
+
+            {status === "error" && apiMessage && (
+              <p className="text-red-500 text-sm">{apiMessage}</p>
+            )}
           </form>
         </div>
       </div>    

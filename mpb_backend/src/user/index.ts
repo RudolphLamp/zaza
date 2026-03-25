@@ -1193,10 +1193,17 @@ export const verifyId = async (req: Request, res: Response) => {
   }
 
   try {
-    await prisma.user.findUnique({
+    //assigned to user variable to check if the ID exists in the database, if it does not exist, return an error message. If it does exist.
+    const user= await prisma.user.findUnique({
       where: { south_african_id: southAfricanId },
       select: { south_african_id: true }
     });
+
+    //ID check in database 
+    if(!user)
+    {
+      return res.status(404).json({ error: "User with this ID not found", can_proceed: false });
+    }
 
     return res.status(200).json({
       message:
