@@ -3,6 +3,8 @@
 import Link from "next/link";
 import React, { useEffect, useState } from "react";
 
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:3001";
+
 type ProfileData = {
   first_name: string;
   last_name: string;
@@ -98,17 +100,7 @@ export default function ProfilePage() {
         setError(null);
 
         // Get access token from localStorage
-        const storedUserStr = localStorage.getItem("user");
-        let accessToken: string | null = null;
-
-        if (storedUserStr) {
-          try {
-            const userSession = JSON.parse(storedUserStr);
-            accessToken = userSession.accessToken;
-          } catch (err) {
-            console.error("Failed to parse user session", err);
-          }
-        }
+        const accessToken = localStorage.getItem("accessToken");
 
         if (!accessToken) {
           setError("Authentication token not found. Please log in again.");
@@ -117,7 +109,7 @@ export default function ProfilePage() {
         }
 
         // Fetch profile from backend - using the /get-profile endpoint
-        const response = await fetch("http://localhost:3002/api/users/get-profile", {
+        const response = await fetch(`${API_BASE_URL}/api/users/get-profile`, {
           method: "GET",
           headers: {
             "Authorization": `Bearer ${accessToken}`,
@@ -146,10 +138,10 @@ export default function ProfilePage() {
         console.error("Profile fetch error:", err);
 
         // Fallback to localStorage if API fails
-        const storedUserStr = localStorage.getItem("user");
-        if (storedUserStr) {
+        const storedUser = localStorage.getItem("user");
+        if (storedUser) {
           try {
-            const user = JSON.parse(storedUserStr);
+            const user = JSON.parse(storedUser);
             if (user.first_name) setFirstName(user.first_name);
             if (user.last_name) setLastName(user.last_name);
             if (user.email) setEmail(user.email);
@@ -182,17 +174,7 @@ export default function ProfilePage() {
       setValidationErrors({}); // Clear any previous field errors
 
       // Get access token from localStorage
-      const storedUserStr = localStorage.getItem("user");
-      let accessToken: string | null = null;
-
-      if (storedUserStr) {
-        try {
-          const userSession = JSON.parse(storedUserStr);
-          accessToken = userSession.accessToken;
-        } catch (err) {
-          console.error("Failed to parse user session", err);
-        }
-      }
+      const accessToken = localStorage.getItem("accessToken");
 
       if (!accessToken) {
         setSubmitError("Authentication token not found. Please log in again.");
@@ -201,7 +183,7 @@ export default function ProfilePage() {
       }
 
       // Send profile update to backend
-      const response = await fetch("http://localhost:3002/api/users/update-profile", {
+      const response = await fetch(`${API_BASE_URL}/api/users/update-profile`, {
         method: "PUT",
         headers: {
           "Authorization": `Bearer ${accessToken}`,
@@ -273,9 +255,10 @@ export default function ProfilePage() {
       if (user.home_address !== undefined) setHomeAddress(user.home_address || "");
 
       // Update localStorage with new profile data
-      if (storedUserStr) {
+      const storedUser = localStorage.getItem("user");
+      if (storedUser) {
         try {
-          const userSession = JSON.parse(storedUserStr);
+          const userSession = JSON.parse(storedUser);
           userSession.first_name = user.first_name;
           userSession.last_name = user.last_name;
           userSession.email = user.email;
@@ -450,29 +433,7 @@ export default function ProfilePage() {
                   className="input bg-base-200 border-none w-full rounded-2xl focus:outline-none focus:ring-2 focus:ring-primary/50 text-base-content px-6 font-bold h-14 shadow-inner"
                 />
               </div>
-              <p className="text-xs text-base-content/50 px-2 font-medium mt-1">Verified primary location</p>
-
-              <div className="space-y-2">
-                <label className="text-sm font-bold text-base-content/80 px-1">Address 2</label>
-                <input
-                  type="text"
-                  className="input bg-base-200 border-none w-full rounded-2xl focus:outline-none focus:ring-2 focus:ring-primary/50 text-base-content px-6 font-bold h-14 shadow-inner"
-                />
-              </div>
-
-              <div className="flex items-center gap-2">
-                <button type="button" className="text-primary font-bold flex items-center gap-1">
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-                  </svg>
-                  Add Address
-                </button>
-                <input
-                  type="text"
-                  placeholder=""
-                  className="input bg-base-200 border-none w-full rounded-2xl focus:outline-none focus:ring-2 focus:ring-primary/50 text-base-content px-6 font-bold h-14 shadow-inner"
-                />
-              </div>
+              
               
               {/* Success message after form submission */}
               {submitSuccess && (
