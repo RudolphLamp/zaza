@@ -19,6 +19,7 @@ export default function OTPPage() {
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
   const [email, setEmail] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
   // on page load, retrieve email stored from register and clear localStorage
@@ -46,6 +47,8 @@ export default function OTPPage() {
     const otp = inputRefs.current.map((input) => input?.value).join("");
     // make request
     try {
+      setError(null);
+      setSuccess(null);
       setIsLoading(true);
       const res = await fetch(`${API_BASE_URL}/api/users/verify-otp`, {
         method: "POST",
@@ -64,7 +67,10 @@ export default function OTPPage() {
         throw new Error(data.error || "Verification failed");
       }
 
-      router.push("/users/login");
+      setSuccess("OTP verified successfully. Redirecting to login...");
+      setTimeout(() => {
+        router.push("/users/login");
+      }, 1200);
       
     } catch (err: any) {
       setError(err.message || "An unexpected error occurred");
@@ -81,6 +87,8 @@ export default function OTPPage() {
 
   const handleRequestOtp = async () => {
     try {
+      setError(null);
+      setSuccess(null);
       setIsLoading(true);
       const res = await fetch(`${API_BASE_URL}/api/users/request-otp`, {
         method: "POST",
@@ -97,6 +105,7 @@ export default function OTPPage() {
         const data = await res.json();
         throw new Error(data.error || "Resend request failed");
       }
+      setSuccess("A new OTP has been sent to your email.");
 
     } catch (err: any) {
       setError(err.message || "An unexpected error occurred");
@@ -210,6 +219,12 @@ export default function OTPPage() {
           {error && (
             <div className="p-3 text-sm text-error bg-error/10 border border-error/20 rounded-lg">
               {error}
+            </div>
+          )}
+
+          {success && (
+            <div className="p-3 text-sm text-success bg-success/10 border border-success/20 rounded-lg">
+              {success}
             </div>
           )}
           
