@@ -4,6 +4,11 @@ import Link from "next/link";
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 
+const API_BASE_URL =
+  process.env.NEXT_PUBLIC_API_BASE_URL ||
+  process.env.NEXT_PUBLIC_API_URL ||
+  "http://localhost:3001";
+
 export default function ResetPasswordPage() {
   const router = useRouter();
   const [idNumber, setIdNumber] = useState("");
@@ -26,7 +31,6 @@ export default function ResetPasswordPage() {
 
     setLoading(true);
     try {
-       const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:3001"; //ADDED FALLBACK   
       const res = await fetch(`${API_BASE_URL}/api/users/verify-id`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
