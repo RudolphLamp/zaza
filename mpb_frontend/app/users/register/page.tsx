@@ -306,7 +306,7 @@ export default function RegisterPage() {
                   >
                     Back
                   </button>
-                  <button type="submit" className="auth-btn flex-1" disabled={isLoading}>
+                  <button type="submit" className="auth-btn flex-1 mt-0" disabled={isLoading}>
                     {isLoading ? "Signing up..." : "Sign up"}
                   </button>
                 </div>
