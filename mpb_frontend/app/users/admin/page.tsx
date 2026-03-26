@@ -318,7 +318,7 @@ export default function AdminPortalPage() {
       </div>
 
       {/* Page padding */}
-      <div className="profile-content-pad">
+      <div className="p-6 md:p-10 lg:p-14 max-w-[90rem] mx-auto w-full">
         {/* Header */}
         <header className="mb-8 lg:mb-10">
           <h1 className="text-4xl md:text-5xl font-extrabold text-base-content mb-2 tracking-tight">
@@ -330,7 +330,7 @@ export default function AdminPortalPage() {
         </header>
 
         {/* Workspace Card */}
-        <section className="bg-base-100 border border-base-300 rounded-[2.5rem] py-6 px-3 md:py-10 md:px-6 shadow-sm w-full max-w-6xl">
+        <section className="bg-base-100 border border-base-300 rounded-[2.5rem] py-6 px-3 md:py-10 md:px-6 shadow-sm w-full max-w-none">
           <div className="mb-6 px-3 md:px-4">
             <h2 className="text-2xl md:text-3xl font-extrabold text-base-content tracking-tight">
               Registered Users
