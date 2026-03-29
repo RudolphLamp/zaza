@@ -366,3 +366,18 @@ describe("Admin user management endpoint unit tests", () => {
                 },
             });
         });
+    
+    it("returns 500 when updating role fails", async () => {
+            const res = createMockRes();
+            const req = createAdminReq({
+                params: { southAfricanId: "8001015001081" },
+                body: { role: "Resident" },
+            });
+
+            mockPrisma.$transaction.mockRejectedValue(new Error("DB failure"));
+
+            await updateUserRoleAsAdmin(req, res);
+
+            expect(res.status).toHaveBeenCalledWith(500);
+        });
+    });
