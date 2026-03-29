@@ -72,3 +72,10 @@ function createAdminReq(overrides: any = {}) {
         ...overrides,
     };
 }
+
+function mockValidAccessToken() {
+    mockJwt.verify.mockReturnValue({
+        sub: "9001015001081",
+        type: "access",
+    });
+}
