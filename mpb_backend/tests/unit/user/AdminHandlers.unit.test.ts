@@ -198,8 +198,8 @@ describe("Admin user management endpoint unit tests", () => {
 
             expect(res.status).toHaveBeenCalledWith(401);
         });
-    
-    it("returns 403 when requester is not an admin", async () => {
+
+        it("returns 403 when requester is not an admin", async () => {
             const res = createMockRes();
             const req = createAdminReq({
                 params: { southAfricanId: "8001015001081" },
@@ -214,7 +214,7 @@ describe("Admin user management endpoint unit tests", () => {
         });
 
 
-     it("returns 400 for invalid south_african_id format", async () => {
+        it("returns 400 for invalid south_african_id format", async () => {
             const res = createMockRes();
             const req = createAdminReq({
                 params: { southAfricanId: "123" },
@@ -275,8 +275,8 @@ describe("Admin user management endpoint unit tests", () => {
 
             expect(res.status).toHaveBeenCalledWith(400);
         });
-    
-    it("returns 404 when user is not found", async () => {
+
+        it("returns 404 when user is not found", async () => {
             const res = createMockRes();
             const req = createAdminReq({
                 params: { southAfricanId: "8001015001081" },
@@ -309,8 +309,8 @@ describe("Admin user management endpoint unit tests", () => {
             expect(mockPrisma.$transaction).toHaveBeenCalled();
             expect(res.status).toHaveBeenCalledWith(404);
         });
-        
-    it("returns 200 when role is updated successfully", async () => {
+
+        it("returns 200 when role is updated successfully", async () => {
             const res = createMockRes();
             const req = createAdminReq({
                 params: { southAfricanId: "8001015001081" },
@@ -349,3 +349,20 @@ describe("Admin user management endpoint unit tests", () => {
 
                 return callback(tx);
             });
+
+            await updateUserRoleAsAdmin(req, res);
+
+            expect(mockPrisma.$transaction).toHaveBeenCalled();
+            expect(res.status).toHaveBeenCalledWith(200);
+            expect(res.json).toHaveBeenCalledWith({
+                message: "User role updated successfully",
+                user: {
+                    south_african_id: "8001015001081",
+                    first_name: "Sarah",
+                    last_name: "Mbeki",
+                    email: "sarah@example.com",
+                    roles: ["Resident"],
+                    updated_at: "2026-03-24T15:27:06.393Z",
+                },
+            });
+        });
