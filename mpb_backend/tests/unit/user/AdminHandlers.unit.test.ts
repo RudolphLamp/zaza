@@ -112,3 +112,13 @@ describe("Admin user management endpoint unit tests", () => {
             { role: { name: "Admin" } },
         ]);
     });
+
+    describe("GET /api/users/admin/list -> getAdminUsers", () => {
+        it("returns 401 when no authorization header is provided", async () => {
+            const res = createMockRes();
+            const req = createAdminReq({ headers: {} });
+
+            await getAdminUsers(req, res);
+
+            expect(res.status).toHaveBeenCalledWith(401);
+        });
