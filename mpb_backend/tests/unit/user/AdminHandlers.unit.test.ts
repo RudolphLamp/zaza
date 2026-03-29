@@ -410,3 +410,27 @@ describe("Admin user management endpoint unit tests", () => {
             expect(res.status).toHaveBeenCalledWith(403);
         });
 
+        it("returns 400 for invalid south_african_id format", async () => {
+            const res = createMockRes();
+            const req = createAdminReq({
+                params: { southAfricanId: "123" },
+                body: { status: "suspended" },
+            });
+
+            await updateUserStatusAsAdmin(req, res);
+
+            expect(res.status).toHaveBeenCalledWith(400);
+        });
+
+        it("returns 400 for invalid status value", async () => {
+            const res = createMockRes();
+            const req = createAdminReq({
+                params: { southAfricanId: "9001015001081" },
+                body: { status: "banana" },
+            });
+
+            await updateUserStatusAsAdmin(req, res);
+
+            expect(res.status).toHaveBeenCalledWith(400);
+        });
+
