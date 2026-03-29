@@ -122,3 +122,14 @@ describe("Admin user management endpoint unit tests", () => {
 
             expect(res.status).toHaveBeenCalledWith(401);
         });
+        
+           it("returns 403 when requester is not an admin", async () => {
+            const res = createMockRes();
+            const req = createAdminReq();
+
+            mockNonAdminAccess();
+
+            await getAdminUsers(req, res);
+
+            expect(res.status).toHaveBeenCalledWith(403);
+        });
