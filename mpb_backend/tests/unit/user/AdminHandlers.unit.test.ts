@@ -152,3 +152,23 @@ describe("Admin user management endpoint unit tests", () => {
                     ],
                 },
             ]);
+        
+              await getAdminUsers(req, res);
+
+            expect(mockPrisma.user.findMany).toHaveBeenCalled();
+            expect(res.status).toHaveBeenCalledWith(200);
+            expect(res.json).toHaveBeenCalledWith({
+                users: [
+                    {
+                        south_african_id: "9001015001081",
+                        first_name: "Sarah",
+                        last_name: "Mbeki",
+                        email: "sarah@example.com",
+                        roles: ["Admin"],
+                        account_status: "active",
+                        created_at: "2026-03-24T15:26:22.455Z",
+                        last_login_at: "2026-03-24T15:26:22.455Z",
+                    },
+                ],
+            });
+        });
