@@ -20,3 +20,23 @@ const mockPrisma: any = {
     },
     $transaction: jest.fn(),
 };
+
+const mockJwt = {
+    verify: jest.fn(),
+};
+
+jest.mock("jsonwebtoken", () => {
+    class TokenExpiredError extends Error { }
+    class JsonWebTokenError extends Error { }
+
+    return {
+        verify: mockJwt.verify,
+        TokenExpiredError,
+        JsonWebTokenError,
+        default: {
+            verify: mockJwt.verify,
+            TokenExpiredError,
+            JsonWebTokenError,
+        },
+    };
+});
