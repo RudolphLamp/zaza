@@ -133,3 +133,22 @@ describe("Admin user management endpoint unit tests", () => {
 
             expect(res.status).toHaveBeenCalledWith(403);
         });
+
+         it("returns 200 with admin-facing user list", async () => {
+            const res = createMockRes();
+            const req = createAdminReq();
+
+            mockPrisma.user.findMany.mockResolvedValue([
+                {
+                    south_african_id: "9001015001081",
+                    first_name: "Sarah",
+                    last_name: "Mbeki",
+                    email: "sarah@example.com",
+                    status: "active",
+                    created_at: new Date("2026-03-24T15:26:22.455Z"),
+                    user_roles: [{ role: { name: "Admin" } }],
+                    audit_logs: [
+                        { created_at: new Date("2026-03-24T15:26:22.455Z") },
+                    ],
+                },
+            ]);
