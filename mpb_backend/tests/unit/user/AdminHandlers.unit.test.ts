@@ -93,3 +93,22 @@ function mockNonAdminAccess() {
         { role: { name: "Resident" } },
     ]);
 }
+
+describe("Admin user management endpoint unit tests", () => {
+    beforeEach(() => {
+        jest.clearAllMocks();
+
+        mockJwt.verify.mockReturnValue({
+            sub: "9001015001081",
+            type: "access",
+        });
+
+        mockPrisma.user.findUnique.mockResolvedValue({
+            south_african_id: "9001015001081",
+            status: "active",
+        });
+
+        mockPrisma.userRole.findMany.mockResolvedValue([
+            { role: { name: "Admin" } },
+        ]);
+    });
