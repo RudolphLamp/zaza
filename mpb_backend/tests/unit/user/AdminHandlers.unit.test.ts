@@ -512,3 +512,22 @@ describe("Admin user management endpoint unit tests", () => {
                 },
             });
         });
+    
+
+    it("returns 500 when updating status fails", async () => {
+            const res = createMockRes();
+            const req = createAdminReq({
+                params: { southAfricanId: "8001015001081" },
+                body: { status: "suspended" },
+            });
+
+            mockPrisma.$transaction.mockRejectedValue(new Error("DB failure"));
+
+            await updateUserStatusAsAdmin(req, res);
+
+            expect(res.status).toHaveBeenCalledWith(500);
+        });
+    });
+});
+
+// yarn --cwd mpb_backend jest --runTestsByPath tests/unit/user/AdminHandlers.unit.test.ts --roots .
