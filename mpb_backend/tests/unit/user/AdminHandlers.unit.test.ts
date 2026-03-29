@@ -122,8 +122,8 @@ describe("Admin user management endpoint unit tests", () => {
 
             expect(res.status).toHaveBeenCalledWith(401);
         });
-        
-           it("returns 403 when requester is not an admin", async () => {
+
+        it("returns 403 when requester is not an admin", async () => {
             const res = createMockRes();
             const req = createAdminReq();
 
@@ -134,7 +134,7 @@ describe("Admin user management endpoint unit tests", () => {
             expect(res.status).toHaveBeenCalledWith(403);
         });
 
-         it("returns 200 with admin-facing user list", async () => {
+        it("returns 200 with admin-facing user list", async () => {
             const res = createMockRes();
             const req = createAdminReq();
 
@@ -152,8 +152,8 @@ describe("Admin user management endpoint unit tests", () => {
                     ],
                 },
             ]);
-        
-              await getAdminUsers(req, res);
+
+            await getAdminUsers(req, res);
 
             expect(mockPrisma.user.findMany).toHaveBeenCalled();
             expect(res.status).toHaveBeenCalledWith(200);
@@ -172,3 +172,16 @@ describe("Admin user management endpoint unit tests", () => {
                 ],
             });
         });
+
+        it("returns 500 when fetching admin users fails", async () => {
+            const res = createMockRes();
+            const req = createAdminReq();
+
+            mockPrisma.user.findMany.mockRejectedValue(new Error("DB failure"));
+
+            await getAdminUsers(req, res);
+
+            expect(res.status).toHaveBeenCalledWith(500);
+        });
+    });
+
