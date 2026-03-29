@@ -198,4 +198,18 @@ describe("Admin user management endpoint unit tests", () => {
 
             expect(res.status).toHaveBeenCalledWith(401);
         });
+    
+    it("returns 403 when requester is not an admin", async () => {
+            const res = createMockRes();
+            const req = createAdminReq({
+                params: { southAfricanId: "8001015001081" },
+                body: { role: "Resident" },
+            });
+
+            mockNonAdminAccess();
+
+            await updateUserRoleAsAdmin(req, res);
+
+            expect(res.status).toHaveBeenCalledWith(403);
+        });
 
