@@ -217,10 +217,11 @@ const userSwagger = {
             "application/json": {
               schema: {
                 type: "object",
-                required: ["email", "password"],
+                required: ["email", "password", "recaptchaToken"],
                 properties: {
                   email: { type: "string", format: "email", example: "sarah@example.com" },
                   password: { type: "string", format: "password", example: "StrongP@ss1" },
+                  recaptchaToken: { type: "string", description: "reCAPTCHA token from client-side verification", example: "03AGdBq24b..."}
                 },
               },
             },
@@ -228,7 +229,8 @@ const userSwagger = {
         },
         responses: {
           200: { description: "Login successful" },
-          401: { description: "Invalid credentials" },
+          400: { description: "Invalid input or missing fields" },
+          401: { description: "Unauthorised: Invalid credentials or recaptcha failed" },
           403: { description: "Account inactive" },
         },
       },
