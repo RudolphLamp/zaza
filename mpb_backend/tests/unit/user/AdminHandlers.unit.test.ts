@@ -495,3 +495,20 @@ describe("Admin user management endpoint unit tests", () => {
 
                 return callback(tx);
             });
+        
+            await updateUserStatusAsAdmin(req, res);
+
+            expect(mockPrisma.$transaction).toHaveBeenCalled();
+            expect(res.status).toHaveBeenCalledWith(200);
+            expect(res.json).toHaveBeenCalledWith({
+                message: "User status updated successfully",
+                user: {
+                    south_african_id: "8001015001081",
+                    first_name: "Sarah",
+                    last_name: "Mbeki",
+                    email: "sarah@example.com",
+                    account_status: "suspended",
+                    updated_at: "2026-03-24T15:27:46.940Z",
+                },
+            });
+        });
