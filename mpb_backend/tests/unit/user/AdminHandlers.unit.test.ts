@@ -57,3 +57,18 @@ function createMockRes() {
     res.json = jest.fn().mockReturnValue(res);
     return res;
 }
+
+function createAdminReq(overrides: any = {}) {
+    const headers =
+        overrides.headers !== undefined
+            ? overrides.headers
+            : { authorization: "Bearer fake-admin-token" };
+
+    return {
+        headers,
+        get: (name: string) => headers[name.toLowerCase()],
+        params: {},
+        body: {},
+        ...overrides,
+    };
+}
