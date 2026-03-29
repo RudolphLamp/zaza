@@ -381,3 +381,32 @@ describe("Admin user management endpoint unit tests", () => {
             expect(res.status).toHaveBeenCalledWith(500);
         });
     });
+
+    describe("PATCH /api/users/admin/:southAfricanId/status -> updateUserStatusAsAdmin", () => {
+        it("returns 401 when no authorization header is provided", async () => {
+            const res = createMockRes();
+            const req = createAdminReq({
+                headers: {},
+                params: { southAfricanId: "9001015001081" },
+                body: { status: "suspended" },
+            });
+
+            await updateUserStatusAsAdmin(req, res);
+
+            expect(res.status).toHaveBeenCalledWith(401);
+        });
+
+        it("returns 403 when requester is not an admin", async () => {
+            const res = createMockRes();
+            const req = createAdminReq({
+                params: { southAfricanId: "8001015001081" },
+                body: { status: "suspended" },
+            });
+
+            mockNonAdminAccess();
+
+            await updateUserStatusAsAdmin(req, res);
+
+            expect(res.status).toHaveBeenCalledWith(403);
+        });
+
