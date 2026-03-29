@@ -70,15 +70,53 @@ const formatDateTime = (isoString: string): string => {
   });
 };
 
-export default function HistoryPage() {
-  const transactions: Transaction[] = [
-    { id: 1, reference: "INV1128 SHELL LYNWOOD", amount: "-R300" },
-    { id: 2, reference: "INV1128 SHELL LYNWOOD", amount: "-R300" },
-  ];
-
-  const account: AccountItem[] = [
-    { id: 1, change: "Password", device: "Chrome on SAMSUNG S24232" },
-    { id: 2, change: "Username", device: "Chrome on SAMSUNG S24232" },
+export default function ActivityPage() {
+  const activities: Activity[] = [
+    {
+      id: "1",
+      action: "password_changed",
+      description: "Password changed successfully",
+      performedAt: "2025-03-29T14:30:00Z",
+      application: "Web",
+      actor: "You",
+      status: "success",
+    },
+    {
+      id: "2",
+      action: "profile_updated",
+      description: "Email address updated",
+      performedAt: "2025-03-28T10:15:00Z",
+      application: "Mobile",
+      actor: "You",
+      status: "success",
+    },
+    {
+      id: "3",
+      action: "account_verified",
+      description: "Account email verified",
+      performedAt: "2025-03-27T09:45:00Z",
+      application: "Web",
+      actor: "You",
+      status: "success",
+    },
+    {
+      id: "4",
+      action: "email_changed",
+      description: "Email address changed from old@example.com",
+      performedAt: "2025-03-26T16:20:00Z",
+      application: "Web",
+      actor: "You",
+      status: "success",
+    },
+    {
+      id: "5",
+      action: "password_reset",
+      description: "Password reset via email link",
+      performedAt: "2025-03-25T11:00:00Z",
+      application: "Mobile",
+      actor: "You",
+      status: "success",
+    },
   ];
 
   return (
