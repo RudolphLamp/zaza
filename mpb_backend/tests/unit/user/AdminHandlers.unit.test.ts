@@ -174,6 +174,7 @@ describe("Admin user management endpoint unit tests", () => {
         });
 
         it("returns 500 when fetching admin users fails", async () => {
+            const errorSpy = jest.spyOn(console, "error").mockImplementation(() => {}); 
             const res = createMockRes();
             const req = createAdminReq();
 
@@ -182,6 +183,7 @@ describe("Admin user management endpoint unit tests", () => {
             await getAdminUsers(req, res);
 
             expect(res.status).toHaveBeenCalledWith(500);
+            errorSpy.mockRestore();
         });
     });
 
@@ -373,12 +375,13 @@ describe("Admin user management endpoint unit tests", () => {
                 params: { southAfricanId: "8001015001081" },
                 body: { role: "Resident" },
             });
-
+            const errorSpy = jest.spyOn(console, "error").mockImplementation(() => {});
             mockPrisma.$transaction.mockRejectedValue(new Error("DB failure"));
 
             await updateUserRoleAsAdmin(req, res);
 
             expect(res.status).toHaveBeenCalledWith(500);
+            errorSpy.mockRestore();
         });
     });
 
@@ -520,12 +523,13 @@ describe("Admin user management endpoint unit tests", () => {
                 params: { southAfricanId: "8001015001081" },
                 body: { status: "suspended" },
             });
-
+            const errorSpy = jest.spyOn(console, "error").mockImplementation(() => {});
             mockPrisma.$transaction.mockRejectedValue(new Error("DB failure"));
 
             await updateUserStatusAsAdmin(req, res);
 
             expect(res.status).toHaveBeenCalledWith(500);
+            errorSpy.mockRestore();
         });
     });
 });
