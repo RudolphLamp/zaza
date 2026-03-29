@@ -185,3 +185,17 @@ describe("Admin user management endpoint unit tests", () => {
         });
     });
 
+    describe("PATCH /api/users/admin/:southAfricanId/role -> updateUserRoleAsAdmin", () => {
+        it("returns 401 when no authorization header is provided", async () => {
+            const res = createMockRes();
+            const req = createAdminReq({
+                headers: {},
+                params: { southAfricanId: "9001015001081" },
+                body: { role: "Resident" },
+            });
+
+            await updateUserRoleAsAdmin(req, res);
+
+            expect(res.status).toHaveBeenCalledWith(401);
+        });
+
