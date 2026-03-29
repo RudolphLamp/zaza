@@ -237,3 +237,41 @@ describe("Admin user management endpoint unit tests", () => {
 
             expect(res.status).toHaveBeenCalledWith(400);
         });
+
+        it("returns 400 when role is invalid", async () => {
+            const res = createMockRes();
+            const req = createAdminReq({
+                params: { southAfricanId: "8001015001081" },
+                body: { role: "SuperUser" },
+            });
+
+            mockPrisma.$transaction.mockImplementation(async (callback: any) => {
+                const tx: any = {
+                    user: {
+                        findUnique: async () => ({
+                            south_african_id: "8001015001081",
+                            first_name: "Sarah",
+                            last_name: "Mbeki",
+                            email: "sarah@example.com",
+                        }),
+                    },
+                    role: {
+                        findFirst: async () => null,
+                    },
+                    userRole: {
+                        deleteMany: async () => ({ count: 0 }),
+                        create: async () => ({}),
+                        findMany: async () => [],
+                    },
+                    auditLog: {
+                        create: async () => ({}),
+                    },
+                };
+
+                return callback(tx);
+            });
+
+            await updateUserRoleAsAdmin(req, res);
+
+            expect(res.status).toHaveBeenCalledWith(400);
+        });
