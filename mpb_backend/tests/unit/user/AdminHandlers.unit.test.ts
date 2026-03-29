@@ -40,3 +40,20 @@ jest.mock("jsonwebtoken", () => {
         },
     };
 });
+
+jest.mock("../../../src/prisma", () => ({
+    prisma: mockPrisma,
+}));
+
+const {
+    getAdminUsers,
+    updateUserRoleAsAdmin,
+    updateUserStatusAsAdmin,
+} = require("../../../src/user");
+
+function createMockRes() {
+    const res: any = {};
+    res.status = jest.fn().mockReturnValue(res);
+    res.json = jest.fn().mockReturnValue(res);
+    return res;
+}
