@@ -3,16 +3,71 @@
 import Link from "next/link";
 import React from "react";
 
-type Transaction = {
-  id: number;
-  reference: string;
-  amount: string; // e.g. "-R300"
+type Activity = {
+  id: string;
+  action:
+  | "account_created"
+  | "login_success"
+  | "login_failed"
+  | "logout_success"
+  | "password_created"
+  | "password_changed"
+  | "password_reset"
+  | "username_changed"
+  | "email_changed"
+  | "phone_changed"
+  | "profile_updated"
+  | "two_factor_enabled"
+  | "two_factor_disabled"
+  | "role_changed"
+  | "status_changed"
+  | "account_locked"
+  | "account_unlocked"
+  | "account_verified"
+  | "account_suspended";
+  description: string;
+  performedAt: string;
+  application: "Web" | "Mobile";
+  actor?: string;
+  status?: "success" | "pending" | "failed";
 };
 
-type AccountItem = {
-  id: number;
-  change: string; // e.g. "Password"
-  device: string; // e.g. "Chrome on SAMSUNG S24232"
+// helper function to format action type
+const formatAction = (action: string): string => {
+  const actionMap: Record<string, string> = {
+    account_created: "Account Created",
+    login_success: "Login Success",
+    login_failed: "Login Failed",
+    logout_success: "Logout",
+    password_created: "Password Created",
+    password_changed: "Password Changed",
+    password_reset: "Password Reset",
+    username_changed: "Username Changed",
+    email_changed: "Email Changed",
+    phone_changed: "Phone Changed",
+    profile_updated: "Profile Updated",
+    two_factor_enabled: "Two-Factor Authentication Enabled",
+    two_factor_disabled: "Two-Factor Authentication Disabled",
+    role_changed: "Role Changed",
+    status_changed: "Status Changed",
+    account_locked: "Account Locked",
+    account_unlocked: "Account Unlocked",
+    account_verified: "Account Verified",
+    account_suspended: "Account Suspended",
+  };
+  return actionMap[action] || action;
+};
+
+// helper function to format date or time
+const formatDateTime = (isoString: string): string => {
+  const date = new Date(isoString);
+  return date.toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
 };
 
 export default function HistoryPage() {
