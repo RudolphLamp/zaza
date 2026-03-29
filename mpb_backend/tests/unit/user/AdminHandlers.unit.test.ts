@@ -309,3 +309,43 @@ describe("Admin user management endpoint unit tests", () => {
             expect(mockPrisma.$transaction).toHaveBeenCalled();
             expect(res.status).toHaveBeenCalledWith(404);
         });
+        
+    it("returns 200 when role is updated successfully", async () => {
+            const res = createMockRes();
+            const req = createAdminReq({
+                params: { southAfricanId: "8001015001081" },
+                body: { role: "Resident" },
+            });
+
+            mockPrisma.$transaction.mockImplementation(async (callback: any) => {
+                const tx: any = {
+                    user: {
+                        findUnique: async () => ({
+                            south_african_id: "8001015001081",
+                            first_name: "Sarah",
+                            last_name: "Mbeki",
+                            email: "sarah@example.com",
+                            updated_at: new Date("2026-03-24T15:27:06.393Z"),
+                        }),
+                        update: async () => ({
+                            updated_at: new Date("2026-03-24T15:27:06.393Z"),
+                        }),
+                    },
+                    role: {
+                        findFirst: async () => ({
+                            role_id: 1,
+                            name: "Resident",
+                        }),
+                    },
+                    userRole: {
+                        deleteMany: async () => ({ count: 1 }),
+                        create: async () => ({}),
+                        findMany: async () => [{ role: { name: "Resident" } }],
+                    },
+                    auditLog: {
+                        create: async () => ({}),
+                    },
+                };
+
+                return callback(tx);
+            });
