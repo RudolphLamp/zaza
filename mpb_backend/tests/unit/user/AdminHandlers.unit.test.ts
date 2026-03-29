@@ -434,3 +434,31 @@ describe("Admin user management endpoint unit tests", () => {
             expect(res.status).toHaveBeenCalledWith(400);
         });
 
+ it("returns 404 when user is not found", async () => {
+            const res = createMockRes();
+            const req = createAdminReq({
+                params: { southAfricanId: "8001015001081" },
+                body: { status: "suspended" },
+            });
+
+            mockPrisma.$transaction.mockImplementation(async (callback: any) => {
+                const tx: any = {
+                    user: {
+                        findUnique: async () => null,
+                        update: async () => {
+                            throw new Error("should not update");
+                        },
+                    },
+                    auditLog: {
+                        create: async () => ({}),
+                    },
+                };
+
+                return callback(tx);
+            });
+
+            await updateUserStatusAsAdmin(req, res);
+
+            expect(mockPrisma.$transaction).toHaveBeenCalled();
+            expect(res.status).toHaveBeenCalledWith(404);
+        });
