@@ -79,3 +79,17 @@ function mockValidAccessToken() {
         type: "access",
     });
 }
+
+function mockAdminAccess() {
+    mockValidAccessToken();
+    mockPrisma.userRole.findMany.mockResolvedValue([
+        { role: { name: "Admin" } },
+    ]);
+}
+
+function mockNonAdminAccess() {
+    mockValidAccessToken();
+    mockPrisma.userRole.findMany.mockResolvedValue([
+        { role: { name: "Resident" } },
+    ]);
+}
