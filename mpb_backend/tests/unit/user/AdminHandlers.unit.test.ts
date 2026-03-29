@@ -213,3 +213,27 @@ describe("Admin user management endpoint unit tests", () => {
             expect(res.status).toHaveBeenCalledWith(403);
         });
 
+
+     it("returns 400 for invalid south_african_id format", async () => {
+            const res = createMockRes();
+            const req = createAdminReq({
+                params: { southAfricanId: "123" },
+                body: { role: "Resident" },
+            });
+
+            await updateUserRoleAsAdmin(req, res);
+
+            expect(res.status).toHaveBeenCalledWith(400);
+        });
+
+        it("returns 400 when role is missing", async () => {
+            const res = createMockRes();
+            const req = createAdminReq({
+                params: { southAfricanId: "9001015001081" },
+                body: {},
+            });
+
+            await updateUserRoleAsAdmin(req, res);
+
+            expect(res.status).toHaveBeenCalledWith(400);
+        });
