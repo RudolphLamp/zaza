@@ -2,38 +2,17 @@
 
 import Link from "next/link";
 import React, { useEffect, useMemo, useState } from "react";
-
-type LinkedAccountStatus = "Linked" | "Pending verification" | "Needs attention";
-
-type LinkedAccount = {
-  id: string;
-  municipalAccountNumber: string;
-  propertyDescriptor: string;
-  linkedStatus: LinkedAccountStatus;
-  linkedDate: string | null;
-};
+import {
+  createLinkedAccount,
+  getLinkedAccounts,
+  removeLinkedAccount,
+  type LinkedAccount,
+} from "./api";
 
 type LinkFormState = {
   municipalAccountNumber: string;
   propertyDescriptor: string;
 };
-
-const initialLinkedAccounts: LinkedAccount[] = [
-  {
-    id: "acc-1",
-    municipalAccountNumber: "ACC-20458193",
-    propertyDescriptor: "24 Acacia Street, Pretoria",
-    linkedStatus: "Linked",
-    linkedDate: "2026-03-02",
-  },
-  {
-    id: "acc-2",
-    municipalAccountNumber: "ACC-77203418",
-    propertyDescriptor: "12 Market Lane, Hatfield",
-    linkedStatus: "Pending verification",
-    linkedDate: "2026-03-28",
-  },
-];
 
 const emptyFormState: LinkFormState = {
   municipalAccountNumber: "",
@@ -50,20 +29,19 @@ function formatLinkedDate(value: string | null): string {
   }).format(new Date(value));
 }
 
-function statusClasses(status: LinkedAccountStatus): string {
+function statusClasses(status: LinkedAccount["linked_status"]): string {
   switch (status) {
     case "Linked":
       return "bg-success/15 text-success";
-    case "Pending verification":
-      return "bg-warning/20 text-warning";
-    case "Needs attention":
-      return "bg-error/15 text-error";
+    case "Inactive":
+      return "bg-base-300 text-base-content/70";
     default:
       return "bg-base-200 text-base-content/70";
   }
 }
 
 export default function LinkedAccountsPage() {
+  const [southAfricanId, setSouthAfricanId] = useState<string | null>(null);
   const [accounts, setAccounts] = useState<LinkedAccount[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -76,13 +54,80 @@ export default function LinkedAccountsPage() {
   } | null>(null);
 
   useEffect(() => {
-    const timer = window.setTimeout(() => {
-      setAccounts(initialLinkedAccounts);
-      setIsLoading(false);
-    }, 900);
+    const storedUser = localStorage.getItem("user");
 
-    return () => window.clearTimeout(timer);
+    if (!storedUser) {
+      setFeedback({
+        type: "error",
+        message: "Log in to manage linked accounts.",
+      });
+      setIsLoading(false);
+      return;
+    }
+
+    try {
+      const parsedUser = JSON.parse(storedUser);
+      const parsedSouthAfricanId =
+        typeof parsedUser?.south_african_id === "string"
+          ? parsedUser.south_african_id
+          : null;
+
+      if (!parsedSouthAfricanId) {
+        throw new Error("Missing south_african_id");
+      }
+
+      setSouthAfricanId(parsedSouthAfricanId);
+    } catch (_error) {
+      setFeedback({
+        type: "error",
+        message: "Your session is missing user information. Log in again.",
+      });
+      setIsLoading(false);
+    }
   }, []);
+
+  useEffect(() => {
+    if (!southAfricanId) {
+      return;
+    }
+
+    let isCancelled = false;
+
+    async function loadLinkedAccounts() {
+      setIsLoading(true);
+
+      try {
+        const response = await getLinkedAccounts(southAfricanId);
+        if (isCancelled) {
+          return;
+        }
+
+        setAccounts(response.data);
+      } catch (error) {
+        if (isCancelled) {
+          return;
+        }
+
+        setFeedback({
+          type: "error",
+          message:
+            error instanceof Error
+              ? error.message
+              : "Failed to load linked accounts.",
+        });
+      } finally {
+        if (!isCancelled) {
+          setIsLoading(false);
+        }
+      }
+    }
+
+    void loadLinkedAccounts();
+
+    return () => {
+      isCancelled = true;
+    };
+  }, [southAfricanId]);
 
   const accountCountLabel = useMemo(() => {
     if (accounts.length === 1) return "1 account linked";
@@ -117,7 +162,7 @@ export default function LinkedAccountsPage() {
 
     const duplicateExists = accounts.some(
       (account) =>
-        account.municipalAccountNumber.toLowerCase() ===
+        account.municipal_account_number.toLowerCase() ===
         municipalAccountNumber.toLowerCase()
     );
 
@@ -129,43 +174,69 @@ export default function LinkedAccountsPage() {
       return;
     }
 
+    if (!southAfricanId) {
+      setFeedback({
+        type: "error",
+        message: "Log in again before linking an account.",
+      });
+      return;
+    }
+
     setIsSubmitting(true);
 
-    window.setTimeout(() => {
-      setAccounts((current) => [
-        {
-          id: `acc-${Date.now()}`,
-          municipalAccountNumber,
-          propertyDescriptor,
-          linkedStatus: "Pending verification",
-          linkedDate: new Date().toISOString(),
-        },
-        ...current,
-      ]);
+    try {
+      const response = await createLinkedAccount(southAfricanId, {
+        municipalAccountNumber,
+        propertyDescriptor,
+      });
 
-      setIsSubmitting(false);
+      setAccounts((current) => [response.data, ...current]);
       setIsModalOpen(false);
       setFormState(emptyFormState);
       setFeedback({
         type: "success",
-        message:
-          "Link request captured. Backend verification can be wired into this flow next.",
+        message: response.message,
       });
-    }, 700);
+    } catch (error) {
+      setFeedback({
+        type: "error",
+        message:
+          error instanceof Error ? error.message : "Failed to link account.",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
-  const handleRemoveAccount = (id: string) => {
+  const handleRemoveAccount = async (id: number) => {
     setFeedback(null);
-    setIsRemovingId(id);
+    setIsRemovingId(String(id));
 
-    window.setTimeout(() => {
-      setAccounts((current) => current.filter((account) => account.id !== id));
+    if (!southAfricanId) {
+      setFeedback({
+        type: "error",
+        message: "Log in again before unlinking an account.",
+      });
       setIsRemovingId(null);
+      return;
+    }
+
+    try {
+      const response = await removeLinkedAccount(southAfricanId, id);
+      setAccounts((current) => current.filter((account) => account.id !== id));
       setFeedback({
         type: "success",
-        message: "Linked account removed from this profile view.",
+        message: response.message,
       });
-    }, 450);
+    } catch (error) {
+      setFeedback({
+        type: "error",
+        message:
+          error instanceof Error ? error.message : "Failed to remove linked account.",
+      });
+    } finally {
+      setIsRemovingId(null);
+    }
   };
 
   return (
@@ -229,7 +300,7 @@ export default function LinkedAccountsPage() {
                 Municipal Accounts
               </h2>
               <p className="text-base-content/60 font-medium max-w-2xl">
-                Display linked accounts here now, then swap the mock source for backend data when the linking API is ready.
+                Linked account data is now fetched from the user API and the add/remove actions call live backend endpoints.
               </p>
             </div>
             <button
@@ -281,7 +352,7 @@ export default function LinkedAccountsPage() {
           ) : (
             <div className="space-y-5">
               {accounts.map((account) => {
-                const isRemoving = isRemovingId === account.id;
+                const isRemoving = isRemovingId === String(account.id);
 
                 return (
                   <article
@@ -292,10 +363,10 @@ export default function LinkedAccountsPage() {
                       <div>
                         <div className="flex flex-wrap items-center gap-3 mb-3">
                           <h3 className="text-2xl font-extrabold text-base-content">
-                            {account.propertyDescriptor}
+                            {account.property_descriptor}
                           </h3>
-                          <span className={`badge border-none px-4 py-3 font-bold ${statusClasses(account.linkedStatus)}`}>
-                            {account.linkedStatus}
+                          <span className={`badge border-none px-4 py-3 font-bold ${statusClasses(account.linked_status)}`}>
+                            {account.linked_status}
                           </span>
                         </div>
                         <p className="text-base-content/55 font-medium">
@@ -319,7 +390,7 @@ export default function LinkedAccountsPage() {
                           Account Number
                         </p>
                         <p className="text-base font-extrabold text-base-content break-all">
-                          {account.municipalAccountNumber}
+                          {account.municipal_account_number}
                         </p>
                       </div>
 
@@ -328,7 +399,7 @@ export default function LinkedAccountsPage() {
                           Property
                         </p>
                         <p className="text-base font-bold text-base-content">
-                          {account.propertyDescriptor}
+                          {account.property_descriptor}
                         </p>
                       </div>
 
@@ -337,7 +408,7 @@ export default function LinkedAccountsPage() {
                           Linked Status
                         </p>
                         <p className="text-base font-bold text-base-content">
-                          {account.linkedStatus}
+                          {account.linked_status}
                         </p>
                       </div>
 
@@ -346,7 +417,7 @@ export default function LinkedAccountsPage() {
                           Linked Date
                         </p>
                         <p className="text-base font-bold text-base-content">
-                          {formatLinkedDate(account.linkedDate)}
+                          {formatLinkedDate(account.linked_date)}
                         </p>
                       </div>
                     </div>
@@ -428,7 +499,7 @@ export default function LinkedAccountsPage() {
                   Integration Note
                 </p>
                 <p className="text-sm font-medium text-base-content/65">
-                  Replace the simulated submit with an API mutation and hydrate the list from backend data when the linking endpoint is ready.
+                  This modal posts directly to the user account-linking endpoint and refreshes the page state locally after a successful mutation.
                 </p>
               </div>
 

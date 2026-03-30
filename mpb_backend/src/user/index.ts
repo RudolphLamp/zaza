@@ -40,7 +40,19 @@ type UserPublicRecord = {
   updated_at: Date | null;
 };
 
+type LinkedAccountStatus = "Linked" | "Inactive";
+
+type LinkedAccountSummary = {
+  id: number;
+  municipal_account_id: number;
+  municipal_account_number: string;
+  property_descriptor: string;
+  linked_status: LinkedAccountStatus;
+  linked_date: string | null;
+};
+
 class InvalidRefreshTokenError extends Error {}
+class AccountAlreadyLinkedError extends Error {}
 
 type RoleLookupClient = {
   userRole: {
@@ -112,6 +124,12 @@ function normalizePhone(phone: unknown): string | null {
   return normalized.length > 0 ? normalized : null;
 }
 
+function normalizeAccountNumber(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const normalized = value.trim().replace(/\s+/g, "");
+  return normalized.length > 0 ? normalized : null;
+}
+
 function toPublicUser(row: UserPublicRecord): PublicUser {
   return {
     south_african_id: row.south_african_id,
@@ -124,6 +142,81 @@ function toPublicUser(row: UserPublicRecord): PublicUser {
     created_at: row.created_at ? new Date(row.created_at).toISOString() : null,
     updated_at: row.updated_at ? new Date(row.updated_at).toISOString() : null,
   };
+}
+
+function toLinkedAccountSummary(
+  link: {
+    id: number;
+    municipal_account_id: number;
+    is_active: boolean | null;
+    created_at: Date | null;
+  },
+  account: {
+    account_number: string;
+    property_address: string;
+  }
+): LinkedAccountSummary {
+  return {
+    id: link.id,
+    municipal_account_id: link.municipal_account_id,
+    municipal_account_number: account.account_number,
+    property_descriptor: account.property_address,
+    linked_status: link.is_active === false ? "Inactive" : "Linked",
+    linked_date: link.created_at ? link.created_at.toISOString() : null,
+  };
+}
+
+async function ensureUserExists(southAfricanId: string): Promise<boolean> {
+  const user = await prisma.user.findUnique({
+    where: { south_african_id: southAfricanId },
+    select: { south_african_id: true },
+  });
+
+  return Boolean(user);
+}
+
+async function getLinkedAccountsForUser(
+  southAfricanId: string
+): Promise<LinkedAccountSummary[]> {
+  const links = await prisma.accountLink.findMany({
+    where: { south_african_id: southAfricanId },
+    orderBy: { created_at: "desc" },
+    select: {
+      id: true,
+      municipal_account_id: true,
+      is_active: true,
+      created_at: true,
+    },
+  });
+
+  if (links.length === 0) {
+    return [];
+  }
+
+  const municipalAccountIds = links.map((link) => link.municipal_account_id);
+  const accounts = await prisma.account.findMany({
+    where: { account_id: { in: municipalAccountIds } },
+    select: {
+      account_id: true,
+      account_number: true,
+      property_address: true,
+    },
+  });
+
+  const accountById = new Map(
+    accounts.map((account) => [account.account_id, account])
+  );
+
+  return links
+    .map((link) => {
+      const account = accountById.get(link.municipal_account_id);
+      if (!account) {
+        return null;
+      }
+
+      return toLinkedAccountSummary(link, account);
+    })
+    .filter((account): account is LinkedAccountSummary => account !== null);
 }
 
 async function getUserRoles(
@@ -499,11 +592,204 @@ export const logout = async (req: Request, res: Response) => {
   }
 };
 
+export const getLinkedAccounts = async (req: Request, res: Response) => {
+  const southAfricanId = sanitizeText(req.params?.southAfricanId);
+
+  if (!southAfricanId) {
+    return res.status(400).json({ error: "southAfricanId is required" });
+  }
+
+  if (!isValidSouthAfricanId(southAfricanId)) {
+    return res.status(400).json({ error: "Invalid southAfricanId format" });
+  }
+
+  try {
+    const userExists = await ensureUserExists(southAfricanId);
+    if (!userExists) {
+      return res.status(404).json({ error: "User not found" });
+    }
+
+    const linkedAccounts = await getLinkedAccountsForUser(southAfricanId);
+
+    return res.status(200).json({
+      data: linkedAccounts,
+      count: linkedAccounts.length,
+    });
+  } catch (error) {
+    console.error("GET /api/users/:southAfricanId/account-links failed:", error);
+    return res.status(500).json({ error: "Failed to fetch linked accounts" });
+  }
+};
+
+export const createLinkedAccount = async (req: Request, res: Response) => {
+  const southAfricanId = sanitizeText(req.params?.southAfricanId);
+  const municipalAccountNumber = normalizeAccountNumber(
+    req.body?.municipalAccountNumber
+  );
+  const propertyDescriptor = sanitizeText(req.body?.propertyDescriptor);
+
+  if (!southAfricanId) {
+    return res.status(400).json({ error: "southAfricanId is required" });
+  }
+
+  if (!isValidSouthAfricanId(southAfricanId)) {
+    return res.status(400).json({ error: "Invalid southAfricanId format" });
+  }
+
+  if (!municipalAccountNumber || !propertyDescriptor) {
+    return res.status(400).json({
+      error: "municipalAccountNumber and propertyDescriptor are required",
+    });
+  }
+
+  try {
+    const userExists = await ensureUserExists(southAfricanId);
+    if (!userExists) {
+      return res.status(404).json({ error: "User not found" });
+    }
+
+    const createdLink = await prisma.$transaction(async (tx) => {
+      let account = await tx.account.findUnique({
+        where: { account_number: municipalAccountNumber },
+        select: {
+          account_id: true,
+          account_number: true,
+          property_address: true,
+        },
+      });
+
+      if (!account) {
+        // Temporary placeholder account creation until ownership/account verification
+        // integration lands between User and Accounts services.
+        account = await tx.account.create({
+          data: {
+            user_id: 0,
+            property_address: propertyDescriptor,
+            account_number: municipalAccountNumber,
+          },
+          select: {
+            account_id: true,
+            account_number: true,
+            property_address: true,
+          },
+        });
+      }
+
+      const existingLink = await tx.accountLink.findFirst({
+        where: {
+          south_african_id: southAfricanId,
+          municipal_account_id: account.account_id,
+        },
+        select: {
+          id: true,
+          municipal_account_id: true,
+          is_active: true,
+          created_at: true,
+        },
+      });
+
+      if (existingLink) {
+        throw new AccountAlreadyLinkedError("Account already linked");
+      }
+
+      const link = await tx.accountLink.create({
+        data: {
+          south_african_id: southAfricanId,
+          municipal_account_id: account.account_id,
+          is_active: true,
+        },
+        select: {
+          id: true,
+          municipal_account_id: true,
+          is_active: true,
+          created_at: true,
+        },
+      });
+
+      await logAudit(tx, southAfricanId, "ACCOUNT_LINKED", req, {
+        municipalAccountNumber,
+        propertyDescriptor,
+        municipalAccountId: account.account_id,
+      });
+
+      return toLinkedAccountSummary(link, account);
+    });
+
+    return res.status(201).json({
+      message: "Account linked successfully",
+      data: createdLink,
+    });
+  } catch (error: unknown) {
+    if (error instanceof AccountAlreadyLinkedError) {
+      return res.status(409).json({ error: "Account already linked" });
+    }
+
+    console.error("POST /api/users/:southAfricanId/account-links failed:", error);
+    return res.status(500).json({ error: "Failed to link account" });
+  }
+};
+
+export const removeLinkedAccount = async (req: Request, res: Response) => {
+  const southAfricanId = sanitizeText(req.params?.southAfricanId);
+  const linkId = Number(req.params?.linkId);
+
+  if (!southAfricanId) {
+    return res.status(400).json({ error: "southAfricanId is required" });
+  }
+
+  if (!isValidSouthAfricanId(southAfricanId)) {
+    return res.status(400).json({ error: "Invalid southAfricanId format" });
+  }
+
+  if (!Number.isInteger(linkId) || linkId <= 0) {
+    return res.status(400).json({ error: "Invalid linkId parameter" });
+  }
+
+  try {
+    const existingLink = await prisma.accountLink.findFirst({
+      where: {
+        id: linkId,
+        south_african_id: southAfricanId,
+      },
+      select: {
+        id: true,
+        municipal_account_id: true,
+      },
+    });
+
+    if (!existingLink) {
+      return res.status(404).json({ error: "Linked account not found" });
+    }
+
+    await prisma.$transaction(async (tx) => {
+      await tx.accountLink.delete({
+        where: { id: existingLink.id },
+      });
+
+      await logAudit(tx, southAfricanId, "ACCOUNT_UNLINKED", req, {
+        municipalAccountId: existingLink.municipal_account_id,
+        linkId: existingLink.id,
+      });
+    });
+
+    return res.status(200).json({ message: "Linked account removed successfully" });
+  } catch (error) {
+    console.error(
+      "DELETE /api/users/:southAfricanId/account-links/:linkId failed:",
+      error
+    );
+    return res.status(500).json({ error: "Failed to remove linked account" });
+  }
+};
+
 router.get("/", getUsers);
+router.get("/:southAfricanId/account-links", getLinkedAccounts);
 router.post("/register", register);
 router.post("/verify-otp", verifyOtp);
 router.post("/login", login);
+router.post("/:southAfricanId/account-links", createLinkedAccount);
 router.post("/new-token", newToken);
+router.delete("/:southAfricanId/account-links/:linkId", removeLinkedAccount);
 router.delete("/logout", logout);
 router.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
   console.error("Unhandled /api/users error:", err);
