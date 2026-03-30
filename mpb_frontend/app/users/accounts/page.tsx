@@ -2,6 +2,9 @@
 
 import Link from "next/link";
 import React, { useState, useEffect } from "react";
+import { ApiClient } from "@/public/ApiClient/ApiClient";
+
+const apiClient = new ApiClient();
 
 type Account = {
   id: string;
@@ -21,11 +24,8 @@ export default function AccountsPage() {
 
   const fetchAccounts = async () => {
     try {
-      const res = await fetch("http://localhost:3001/api/accounts");
-      if (res.ok) {
-        const data = await res.json();
-        setAccounts(data);
-      }
+      const data = await apiClient.get<Account[]>(`/api/accounts`);
+      setAccounts(data);
     } catch (err) {
       console.error("Failed to fetch accounts", err);
     } finally {
@@ -38,19 +38,11 @@ export default function AccountsPage() {
     if (!newAccountName.trim()) return;
 
     try {
-      const res = await fetch("http://localhost:3001/api/accounts", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: newAccountName.trim() }),
-      });
-      
-      if (res.ok) {
-        const data = await res.json();
-        // Optimistically add to list using new ID, or re-fetch complete list
-        await fetchAccounts();
-        setNewAccountName("");
-        setIsAdding(false);
-      }
+      await apiClient.post(`/api/accounts`, { name: newAccountName.trim() });
+      // this adds to list optimistically using new ID, or re-fetch complete list
+      await fetchAccounts();
+      setNewAccountName("");
+      setIsAdding(false);
     } catch (err) {
       console.error("Failed to create account", err);
     }

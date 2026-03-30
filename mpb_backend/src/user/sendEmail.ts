@@ -8,7 +8,6 @@ export function sendEmail({
     to:string, subject:string, html:string, text:string
 }){
 
-
     return postmarkClient.sendEmail({
         From: process.env.POSTMARK_FROM_EMAIL!,
         To: to,

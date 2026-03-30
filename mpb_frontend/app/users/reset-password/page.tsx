@@ -1,7 +1,61 @@
+"use client";
+
 import Link from "next/link";
-import React from "react";
+import React, { useState } from "react";
+import { useRouter } from "next/navigation";
+
+const API_BASE_URL =
+  process.env.NEXT_PUBLIC_API_BASE_URL ||
+  process.env.NEXT_PUBLIC_API_URL ||
+  "http://localhost:3001";
 
 export default function ResetPasswordPage() {
+  const router = useRouter();
+  const [idNumber, setIdNumber] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  const validateID = (id: string) => {
+    return /^\d{13}$/.test(id);
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError("");
+
+    if (!validateID(idNumber)) {
+      setError("Please enter a valid 13-digit South African ID number.");
+      return;
+    }
+    
+
+    setLoading(true);
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/users/verify-id`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ south_african_id: idNumber }),
+      });
+
+      const data = await res.json();
+
+      if (res.ok && data.can_proceed) {
+        // ID verified, redirect to password reset page
+        router.push(`/users/reset-password/confirm-new-pass?id=${idNumber}`);
+      } else if (res.status === 400) {
+        setError("Invalid ID format. Please check your ID number.");
+      } else if (res.status === 429) {
+        setError("Too many attempts. Please try again later.");
+      } else {
+        setError("ID not found. Please check your ID number and try again.");
+      }
+    } catch (err) {
+      setError("Something went wrong. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <div className="auth-wrapper">
       {/* Left Section (Primary Background) */}
@@ -9,18 +63,12 @@ export default function ResetPasswordPage() {
         <div>
           {/* Logo Assembly */}
           <div className="flex items-center gap-3 mb-16">
-            <div className="auth-logo-badge">
-              M
-            </div>
-            <span className="auth-logo-text">
-              MISP.
-            </span>
+            <div className="auth-logo-badge">M</div>
+            <span className="auth-logo-text">MISP.</span>
           </div>
 
           {/* Account Recovery Badge */}
-          <div className="auth-secure-badge">
-            Account Recovery
-          </div>
+          <div className="auth-secure-badge">Account Recovery</div>
 
           {/* Main Heading & Subtext */}
           <h1 className="auth-title">
@@ -28,11 +76,11 @@ export default function ResetPasswordPage() {
             <br /> your services.
           </h1>
           <p className="auth-subtitle">
-            Don't worry if you've forgotten your
+            Enter your South African ID number to
             <br />
-            password. We'll send you a secure link
+            verify your identity and reset your
             <br />
-            to get you back into the portal quickly.
+            password securely.
           </p>
         </div>
 
@@ -67,9 +115,7 @@ export default function ResetPasswordPage() {
               </div>
             </div>
             <div className="auth-avatar-placeholder">
-              <div className="auth-avatar-counter">
-                +10k
-              </div>
+              <div className="auth-avatar-counter">+10k</div>
             </div>
           </div>
           <span className="auth-avatar-label">Join active residents</span>
@@ -79,30 +125,38 @@ export default function ResetPasswordPage() {
       {/* Right Section (Form) */}
       <div className="auth-form-panel">
         <div className="auth-form-card">
-          <h2 className="auth-heading">
-            Forgot Password?
-          </h2>
+          <h2 className="auth-heading">Forgot Password?</h2>
           <p className="auth-subheading">
-            Enter your email address to receive a secure reset link.
+            Enter your South African ID number to verify your identity.
           </p>
 
-          <form className="space-y-6">
+          <form className="space-y-6" onSubmit={handleSubmit}>
             <div className="space-y-2">
-              <label className="auth-label">
-                Email Address
-              </label>
+              <label className="auth-label">South African ID Number</label>
               <input
-                type="email"
-                placeholder="example@misp.co.za"
+                type="text"
+                placeholder="Enter your 13-digit ID number"
                 className="auth-input"
+                value={idNumber}
+                onChange={(e) => {
+                  setError("");
+                  setIdNumber(e.target.value);
+                }}
+                maxLength={13}
               />
             </div>
+
+            {/* Error Message */}
+            {error && (
+              <p className="text-red-500 text-sm">{error}</p>
+            )}
 
             <button
               type="submit"
               className="auth-btn"
+              disabled={loading}
             >
-              Send Reset Link
+              {loading ? "Verifying..." : "Verify ID"}
             </button>
           </form>
 
@@ -111,8 +165,19 @@ export default function ResetPasswordPage() {
               href="/users/login"
               className="auth-link flex items-center justify-center gap-2"
             >
-              <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                className="h-4 w-4"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M10 19l-7-7m0 0l7-7m-7 7h18"
+                />
               </svg>
               <span>Back to login</span>
             </Link>
@@ -122,3 +187,6 @@ export default function ResetPasswordPage() {
     </div>
   );
 }
+
+
+

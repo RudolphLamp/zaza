@@ -30,6 +30,7 @@ export default function RootLayout({
     "/users/register",
     "/users/reset-password",
     "/users/otp",
+    "/users/reset-password/confirm-new-pass",
   ];
 
   const showSidebar = !noSidebarRoutes.includes(pathname);
