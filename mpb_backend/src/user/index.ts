@@ -1206,6 +1206,11 @@ export const verifyId = async (req: Request, res: Response) => {
       return res.status(404).json({ error: "User with this ID not found", can_proceed: false });
     }
 
+    await logAudit(prisma, southAfricanId, "PASSWORD_RESET_REQUESTED", req, {
+      decription: "User verified their ID to initiate a password reset.",
+      status: "success"
+    });
+    
     return res.status(200).json({
       message:
         "If the ID is registered, you may proceed to set a new password.",
