@@ -1,3 +1,10 @@
+//env paths rerouted
+import dotenv from "dotenv";
+import path from 'path';
+dotenv.config({ path: path.resolve(__dirname, '../../.env.local') });
+dotenv.config({ path: path.resolve(__dirname, '../../../.env') });
+
+
 import { Router, Request, Response, NextFunction } from "express";
 import bcrypt from "bcrypt";
 import jwt, { JwtPayload } from "jsonwebtoken";
@@ -962,12 +969,47 @@ export const requestOtp = async (req: Request, res: Response) => {
 export const login = async (req: Request, res: Response) => {
   const email = sanitizeText(req.body?.email)?.toLowerCase() || null;
   const password = typeof req.body?.password === "string" ? req.body.password : null;
+  //recaptcha
+  const recaptchaToken = sanitizeText(req.body?.recaptchaToken);
 
   if (!email || !password) {
     return res.status(400).json({ error: "email and password are required" });
   }
 
-  if (!isValidEmail(email)) {
+const isRecaptchaEnabled = process.env.ENABLE_RECAPTCHA !== "false";
+if(isRecaptchaEnabled)
+  {
+    const secretKey = process.env.RECAPTCHA_SECRET_KEY;
+
+    if(!recaptchaToken || !secretKey) {
+      return res.status(400).json({ error: "Security verification incomplete." });
+  }
+
+    try {
+      const verifyUrl = `https://www.google.com/recaptcha/api/siteverify`;
+      const googleResponse = await fetch(verifyUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({
+          secret: secretKey,
+          response: recaptchaToken,
+
+        }),
+      });
+
+      const googleData = await googleResponse.json();
+
+      if (!googleData.success) {
+        return res.status(401).json({ error: "reCAPTCHA verification failed. Please try again." });
+      }
+
+    } catch (error) {
+      console.error("reCAPTCHA Service Error:", error);
+      return res.status(500).json({ error: "Security check service unavailable" });
+    }
+  }
+
+   if (!isValidEmail(email)) {
     return res.status(400).json({ error: "Invalid email format" });
   }
 
