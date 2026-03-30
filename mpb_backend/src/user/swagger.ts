@@ -363,6 +363,53 @@ const userSwagger = {
         },
       },
     },
+    "/api/users/activity-history": {
+      get: {
+        tags: ["Users"],
+        summary: "Retrieve user's account activity history",
+        description: "Requires a valid access token. Returns a history of account-related events (e.g., logins, profile updates).",
+        parameters: [
+          {
+            in: "header",
+            name: "Authorization",
+            required: true,
+            schema: { type: "string" },
+            description: "Bearer access token. Example: Bearer <accessToken>",
+          },
+        ],
+        responses: {
+          200: {
+            description: "A list of recent account activities",
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: {
+                    status: { type: "string", example: "success" },
+                    data: {
+                      type: "array",
+                      items: {
+                        type: "object",
+                        properties: {
+                          id: { type: "integer", example: 101 },
+                          action: { type: "string", example: "PROFILE_UPDATE" },
+                          description: { type: "string", example: "Updated contact phone number to 0821234567" },
+                          device: { type: "string", example: "Chrome / Windows 11" },
+                          status: { type: "string", example: "success" },
+                          performedAt: { type: "string", format: "date-time" },
+                        },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+          401: { description: "Unauthorized - Missing or invalid token" },
+          500: { description: "Failed to retrieve activity history" },
+        },
+      },
+    },
 
     "/api/users/get-profile": {
       get: {
