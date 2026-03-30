@@ -427,6 +427,150 @@ const userSwagger = {
       }
     },
 
+    "/api/users/linked": {
+      get: {
+        tags: ["Users"],
+        summary: "Get all linked municipal accounts for authenticated user",
+        parameters: [
+          {
+            in: "header",
+            name: "Authorization",
+            required: true,
+            schema: { type: "string" },
+            description: "Bearer access token",
+          }
+        ],
+        responses: {
+          200: {
+            description: "Linked municipal accounts retrieved",
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: {
+                    success: { type: "boolean", example: true },
+                    data: {
+                      type: "array",
+                      items: {
+                        type: "object",
+                        properties: {
+                          account_id: { type: "number" },
+                          user_id: { type: "number" },
+                          property_address: { type: "string" },
+                          account_number: { type: "string" }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          401: { description: "Unauthorized" },
+          500: { description: "Server error" }
+        }
+      }
+    },
+
+    "/api/users/link": {
+      post: {
+        tags: ["Users"],
+        summary: "Link a municipal account to authenticated user",
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                properties: {
+                  account_id: { type: "number" },
+                  account_number: { type: "string" }
+                },
+                oneOf: [{ required: ["account_id"] }, { required: ["account_number"] }]
+              }
+            }
+          }
+        },
+        parameters: [
+          {
+            in: "header",
+            name: "Authorization",
+            required: true,
+            schema: { type: "string" },
+            description: "Bearer access token",
+          }
+        ],
+        responses: {
+          201: {
+            description: "Account linked successfully",
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: {
+                    success: { type: "boolean", example: true },
+                    message: { type: "string", example: "Municipal account linked successfully" },
+                    data: { type: "object" }
+                  }
+                }
+              }
+            }
+          },
+          200: {
+            description: "Existing link reactivated",
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: {
+                    success: { type: "boolean", example: true },
+                    message: { type: "string", example: "Existing account link reactivated" },
+                    data: { type: "object" }
+                  }
+                }
+              }
+            }
+          },
+          400: { description: "Invalid input" },
+          401: { description: "Unauthorized" },
+          403: { description: "Municipal account is already linked to another user" },
+          404: { description: "Municipal account not found" },
+          409: { description: "Duplicate link" },
+          500: { description: "Server error" }
+        }
+      }
+    },
+
+    "/api/users/unlink/{accountId}": {
+      delete: {
+        tags: ["Users"],
+        summary: "Unlink a previously linked municipal account",
+        parameters: [
+          {
+            in: "header",
+            name: "Authorization",
+            required: true,
+            schema: { type: "string" },
+            description: "Bearer access token",
+          },
+          {
+            in: "path",
+            name: "accountId",
+            required: true,
+            schema: { type: "number" },
+            description: "Municipal account ID to unlink"
+          }
+        ],
+        responses: {
+          200: { description: "Account unlinked successfully" },
+          400: { description: "Invalid accountId parameter" },
+          401: { description: "Unauthorized" },
+          404: { description: "Linked account not found" },
+          500: { description: "Server error" }
+        }
+      }
+    },
+
     "/api/users/update-profile": {
       put: {
         tags: ["Users"],
