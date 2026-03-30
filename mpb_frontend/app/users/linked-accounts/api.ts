@@ -1,6 +1,3 @@
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:3001";
-
 export type LinkedAccount = {
   id: number;
   municipal_account_id: number;
@@ -20,34 +17,43 @@ type LinkedAccountMutationResponse = {
   data: LinkedAccount;
 };
 
-async function parseResponse<T>(response: Response): Promise<T> {
-  const data = await response.json().catch(() => null);
+const STORAGE_PREFIX = "linked_accounts";
 
-  if (!response.ok) {
-    const message =
-      data && typeof data === "object" && "error" in data
-        ? String(data.error)
-        : "Request failed";
-    throw new Error(message);
+function storageKey(southAfricanId: string): string {
+  return `${STORAGE_PREFIX}:${southAfricanId}`;
+}
+
+function readAccounts(southAfricanId: string): LinkedAccount[] {
+  if (typeof window === "undefined") return [];
+
+  try {
+    const raw = localStorage.getItem(storageKey(southAfricanId));
+    if (!raw) return [];
+
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+
+    return parsed as LinkedAccount[];
+  } catch {
+    return [];
   }
+}
 
-  return data as T;
+function writeAccounts(southAfricanId: string, accounts: LinkedAccount[]): void {
+  if (typeof window === "undefined") return;
+  localStorage.setItem(storageKey(southAfricanId), JSON.stringify(accounts));
+}
+
+function delay(ms = 180): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
 export async function getLinkedAccounts(
   southAfricanId: string
 ): Promise<LinkedAccountsResponse> {
-  const response = await fetch(
-    `${API_BASE_URL}/api/users/${southAfricanId}/account-links`,
-    {
-      method: "GET",
-      headers: {
-        "Content-Type": "application/json",
-      },
-    }
-  );
-
-  return parseResponse<LinkedAccountsResponse>(response);
+  await delay();
+  const accounts = readAccounts(southAfricanId);
+  return { data: accounts, count: accounts.length };
 }
 
 export async function createLinkedAccount(
@@ -57,33 +63,52 @@ export async function createLinkedAccount(
     propertyDescriptor: string;
   }
 ): Promise<LinkedAccountMutationResponse> {
-  const response = await fetch(
-    `${API_BASE_URL}/api/users/${southAfricanId}/account-links`,
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(payload),
-    }
+  await delay();
+
+  const current = readAccounts(southAfricanId);
+  const normalizedAccountNumber = payload.municipalAccountNumber.trim();
+
+  const duplicate = current.some(
+    (account) =>
+      account.municipal_account_number.toLowerCase() ===
+      normalizedAccountNumber.toLowerCase()
   );
 
-  return parseResponse<LinkedAccountMutationResponse>(response);
+  if (duplicate) {
+    throw new Error("Account already linked");
+  }
+
+  const created: LinkedAccount = {
+    id: Date.now(),
+    municipal_account_id: Date.now(),
+    municipal_account_number: normalizedAccountNumber,
+    property_descriptor: payload.propertyDescriptor.trim(),
+    linked_status: "Linked",
+    linked_date: new Date().toISOString(),
+  };
+
+  const next = [created, ...current];
+  writeAccounts(southAfricanId, next);
+
+  return {
+    message: "Account linked successfully (frontend placeholder).",
+    data: created,
+  };
 }
 
 export async function removeLinkedAccount(
   southAfricanId: string,
   linkId: number
 ): Promise<{ message: string }> {
-  const response = await fetch(
-    `${API_BASE_URL}/api/users/${southAfricanId}/account-links/${linkId}`,
-    {
-      method: "DELETE",
-      headers: {
-        "Content-Type": "application/json",
-      },
-    }
-  );
+  await delay();
 
-  return parseResponse<{ message: string }>(response);
+  const current = readAccounts(southAfricanId);
+  const next = current.filter((account) => account.id !== linkId);
+
+  if (next.length === current.length) {
+    throw new Error("Linked account not found");
+  }
+
+  writeAccounts(southAfricanId, next);
+  return { message: "Linked account removed (frontend placeholder)." };
 }
