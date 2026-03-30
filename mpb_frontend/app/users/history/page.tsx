@@ -123,123 +123,127 @@ export default function ActivityPage() {
     <>
       {/* Mobile Navbar */}
       <div className="dashboard-mobile-nav">
-          <Link href="/dashboard" className="flex items-center gap-3" aria-label="Back">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              className="h-6 w-6 text-base-content"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-            </svg>
-          </Link>
-          <span className="text-xl font-extrabold tracking-tight text-base-content">History</span>
-          <div className="w-6" />
-        </div>
+        <Link href="/dashboard" className="flex items-center gap-3" aria-label="Back">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            className="h-6 w-6 text-base-content"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M10 19l-7-7m0 0l7-7m-7 7h18"
+            />
+          </svg>
+        </Link>
+        <span className="text-xl font-extrabold tracking-tight text-base-content">Activity</span>
+        <div className="w-6" />
+      </div>
 
-        {/* Page padding - using custom wide paddings instead of constrained dashboard-content-pad */}
-        <div className="p-6 md:px-10 lg:px-12 py-10 w-full max-w-none">
-          {/* Top title */}
-          <header className="mb-8 lg:mb-10">
-            <h1 className="text-4xl md:text-5xl font-extrabold text-base-content tracking-tight">
-              History
-            </h1>
-          </header>
+      {/* Page padding - using custom wide paddings instead of constrained dashboard-content-pad */}
+      <div className="p-6 md:px-10 lg:px-12 py-10 w-full max-w-none">
+        {/* Top title */}
+        <header className="mb-8 lg:mb-10">
+          <h1 className="text-4xl md:text-5xl font-extrabold text-base-content tracking-tight">
+            Activity
+          </h1>
+        </header>
 
-          {/* Two cards */}
-          <div className="grid grid-cols-1 xl:grid-cols-2 gap-8 items-start">
-            {/* Transactions */}
-            <section className="bg-base-100 border border-base-300 rounded-[3rem] p-6 md:p-8 shadow-sm">
-              <h2 className="text-3xl md:text-4xl font-extrabold text-[#2d1c3d] text-center mb-8 tracking-tight">
-                Transactions
-              </h2>
+        {/* single activity card */}
+        <section className="bg-base-100 border border-base-300 rounded-[3rem] p-6 md:p-8 shadow-sm">
+          <h2 className="text-3xl md:text-4xl font-extrabold text-[#2d1c3d] text-center mb-8 tracking-tight">
+            Activity History
+          </h2>
 
-              {/* Header row */}
-              <div className="grid grid-cols-[1fr_auto] gap-8 items-center px-4 md:px-8 mb-4">
-                <div className="text-2xl font-extrabold text-[#2d1c3d] text-left">
-                  Reference
-                </div>
-                <div className="text-2xl font-extrabold text-[#2d1c3d] text-right">
-                  Amount
-                </div>
-              </div>
-
-              <div className="space-y-4">
-                {transactions.map((t, idx) => (
-                  <div
-                    key={t.id}
-                    className={`grid grid-cols-[1fr_auto] gap-6 items-center rounded-full px-4 md:px-6 py-3 ${
-                      idx === 1 ? "bg-base-200/50" : "bg-transparent"
-                    }`}
-                  >
-                    <div className="flex items-center gap-4 min-w-0">
-                      <div className="w-10 h-10 rounded-full bg-[#1c142c] text-white flex items-center justify-center font-extrabold shrink-0">
-                        {t.id}
-                      </div>
-                      <div className="font-extrabold text-[#2d1c3d]">
-                        {t.reference}
-                      </div>
-                    </div>
-
-                    <div className="text-right font-extrabold text-[#2d1c3d] text-lg">
-                      {t.amount}
-                    </div>
-                  </div>
-                ))}
-
-                {/* Placeholder rows */}
-                <div className="h-12 rounded-full bg-base-200/50" />
-                <div className="h-12 rounded-full bg-base-200/50" />
-              </div>
-            </section>
-
-            {/* Account */}
-            <section className="bg-base-100 border border-base-300 rounded-[3rem] p-6 md:p-8 shadow-sm">
-              <h2 className="text-3xl md:text-4xl font-extrabold text-[#2d1c3d] text-center mb-8 tracking-tight">
-                Account
-              </h2>
-
-              {/* Header row */}
-              <div className="grid grid-cols-[1fr_2fr] gap-8 items-center px-4 md:px-8 mb-4">
-                <div className="text-2xl font-extrabold text-[#2d1c3d] text-left">
-                  Change
-                </div>
-                <div className="text-2xl font-extrabold text-[#2d1c3d] text-left">
-                  Device
-                </div>
-              </div>
-
-              <div className="space-y-4">
-                {account.map((a, idx) => (
-                  <div
-                    key={a.id}
-                    className={`grid grid-cols-[1.2fr_2fr] gap-6 items-center rounded-full px-4 md:px-6 py-3 ${
-                      idx === 1 ? "bg-base-200/50" : "bg-transparent"
-                    }`}
-                  >
-                    <div className="flex items-center gap-4 min-w-0">
-                      <div className="w-10 h-10 rounded-full bg-[#1c142c] text-white flex items-center justify-center font-extrabold shrink-0">
-                        {a.id}
-                      </div>
-                      <div className="font-extrabold text-[#2d1c3d]">
-                        {a.change}
-                      </div>
-                    </div>
-
-                    <div className="font-extrabold text-[#2d1c3d] text-lg">
-                      {a.device}
-                    </div>
-                  </div>
-                ))}
-
-                {/* Placeholder rows */}
-                <div className="h-12 rounded-full bg-base-200/50" />
-                <div className="h-12 rounded-full bg-base-200/50" />
-              </div>
-            </section>
+          {/* Header row - responsive columns */}
+          <div className="hidden md:grid grid-cols-[auto_1fr_1.5fr_1.2fr_1fr_auto] gap-6 items-center px-4 md:px-8 mb-4 pb-4 border-b border-base-300">
+            <div className="text-2xl font-extrabold text-[#2d1c3d] w-10"></div>
+            <div className="text-2xl font-extrabold text-[#2d1c3d]">Action</div>
+            <div className="text-2xl font-extrabold text-[#2d1c3d]">Description</div>
+            <div className="text-2xl font-extrabold text-[#2d1c3d]">Date & Time</div>
+            <div className="text-2xl font-extrabold text-[#2d1c3d]">Application</div>
+            <div className="text-2xl font-extrabold text-[#2d1c3d]">Status</div>
           </div>
-        </div>
+
+          {/* activity list */}
+          <div className="space-y-4">
+            {activities.map((activity, idx) => (
+              <div
+                key={activity.id}
+                className={`grid grid-cols-1 md:grid-cols-[auto_1fr_1.5fr_1.2fr_1fr_auto] gap-4 md:gap-6 items-start md:items-center rounded-2xl px-4 md:px-6 py-4 md:py-3 transition-colors ${idx % 2 === 1 ? "bg-base-200/50" : "bg-transparent hover:bg-base-200/30"
+                  }`}
+              >
+                {/* Badge or ID */}
+                <div className="w-10 h-10 rounded-full bg-[#1c142c] text-white flex items-center justify-center font-extrabold shrink-0">
+                  {activity.id}
+                </div>
+
+                {/* Action - for the mobile it shows label + value */}
+                <div className="min-w-0 md:col-auto">
+                  <div className="md:hidden text-sm font-bold text-base-content/50 mb-1">
+                    Action
+                  </div>
+                  <div className="font-extrabold text-[#2d1c3d]">
+                    {formatAction(activity.action)}
+                  </div>
+                </div>
+
+                {/* description */}
+                <div className="min-w-0 md:col-auto">
+                  <div className="md:hidden text-sm font-bold text-base-content/50 mb-1">
+                    Description
+                  </div>
+                  <div className="font-extrabold text-[#2d1c3d] line-clamp-2">
+                    {activity.description}
+                  </div>
+                </div>
+
+                {/* performed at */}
+                <div className="min-w-0 md:col-auto">
+                  <div className="md:hidden text-sm font-bold text-base-content/50 mb-1">
+                    Date & Time
+                  </div>
+                  <div className="font-extrabold text-[#2d1c3d] text-sm md:text-base">
+                    {formatDateTime(activity.performedAt)}
+                  </div>
+                </div>
+
+                {/* application */}
+                <div className="min-w-0 md:col-auto">
+                  <div className="md:hidden text-sm font-bold text-base-content/50 mb-1">
+                    Application
+                  </div>
+                  <div className="font-extrabold text-[#2d1c3d] text-sm md:text-base">
+                    {activity.application}
+                  </div>
+                </div>
+
+                {/* status badge */}
+                <div className="md:col-auto">
+                  {activity.status && (
+                    <span
+                      className={`inline-flex items-center gap-1 px-3 py-1 rounded-full font-bold text-xs md:text-sm ${activity.status === "success"
+                          ? "bg-success/10 text-success"
+                          : activity.status === "pending"
+                            ? "bg-warning/10 text-warning"
+                            : "bg-error/10 text-error"
+                        }`}
+                    >
+                      {activity.status === "success" && "✓"}
+                      {activity.status === "pending" && "⏳"}
+                      {activity.status === "failed" && "✗"}
+                      <span className="capitalize">{activity.status}</span>
+                    </span>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      </div>
     </>
   );
 }
