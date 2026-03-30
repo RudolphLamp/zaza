@@ -271,7 +271,7 @@ export default function LinkedAccountsPage() {
               Linked Accounts
             </h1>
             <p className="text-lg text-base-content/60 font-medium max-w-2xl">
-              Manage the municipal property accounts connected to your profile. This page is structured for API integration while still covering loading, empty, success, and error UX for Demo 2.
+              Manage the municipal property accounts connected to your profile. Review linked properties, add another account, or remove one you no longer want attached to this user profile.
             </p>
           </div>
 
@@ -308,7 +308,7 @@ export default function LinkedAccountsPage() {
                 Municipal Accounts
               </h2>
               <p className="text-base-content/60 font-medium max-w-2xl">
-                Linked account data is now fetched from the user API and the add/remove actions call live backend endpoints.
+                Keep your municipal accounts organized in one place so you can quickly identify each property and its current link status.
               </p>
             </div>
             <button
@@ -405,10 +405,10 @@ export default function LinkedAccountsPage() {
                         </button>
                         <div className="rounded-2xl border border-base-200 bg-base-100/80 px-4 py-3">
                           <p className="text-xs font-bold uppercase tracking-[0.18em] text-base-content/40 mb-1">
-                            Integration State
+                            Account Summary
                           </p>
                           <p className="text-sm font-medium text-base-content/65">
-                            Ready for ownership and verification rules.
+                            Review this linked account before managing billing or property activity.
                           </p>
                         </div>
                       </div>
@@ -471,7 +471,7 @@ export default function LinkedAccountsPage() {
                   Start account linking
                 </h2>
                 <p className="text-base-content/60 font-medium">
-                  Add the municipal account details you want attached to this user profile. Keep the numbers exact so the next integration pass can validate ownership cleanly.
+                  Add the municipal account details you want attached to this user profile. Make sure the account number matches the one shown on the bill or statement.
                 </p>
               </div>
 
@@ -517,7 +517,7 @@ export default function LinkedAccountsPage() {
                     </p>
                   </div>
                   <div className="mt-4 text-xs font-bold text-primary-content/70">
-                    Demo 2 UX: ready for verification rules
+                    Billing statements usually display this near the account summary.
                   </div>
                 </div>
               </div>
@@ -542,10 +542,10 @@ export default function LinkedAccountsPage() {
 
               <div className="rounded-2xl bg-base-200/70 px-4 py-4">
                 <p className="text-xs font-bold uppercase tracking-[0.18em] text-base-content/40 mb-1">
-                  Integration Note
+                  Linking Tip
                 </p>
                 <p className="text-sm font-medium text-base-content/65">
-                  This modal posts directly to the user account-linking endpoint and refreshes the page state locally after a successful mutation.
+                  Add a clear property description so you can easily tell each linked municipal account apart later.
                 </p>
               </div>
 
