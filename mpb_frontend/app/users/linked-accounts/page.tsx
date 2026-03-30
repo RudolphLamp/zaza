@@ -45,6 +45,8 @@ export default function LinkedAccountsPage() {
   const [accounts, setAccounts] = useState<LinkedAccount[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [accountPendingRemoval, setAccountPendingRemoval] =
+    useState<LinkedAccount | null>(null);
   const [formState, setFormState] = useState<LinkFormState>(emptyFormState);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isRemovingId, setIsRemovingId] = useState<string | null>(null);
@@ -140,6 +142,11 @@ export default function LinkedAccountsPage() {
     setFormState(emptyFormState);
   };
 
+  const closeRemoveModal = () => {
+    if (isRemovingId) return;
+    setAccountPendingRemoval(null);
+  };
+
   const openModal = () => {
     setFeedback(null);
     setIsModalOpen(true);
@@ -224,6 +231,7 @@ export default function LinkedAccountsPage() {
     try {
       const response = await removeLinkedAccount(southAfricanId, id);
       setAccounts((current) => current.filter((account) => account.id !== id));
+      setAccountPendingRemoval(null);
       setFeedback({
         type: "success",
         message: response.message,
@@ -357,10 +365,10 @@ export default function LinkedAccountsPage() {
                 return (
                   <article
                     key={account.id}
-                    className="rounded-[2rem] border border-base-200 bg-base-100 p-6 md:p-7 shadow-sm"
+                    className="rounded-[2rem] border border-base-200 bg-gradient-to-br from-base-100 via-base-100 to-base-200/35 p-6 md:p-7 shadow-sm"
                   >
-                    <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
-                      <div>
+                    <div className="flex flex-col gap-6 xl:flex-row xl:items-start xl:justify-between">
+                      <div className="flex-1">
                         <div className="flex flex-wrap items-center gap-3 mb-3">
                           <h3 className="text-2xl font-extrabold text-base-content">
                             {account.property_descriptor}
@@ -369,19 +377,41 @@ export default function LinkedAccountsPage() {
                             {account.linked_status}
                           </span>
                         </div>
-                        <p className="text-base-content/55 font-medium">
-                          Municipal account management entry ready for backend wiring.
+                        <p className="text-base-content/55 font-medium mb-4">
+                          View the municipal account reference, property descriptor, status, and link date in one place.
                         </p>
+
+                        <div className="flex flex-wrap gap-3">
+                          <div className="rounded-full bg-base-200/80 px-4 py-2 text-sm font-bold text-base-content/70">
+                            Municipal ID #{account.municipal_account_id}
+                          </div>
+                          <div className="rounded-full bg-base-200/80 px-4 py-2 text-sm font-bold text-base-content/70">
+                            Linked {formatLinkedDate(account.linked_date)}
+                          </div>
+                        </div>
                       </div>
 
-                      <button
-                        type="button"
-                        onClick={() => handleRemoveAccount(account.id)}
-                        disabled={isRemoving}
-                        className="btn btn-ghost text-error hover:bg-error/10 rounded-full px-5 font-bold self-start"
-                      >
-                        {isRemoving ? "Removing..." : "Unlink / Remove"}
-                      </button>
+                      <div className="flex flex-col sm:flex-row xl:flex-col gap-3 xl:min-w-[220px]">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setFeedback(null);
+                            setAccountPendingRemoval(account);
+                          }}
+                          disabled={isRemoving}
+                          className="btn btn-ghost text-error hover:bg-error/10 rounded-full px-5 font-bold"
+                        >
+                          {isRemoving ? "Removing..." : "Unlink / Remove"}
+                        </button>
+                        <div className="rounded-2xl border border-base-200 bg-base-100/80 px-4 py-3">
+                          <p className="text-xs font-bold uppercase tracking-[0.18em] text-base-content/40 mb-1">
+                            Integration State
+                          </p>
+                          <p className="text-sm font-medium text-base-content/65">
+                            Ready for ownership and verification rules.
+                          </p>
+                        </div>
+                      </div>
                     </div>
 
                     <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4 mt-6">
@@ -431,17 +461,17 @@ export default function LinkedAccountsPage() {
 
       {isModalOpen ? (
         <div className="fixed inset-0 z-[60] bg-neutral/45 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
-          <div className="w-full max-w-2xl rounded-[2rem] bg-base-100 border border-base-200 shadow-2xl p-6 md:p-8">
-            <div className="flex items-start justify-between gap-4 mb-6">
-              <div>
-                <p className="text-sm font-bold uppercase tracking-[0.2em] text-base-content/40 mb-2">
+          <div className="w-full max-w-2xl rounded-[2rem] bg-gradient-to-br from-base-100 via-base-100 to-base-200/50 border border-base-200 shadow-2xl p-6 md:p-8">
+            <div className="flex items-start justify-between gap-4 mb-8">
+              <div className="max-w-xl">
+                <p className="text-sm font-bold uppercase tracking-[0.2em] text-base-content/40 mb-3">
                   Link New Account
                 </p>
-                <h2 className="text-3xl font-extrabold text-base-content mb-2">
+                <h2 className="text-3xl font-extrabold text-base-content mb-3">
                   Start account linking
                 </h2>
                 <p className="text-base-content/60 font-medium">
-                  Capture the municipal account number and property descriptor now. The submit flow is shaped so API integration can slot in without redesigning the UI.
+                  Add the municipal account details you want attached to this user profile. Keep the numbers exact so the next integration pass can validate ownership cleanly.
                 </p>
               </div>
 
@@ -458,22 +488,38 @@ export default function LinkedAccountsPage() {
             </div>
 
             <form onSubmit={handleLinkAccount} className="space-y-5">
-              <div className="space-y-2">
-                <label className="text-sm font-bold text-base-content/80 px-1">
-                  Municipal Account Number
-                </label>
-                <input
-                  type="text"
-                  value={formState.municipalAccountNumber}
-                  onChange={(event) =>
-                    setFormState((current) => ({
-                      ...current,
-                      municipalAccountNumber: event.target.value,
-                    }))
-                  }
-                  placeholder="e.g. ACC-20458193"
-                  className="input bg-base-200 border-none w-full rounded-2xl focus:outline-none focus:ring-2 focus:ring-primary/50 text-base-content px-6 font-bold h-14 shadow-inner"
-                />
+              <div className="grid gap-5 md:grid-cols-[1.1fr,0.9fr]">
+                <div className="space-y-2">
+                  <label className="text-sm font-bold text-base-content/80 px-1">
+                    Municipal Account Number
+                  </label>
+                  <input
+                    type="text"
+                    value={formState.municipalAccountNumber}
+                    onChange={(event) =>
+                      setFormState((current) => ({
+                        ...current,
+                        municipalAccountNumber: event.target.value,
+                      }))
+                    }
+                    placeholder="e.g. ACC-20458193"
+                    className="input bg-base-200 border-none w-full rounded-2xl focus:outline-none focus:ring-2 focus:ring-primary/50 text-base-content px-6 font-bold h-14 shadow-inner"
+                  />
+                </div>
+
+                <div className="rounded-[1.5rem] bg-primary text-primary-content p-5 flex flex-col justify-between">
+                  <div>
+                    <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary-content/70 mb-2">
+                      What To Enter
+                    </p>
+                    <p className="text-sm font-medium leading-6 text-primary-content/90">
+                      Use the municipal account number from the resident's bill or statement.
+                    </p>
+                  </div>
+                  <div className="mt-4 text-xs font-bold text-primary-content/70">
+                    Demo 2 UX: ready for verification rules
+                  </div>
+                </div>
               </div>
 
               <div className="space-y-2">
@@ -494,7 +540,7 @@ export default function LinkedAccountsPage() {
                 />
               </div>
 
-              <div className="rounded-2xl bg-base-200/70 px-4 py-3">
+              <div className="rounded-2xl bg-base-200/70 px-4 py-4">
                 <p className="text-xs font-bold uppercase tracking-[0.18em] text-base-content/40 mb-1">
                   Integration Note
                 </p>
@@ -521,6 +567,64 @@ export default function LinkedAccountsPage() {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      ) : null}
+
+      {accountPendingRemoval ? (
+        <div className="fixed inset-0 z-[70] bg-neutral/55 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+          <div className="w-full max-w-xl rounded-[2rem] bg-base-100 border border-base-200 shadow-2xl p-6 md:p-8">
+            <div className="flex items-start gap-4 mb-6">
+              <div className="w-12 h-12 rounded-2xl bg-error/10 text-error flex items-center justify-center shrink-0">
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-7.938 4h15.876c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L2.34 16c-.77 1.333.192 3 1.732 3z" />
+                </svg>
+              </div>
+              <div>
+                <p className="text-sm font-bold uppercase tracking-[0.2em] text-base-content/40 mb-2">
+                  Confirm Unlink
+                </p>
+                <h2 className="text-3xl font-extrabold text-base-content mb-2">
+                  Remove linked account?
+                </h2>
+                <p className="text-base-content/60 font-medium">
+                  This will remove <span className="font-bold text-base-content">{accountPendingRemoval.municipal_account_number}</span> from this profile.
+                </p>
+              </div>
+            </div>
+
+            <div className="rounded-[1.5rem] bg-base-200/70 px-5 py-4 mb-6">
+              <p className="text-xs font-bold uppercase tracking-[0.18em] text-base-content/40 mb-2">
+                Account To Remove
+              </p>
+              <p className="text-lg font-extrabold text-base-content mb-1">
+                {accountPendingRemoval.property_descriptor}
+              </p>
+              <p className="text-sm font-medium text-base-content/65">
+                {accountPendingRemoval.municipal_account_number}
+              </p>
+            </div>
+
+            <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-3">
+              <button
+                type="button"
+                onClick={closeRemoveModal}
+                disabled={isRemovingId === String(accountPendingRemoval.id)}
+                className="btn btn-ghost rounded-full px-6 font-bold"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => handleRemoveAccount(accountPendingRemoval.id)}
+                disabled={isRemovingId === String(accountPendingRemoval.id)}
+                className="btn btn-error rounded-full px-7 font-bold text-error-content"
+              >
+                {isRemovingId === String(accountPendingRemoval.id)
+                  ? "Removing..."
+                  : "Confirm Unlink"}
+              </button>
+            </div>
           </div>
         </div>
       ) : null}
