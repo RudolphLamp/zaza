@@ -1388,7 +1388,7 @@ const getLinkedAccounts = async (req: Request, res: Response) => {
     return res.status(200).json({ success: true, data: linkedAccounts });
   } catch (err) {
     console.error("GET /api/users/linked failed:", err);
-    return res.status(500).json({ success: false, error: (err as Error).message });
+    return res.status(500).json({ success: false, error: "Failed to fetch linked accounts" });
   }
 };
 
@@ -1417,6 +1417,21 @@ const linkMunicipalAccount = async (req: Request, res: Response) => {
 
     if (!account) {
       return res.status(404).json({ success: false, error: "Municipal account not found" });
+    }
+
+    const claimedByAnotherUser = await prisma.accountLink.findFirst({
+      where: {
+        municipal_account_id: account.account_id,
+        is_active: true,
+        south_african_id: { not: southAfricanId },
+      },
+    });
+
+    if (claimedByAnotherUser) {
+      return res.status(403).json({
+        success: false,
+        error: "This municipal account is already linked to another user",
+      });
     }
 
     const existingLink = await prisma.accountLink.findFirst({
@@ -1458,7 +1473,7 @@ const linkMunicipalAccount = async (req: Request, res: Response) => {
     });
   } catch (err) {
     console.error("POST /api/users/link failed:", err);
-    return res.status(500).json({ success: false, error: (err as Error).message });
+    return res.status(500).json({ success: false, error: "Failed to link municipal account" });
   }
 };
 
@@ -1492,7 +1507,7 @@ const unlinkMunicipalAccount = async (req: Request, res: Response) => {
     return res.status(200).json({ success: true, message: "Account unlinked successfully" });
   } catch (err) {
     console.error("DELETE /api/users/unlink/:accountId failed:", err);
-    return res.status(500).json({ success: false, error: (err as Error).message });
+    return res.status(500).json({ success: false, error: "Failed to unlink municipal account" });
   }
 };
 

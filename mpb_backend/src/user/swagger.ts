@@ -533,6 +533,7 @@ const userSwagger = {
           },
           400: { description: "Invalid input" },
           401: { description: "Unauthorized" },
+          403: { description: "Municipal account is already linked to another user" },
           404: { description: "Municipal account not found" },
           409: { description: "Duplicate link" },
           500: { description: "Server error" }
@@ -564,7 +565,6 @@ const userSwagger = {
           200: { description: "Account unlinked successfully" },
           400: { description: "Invalid accountId parameter" },
           401: { description: "Unauthorized" },
-          403: { description: "Forbidden - not account owner" },
           404: { description: "Linked account not found" },
           500: { description: "Server error" }
         }
