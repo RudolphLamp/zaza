@@ -6,6 +6,7 @@ import { prisma } from "../prisma";
 import { authenticateAccessToken } from "./auth";
 import { sendEmail } from "./sendEmail";
 import { generateEmailHTML, generateEmailText } from './emailTemplate';
+import { getUserActivityHistory } from "./ActivityHandlers";
 
 const router = Router();
 
@@ -1361,6 +1362,7 @@ router.get("/", authenticateAccessToken, getUsers);
 router.get("/admin/list", authenticateAccessToken, getAdminUsers);
 router.patch("/admin/:southAfricanId/role", authenticateAccessToken, updateUserRoleAsAdmin);
 router.patch("/admin/:southAfricanId/status", authenticateAccessToken, updateUserStatusAsAdmin);
+router.get("/activity-history", authenticateAccessToken, getUserActivityHistory);
 router.get("/get-profile", authenticateAccessToken, getProfile);
 router.put("/update-profile", authenticateAccessToken, updateProfile);
 router.post("/register", register);
