@@ -317,4 +317,25 @@ describe("User integration tests", () => {
       expect(afterCount).toBe(beforeCount);
     });
   });
+
+  describe("Account activity endpoint", () => {
+    it("should return 200 and a paginated list of activities for an authenticated user", async() => {
+      const {user, token} = await createAndLoginUser();
+      await prisma.auditLog.create({
+        data: {
+          south_african_id: user.south_african_id,
+          action: "MANUAL_TEST_EVENT",
+          details: { description: "Testing the activity endpoint"},
+        },
+      });
+
+      const response = await request(app).get('/api/users/activity-history?limit=5').set('Authorization', `Bearer ${token}`);
+      
+      expect(response.status).toBe(200);
+      expect(response.body.status).toBe("success");
+      expect(Array.isArray(response.body.data)).toBe(true);
+      expect(response.body.data.length).toBeGreaterThanOrEqual(1);
+    });
+
+  });
 });
