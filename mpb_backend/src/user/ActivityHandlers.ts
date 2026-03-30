@@ -3,12 +3,12 @@ import {prisma} from '../prisma'
 
 export const getUserActivityHistory = async (req: Request, res: Response) => {
     try {
-        const auth = (req as any).auth;
-        if (!auth) {
-        return res.status(401).json({ error: "Missing or invalid Authorization header" });
-        }
+    const auth = (req as any).auth || (req as any).user;
+    if (!auth) {
+      return res.status(401).json({ error: "Missing or invalid Authorization header" });
+    }
 
-        const southAfricanId = auth.userId;
+    const southAfricanId = auth.sub;
 
         const logs = await prisma.auditLog.findMany({
             where: {south_african_id: southAfricanId},
