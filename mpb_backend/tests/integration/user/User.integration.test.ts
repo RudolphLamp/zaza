@@ -336,6 +336,11 @@ describe("User integration tests", () => {
       expect(Array.isArray(response.body.data)).toBe(true);
       expect(response.body.data.length).toBeGreaterThanOrEqual(1);
     });
-
+    
+    it("should return 401 if no token is provided", async() => {
+      const response = await request(app).get('api/users/activity-history');
+      expect(response.status).toBe(401);
+      expect(response.body.error).toBeDefined();
+    })
   });
 });
