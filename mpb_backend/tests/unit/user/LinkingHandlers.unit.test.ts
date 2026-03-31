@@ -316,3 +316,50 @@ describe("Linking handlers unit tests", () => {
                 },
             });
         });
+
+                it("returns 201 when a new municipal account is linked successfully", async () => {
+            const req = createAuthenticatedReq({
+                body: { account_id: 101 },
+            });
+            const res = createMockRes();
+
+            const account = {
+                account_id: 101,
+                account_number: "ACC101",
+            };
+
+            const newLink = {
+                id: 4,
+                south_african_id: "9001015001081",
+                municipal_account_id: 101,
+                is_active: true,
+            };
+
+            mockPrisma.account.findUnique.mockResolvedValue(account);
+
+            mockPrisma.accountLink.findFirst
+                .mockResolvedValueOnce(null)
+                .mockResolvedValueOnce(null);
+
+            mockPrisma.accountLink.create.mockResolvedValue(newLink);
+
+            await linkMunicipalAccount(req, res);
+
+            expect(mockPrisma.accountLink.create).toHaveBeenCalledWith({
+                data: {
+                    south_african_id: "9001015001081",
+                    municipal_account_id: 101,
+                    is_active: true,
+                },
+            });
+
+                        expect(res.status).toHaveBeenCalledWith(201);
+            expect(res.json).toHaveBeenCalledWith({
+                success: true,
+                message: "Municipal account linked successfully",
+                data: {
+                    link: newLink,
+                    account,
+                },
+            });
+        });
