@@ -213,3 +213,75 @@ describe("Activity transaction handlers unit tests", () => {
                 ],
             });
         });
+
+                it("returns failed status when action includes FAILED", async () => {
+            const req = createAuthenticatedReq();
+            const res = createMockRes();
+
+            mockPrisma.user.findUnique.mockResolvedValue({
+                first_name: "Sarah",
+                last_name: "Mbeki",
+            });
+
+            mockPrisma.auditLog.findMany.mockResolvedValue([
+                {
+                    audit_id: 6,
+                    action: "USER_LOGIN_FAILED",
+                    details: {},
+                    created_at: new Date("2026-03-31T15:00:00.000Z"),
+                },
+            ]);
+
+            await getUserActivityHistory(req, res);
+
+            expect(res.json).toHaveBeenCalledWith({
+                status: "success",
+                data: [
+                    {
+                        id: 6,
+                        action: "USER_LOGIN_FAILED",
+                        description: "Account activity recorded",
+                        performedAt: "2026-03-31T15:00:00.000Z",
+                        actor: "Sarah Mbeki",
+                        status: "failed",
+                    },
+                ],
+            });
+        });
+
+        it("returns failed status when details.status indicates failure", async () => {
+            const req = createAuthenticatedReq();
+            const res = createMockRes();
+
+            mockPrisma.user.findUnique.mockResolvedValue({
+                first_name: "Sarah",
+                last_name: "Mbeki",
+            });
+
+            mockPrisma.auditLog.findMany.mockResolvedValue([
+                {
+                    audit_id: 7,
+                    action: "USER_LOGIN",
+                    details: {
+                        status: "failed",
+                    },
+                    created_at: new Date("2026-03-31T16:00:00.000Z"),
+                },
+            ]);
+
+            await getUserActivityHistory(req, res);
+
+            expect(res.json).toHaveBeenCalledWith({
+                status: "success",
+                data: [
+                    {
+                        id: 7,
+                        action: "USER_LOGIN",
+                        description: "User logged in",
+                        performedAt: "2026-03-31T16:00:00.000Z",
+                        actor: "Sarah Mbeki",
+                        status: "failed",
+                    },
+                ],
+            });
+        });
