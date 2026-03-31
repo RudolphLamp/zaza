@@ -400,3 +400,42 @@ describe("Linking handlers unit tests", () => {
                 error: "Unauthorized",
             });
         });
+
+                it("returns 400 for invalid accountId parameter", async () => {
+            const req = createAuthenticatedReq({
+                params: { accountId: "abc" },
+            });
+            const res = createMockRes();
+
+            await unlinkMunicipalAccount(req, res);
+
+            expect(res.status).toHaveBeenCalledWith(400);
+            expect(res.json).toHaveBeenCalledWith({
+                success: false,
+                error: "Invalid accountId parameter",
+            });
+        });
+
+        it("returns 404 when linked account is not found", async () => {
+            const req = createAuthenticatedReq({
+                params: { accountId: "101" },
+            });
+            const res = createMockRes();
+
+            mockPrisma.accountLink.findFirst.mockResolvedValue(null);
+
+            await unlinkMunicipalAccount(req, res);
+
+            expect(mockPrisma.accountLink.findFirst).toHaveBeenCalledWith({
+                where: {
+                    municipal_account_id: 101,
+                    south_african_id: "9001015001081",
+                },
+            });
+
+            expect(res.status).toHaveBeenCalledWith(404);
+            expect(res.json).toHaveBeenCalledWith({
+                success: false,
+                error: "Linked account not found",
+            });
+        });
