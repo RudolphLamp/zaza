@@ -193,3 +193,20 @@ describe("Linking handlers unit tests", () => {
                 error: "Municipal account not found",
             });
         });
+
+                it("returns 404 when municipal account is not found by account_number", async () => {
+            const req = createAuthenticatedReq({
+                body: { account_number: "ACC123" },
+            });
+            const res = createMockRes();
+
+            mockPrisma.account.findUnique.mockResolvedValue(null);
+
+            await linkMunicipalAccount(req, res);
+
+            expect(mockPrisma.account.findUnique).toHaveBeenCalledWith({
+                where: { account_number: "ACC123" },
+            });
+
+            expect(res.status).toHaveBeenCalledWith(404);
+        });
