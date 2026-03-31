@@ -14,3 +14,13 @@ const mockPrisma: any = {
         findUnique: jest.fn(),
     },
 };
+
+jest.mock("../../../src/prisma", () => ({
+    prisma: mockPrisma,
+}));
+
+const {
+    getLinkedAccounts,
+    linkMunicipalAccount,
+    unlinkMunicipalAccount,
+} = require("../../../src/user");
