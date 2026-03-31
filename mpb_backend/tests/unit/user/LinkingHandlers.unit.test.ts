@@ -157,3 +157,18 @@ describe("Linking handlers unit tests", () => {
                 error: "Unauthorized",
             });
         });
+
+                it("returns 400 when neither account_id nor account_number is provided", async () => {
+            const req = createAuthenticatedReq({
+                body: {},
+            });
+            const res = createMockRes();
+
+            await linkMunicipalAccount(req, res);
+
+            expect(res.status).toHaveBeenCalledWith(400);
+            expect(res.json).toHaveBeenCalledWith({
+                success: false,
+                error: "Missing required field. Provide account_id or account_number",
+            });
+        });
