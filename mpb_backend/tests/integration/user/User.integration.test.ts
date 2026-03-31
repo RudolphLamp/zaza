@@ -317,4 +317,70 @@ describe("User integration tests", () => {
       expect(afterCount).toBe(beforeCount);
     });
   });
+
+  describe("Account activity endpoint", () => {
+    it("should return only authenticated user's account-activity events with required fields", async () => {
+      const { user, token } = await createAndLoginUser();
+      const otherUser = await createUser({
+        south_african_id: "9901015001081",
+        email: "other.activity.user@example.com",
+      });
+
+      await prisma.auditLog.createMany({
+        data: [
+          {
+            south_african_id: user.south_african_id,
+            action: "USER_LOGIN",
+            details: { description: "Login completed" },
+          },
+          {
+            south_african_id: user.south_african_id,
+            action: "MANUAL_TEST_EVENT",
+            details: { description: "Should be filtered out" },
+          },
+          {
+            south_african_id: otherUser.south_african_id,
+            action: "USER_PASSWORD_RESET",
+            details: { description: "Other user event" },
+          },
+        ],
+      });
+
+      const response = await request(app)
+        .get("/api/users/activity-history?limit=10")
+        .set("Authorization", `Bearer ${token}`);
+
+      expect(response.status).toBe(200);
+      expect(response.body.status).toBe("success");
+      expect(Array.isArray(response.body.data)).toBe(true);
+      expect(response.body.data.length).toBeGreaterThan(0);
+
+      const item = response.body.data[0];
+      expect(item).toHaveProperty("id");
+      expect(item).toHaveProperty("action");
+      expect(item).toHaveProperty("description");
+      expect(item).toHaveProperty("performedAt");
+      expect(item).not.toHaveProperty("application");
+      expect(["USER_LOGIN", "USER_LOGOUT", "USER_PASSWORD_RESET", "USER_REGISTERED", "USER_REGISTERED_AND_VERIFIED", "USER_LOGIN_VIA_OTP", "USER_PROFILE_UPDATED", "ACCOUNT_LINKED", "ACCOUNT_UNLINKED", "ADMIN_USER_ROLE_CHANGED", "ADMIN_USER_STATUS_CHANGED"]).toContain(item.action);
+
+      const actions = response.body.data.map((entry: { action: string }) => entry.action);
+      expect(actions).not.toContain("MANUAL_TEST_EVENT");
+      expect(response.body.data.some((entry: { description: string }) => entry.description === "Other user event")).toBe(false);
+
+      response.body.data.forEach((entry: { actor?: string; status?: string }) => {
+        if (entry.actor !== undefined) {
+          expect(typeof entry.actor).toBe("string");
+        }
+        if (entry.status !== undefined) {
+          expect(["ok", "failed"]).toContain(entry.status);
+        }
+      });
+    });
+
+    it("should return 401 if no token is provided", async () => {
+      const response = await request(app).get("/api/users/activity-history");
+      expect(response.status).toBe(401);
+      expect(response.body.error).toBeDefined();
+    });
+  });
 });

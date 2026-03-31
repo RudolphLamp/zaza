@@ -6,6 +6,7 @@ import { prisma } from "../prisma";
 import { authenticateAccessToken, AuthenticatedRequest } from "./auth";
 import { sendEmail } from "./sendEmail";
 import { generateEmailHTML, generateEmailText } from './emailTemplate';
+import { getUserActivityHistory } from "./ActivityHandlers";
 
 const router = Router();
 
@@ -1205,6 +1206,11 @@ export const verifyId = async (req: Request, res: Response) => {
       return res.status(404).json({ error: "User with this ID not found", can_proceed: false });
     }
 
+    await logAudit(prisma, southAfricanId, "PASSWORD_RESET_REQUESTED", req, {
+      decription: "User verified their ID to initiate a password reset.",
+      status: "success"
+    });
+    
     return res.status(200).json({
       message:
         "If the ID is registered, you may proceed to set a new password.",
@@ -1331,6 +1337,18 @@ export const updateProfile = async (req: Request, res: Response) => {
         phone_number: true,
         home_address: true,
       },
+    });
+
+    await logAudit(prisma, southAfricanId, "PROFILE_UPDATE", req, {
+      description: "User updated their profile",
+      status: "success",
+      updatedFields: {
+        ...(firstName !== null ? { first_name: true } : {}),
+        ...(lastName !== null ? { last_name: true } : {}),
+        ...(email !== null ? { email: true } : {}),
+        ...(phoneNumber !== null ? { phone_number: true } : {}),
+        ...(homeAddress !== null ? { home_address: true } : {}),
+      }
     });
 
     return res.status(200).json({
@@ -1515,6 +1533,7 @@ router.get("/", authenticateAccessToken, getUsers);
 router.get("/admin/list", authenticateAccessToken, getAdminUsers);
 router.patch("/admin/:southAfricanId/role", authenticateAccessToken, updateUserRoleAsAdmin);
 router.patch("/admin/:southAfricanId/status", authenticateAccessToken, updateUserStatusAsAdmin);
+router.get("/activity-history", authenticateAccessToken, getUserActivityHistory);
 router.get("/get-profile", authenticateAccessToken, getProfile);
 router.put("/update-profile", authenticateAccessToken, updateProfile);
 router.post("/register", register);

@@ -363,6 +363,69 @@ const userSwagger = {
         },
       },
     },
+    "/api/users/activity-history": {
+      get: {
+        tags: ["Users"],
+        summary: "Retrieve user's account activity history",
+        description:
+          "Requires a valid access token. Returns account-related activity items for the authenticated user only.",
+        parameters: [
+          {
+            in: "header",
+            name: "Authorization",
+            required: true,
+            schema: { type: "string" },
+            description: "Bearer access token. Example: Bearer <accessToken>",
+          },
+          {
+            in: "query",
+            name: "limit",
+            required: false,
+            schema: { type: "integer", minimum: 1, maximum: 50, default: 20 },
+            description: "Maximum number of activity items to return",
+          },
+          {
+            in: "query",
+            name: "skip",
+            required: false,
+            schema: { type: "integer", minimum: 0, default: 0 },
+            description: "Number of activity items to skip",
+          },
+        ],
+        responses: {
+          200: {
+            description: "A list of recent account activities",
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: {
+                    status: { type: "string", example: "success" },
+                    data: {
+                      type: "array",
+                      items: {
+                        type: "object",
+                        required: ["id", "action", "description", "performedAt"],
+                        properties: {
+                          id: { type: "integer", example: 101 },
+                          action: { type: "string", example: "PROFILE_UPDATED" },
+                          description: { type: "string", example: "Profile details were updated" },
+                          performedAt: { type: "string", format: "date-time", example: "2026-03-30T10:15:00.000Z"},
+                          actor: { type: "string", example: "Jane Doe" },
+                          status: { type: "string", enum: ["ok", "failed"], example: "ok" },
+                        },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+          401: { description: "Unauthorized - Missing or invalid token" },
+          500: { description: "Failed to retrieve activity history" },
+        },
+      },
+    },
 
     "/api/users/get-profile": {
       get: {
