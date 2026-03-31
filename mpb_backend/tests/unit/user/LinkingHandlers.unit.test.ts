@@ -122,3 +122,22 @@ describe("Linking handlers unit tests", () => {
                 ],
             });
         });
+
+                it("returns 500 when fetching linked accounts fails", async () => {
+            const req = createAuthenticatedReq();
+            const res = createMockRes();
+            const errorSpy = jest.spyOn(console, "error").mockImplementation(() => {});
+
+            mockPrisma.accountLink.findMany.mockRejectedValue(new Error("DB failure"));
+
+            await getLinkedAccounts(req, res);
+
+            expect(res.status).toHaveBeenCalledWith(500);
+            expect(res.json).toHaveBeenCalledWith({
+                success: false,
+                error: "Failed to fetch linked accounts",
+            });
+
+            errorSpy.mockRestore();
+        });
+    });
