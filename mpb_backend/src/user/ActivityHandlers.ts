@@ -31,7 +31,7 @@ export const getUserActivityHistory = async (req: Request, res: Response) => {
                 description: details.description || "System action",
                 performedAt: log.created_at,
                 actor: isAdminAction? "Admin" : "You",
-                status: details.status? details.status : "success",
+                status: details.status? details.status : "success", //added this for the closure message
             };
         });
 
