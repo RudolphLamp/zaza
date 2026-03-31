@@ -105,3 +105,53 @@ describe("Activity transaction handlers unit tests", () => {
                 data: [],
             });
         });
+
+                it("returns 200 with formatted activity history using defaults", async () => {
+            const req = createAuthenticatedReq();
+            const res = createMockRes();
+
+            mockPrisma.user.findUnique.mockResolvedValue({
+                first_name: "Sarah",
+                last_name: "Mbeki",
+            });
+
+            mockPrisma.auditLog.findMany.mockResolvedValue([
+                {
+                    audit_id: 1,
+                    action: "USER_LOGIN",
+                    details: {},
+                    created_at: new Date("2026-03-31T10:00:00.000Z"),
+                },
+                {
+                    audit_id: 2,
+                    action: "ACCOUNT_LINKED",
+                    details: null,
+                    created_at: new Date("2026-03-31T11:00:00.000Z"),
+                },
+            ]);
+
+            await getUserActivityHistory(req, res);
+
+            expect(res.status).toHaveBeenCalledWith(200);
+            expect(res.json).toHaveBeenCalledWith({
+                status: "success",
+                data: [
+                    {
+                        id: 1,
+                        action: "USER_LOGIN",
+                        description: "User logged in",
+                        performedAt: "2026-03-31T10:00:00.000Z",
+                        actor: "Sarah Mbeki",
+                        status: "ok",
+                    },
+                    {
+                        id: 2,
+                        action: "ACCOUNT_LINKED",
+                        description: "A municipal account was linked",
+                        performedAt: "2026-03-31T11:00:00.000Z",
+                        actor: "Sarah Mbeki",
+                        status: "ok",
+                    },
+                ],
+            });
+        });
