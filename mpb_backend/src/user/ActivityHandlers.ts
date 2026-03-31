@@ -24,14 +24,14 @@ export const getUserActivityHistory = async (req: Request, res: Response) => {
 
         const formattedActivity = logs.map((log) => {
             const details = typeof log.details === "string" ? JSON.parse(log.details) : (log.details as any) || {};
-
+            const isAdminAction = log.action.startsWith("ADMIN_") || details.actor === "Admin";
             return {
                 id: log.audit_id,
                 action: log.action,
-                description: details.description || details.note || "System action",
-                device: details.userAgent || details.device || "Unknown Device",
-                status: details.status || "success",
+                description: details.description || "System action",
                 performedAt: log.created_at,
+                actor: isAdminAction? "Admin" : "You",
+                status: details.status? details.status : "success",
             };
         });
 
