@@ -141,3 +141,19 @@ describe("Linking handlers unit tests", () => {
             errorSpy.mockRestore();
         });
     });
+
+     describe("POST /api/users/link -> linkMunicipalAccount", () => {
+        it("returns 401 when user is unauthorized", async () => {
+            const req = createUnauthenticatedReq({
+                body: { account_id: 101 },
+            });
+            const res = createMockRes();
+
+            await linkMunicipalAccount(req, res);
+
+            expect(res.status).toHaveBeenCalledWith(401);
+            expect(res.json).toHaveBeenCalledWith({
+                success: false,
+                error: "Unauthorized",
+            });
+        });
