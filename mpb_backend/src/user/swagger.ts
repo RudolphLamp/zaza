@@ -367,7 +367,8 @@ const userSwagger = {
       get: {
         tags: ["Users"],
         summary: "Retrieve user's account activity history",
-        description: "Requires a valid access token. Returns a history of account-related events (e.g., logins, profile updates).",
+        description:
+          "Requires a valid access token. Returns account-related activity items for the authenticated user only.",
         parameters: [
           {
             in: "header",
@@ -375,6 +376,20 @@ const userSwagger = {
             required: true,
             schema: { type: "string" },
             description: "Bearer access token. Example: Bearer <accessToken>",
+          },
+          {
+            in: "query",
+            name: "limit",
+            required: false,
+            schema: { type: "integer", minimum: 1, maximum: 50, default: 20 },
+            description: "Maximum number of activity items to return",
+          },
+          {
+            in: "query",
+            name: "skip",
+            required: false,
+            schema: { type: "integer", minimum: 0, default: 0 },
+            description: "Number of activity items to skip",
           },
         ],
         responses: {
@@ -390,13 +405,14 @@ const userSwagger = {
                       type: "array",
                       items: {
                         type: "object",
+                        required: ["id", "action", "description", "performedAt"],
                         properties: {
-                          id: { type: "string-or-number", example: 101 },
+                          id: { type: "integer", example: 101 },
                           action: { type: "string", example: "PROFILE_UPDATED" },
                           description: { type: "string", example: "Profile details were updated" },
                           performedAt: { type: "string", format: "date-time", example: "2026-03-30T10:15:00.000Z"},
-                          actor: {type: "string", example: "Admin"},
-                          status: {type: "string", example: "success"}
+                          actor: { type: "string", example: "Jane Doe" },
+                          status: { type: "string", enum: ["ok", "failed"], example: "ok" },
                         },
                       },
                     },
