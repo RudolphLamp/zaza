@@ -136,41 +136,6 @@ const auditLogs = [
     action: "USER_SEEDED",
     details: { note: "Seeded demo admin" },
   },
-  { 
-    south_african_id: "9001015001081", 
-    action: "USER_REGISTERED", 
-    details: { 
-      ip: "::ffff:127.0.0.1", 
-      email: "sarah.m@email.co.za", 
-      userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/122.0.0.0" 
-    } 
-  },
-  {
-    south_african_id: "9001015001081",
-    action: "ACCOUNT_LINKED",
-    details: { description: "Linked municipal account #1", device: "System", status: "success" }
-  },
-  {
-    south_african_id: "9001015001081",
-    action: "PROFILE_UPDATE",
-    details: { description: "Updated phone number to 0821234567", device: "iPhone 17", status: "success" }
-  },
-  {
-    south_african_id: "9001015001081",
-    action: "PASSWORD_CHANGE",
-    details: { description: "Password successfully updated", device: "Chrome/Windows 10", status: "success" }
-  },
-  { 
-    south_african_id: "9001015001081", 
-    action: "USER_LOGIN_VIA_OTP", 
-    details: { 
-      ip: "::ffff:127.0.0.1", 
-      email: "sarah.m@email.co.za", 
-      roles: ["Resident"], 
-      purpose: "LOGIN", 
-      userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) Safari/605.1.15" 
-    } 
-  },
 ] as const;
 
 export async function seedPermissionsAndRoles(prisma: PrismaClient) {
