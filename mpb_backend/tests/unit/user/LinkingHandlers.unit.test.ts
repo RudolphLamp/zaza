@@ -172,3 +172,24 @@ describe("Linking handlers unit tests", () => {
                 error: "Missing required field. Provide account_id or account_number",
             });
         });
+
+                it("returns 404 when municipal account is not found by account_id", async () => {
+            const req = createAuthenticatedReq({
+                body: { account_id: 101 },
+            });
+            const res = createMockRes();
+
+            mockPrisma.account.findUnique.mockResolvedValue(null);
+
+            await linkMunicipalAccount(req, res);
+
+            expect(mockPrisma.account.findUnique).toHaveBeenCalledWith({
+                where: { account_id: 101 },
+            });
+
+            expect(res.status).toHaveBeenCalledWith(404);
+            expect(res.json).toHaveBeenCalledWith({
+                success: false,
+                error: "Municipal account not found",
+            });
+        });
