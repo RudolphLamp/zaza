@@ -267,3 +267,52 @@ describe("Linking handlers unit tests", () => {
                 error: "This account is already linked to your profile",
             });
         });
+
+                it("returns 200 when an existing inactive link is reactivated", async () => {
+            const req = createAuthenticatedReq({
+                body: { account_id: 101 },
+            });
+            const res = createMockRes();
+
+            const account = {
+                account_id: 101,
+                account_number: "ACC101",
+            };
+
+            const existingInactiveLink = {
+                id: 3,
+                south_african_id: "9001015001081",
+                municipal_account_id: 101,
+                is_active: false,
+            };
+
+            const updatedLink = {
+                ...existingInactiveLink,
+                is_active: true,
+            };
+
+            mockPrisma.account.findUnique.mockResolvedValue(account);
+
+            mockPrisma.accountLink.findFirst
+                .mockResolvedValueOnce(null)
+                .mockResolvedValueOnce(existingInactiveLink);
+
+            mockPrisma.accountLink.update.mockResolvedValue(updatedLink);
+
+            await linkMunicipalAccount(req, res);
+
+            expect(mockPrisma.accountLink.update).toHaveBeenCalledWith({
+                where: { id: 3 },
+                data: { is_active: true },
+            });
+
+            expect(res.status).toHaveBeenCalledWith(200);
+            expect(res.json).toHaveBeenCalledWith({
+                success: true,
+                message: "Existing account link reactivated",
+                data: {
+                    link: updatedLink,
+                    account,
+                },
+            });
+        });
