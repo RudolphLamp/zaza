@@ -471,3 +471,27 @@ describe("Linking handlers unit tests", () => {
                 message: "Account unlinked successfully",
             });
         });
+
+                it("returns 500 when unlinking fails", async () => {
+            const req = createAuthenticatedReq({
+                params: { accountId: "101" },
+            });
+            const res = createMockRes();
+            const errorSpy = jest.spyOn(console, "error").mockImplementation(() => {});
+
+            mockPrisma.accountLink.findFirst.mockRejectedValue(new Error("DB failure"));
+
+            await unlinkMunicipalAccount(req, res);
+
+            expect(res.status).toHaveBeenCalledWith(500);
+            expect(res.json).toHaveBeenCalledWith({
+                success: false,
+                error: "Failed to unlink municipal account",
+            });
+
+            errorSpy.mockRestore();
+        });
+    });
+});
+
+// yarn --cwd mpb_backend jest --runTestsByPath --detectOpenHandles tests/unit/user/LinkingHandlers.unit.test.ts
