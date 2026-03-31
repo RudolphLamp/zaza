@@ -99,6 +99,15 @@ export default function Sidebar({
           )
         },
         {
+          label: "Linked Accounts",
+          href: "/users/linked-accounts",
+          icon: (
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18.364 5.636a4 4 0 010 5.657l-1.414 1.414a4 4 0 01-5.657 0M5.636 18.364a4 4 0 010-5.657l1.414-1.414a4 4 0 015.657 0M8.5 15.5l7-7" />
+            </svg>
+          )
+        },
+        {
           label: "Devices",
           href: "/users/devices",
           icon: (
