@@ -391,12 +391,12 @@ const userSwagger = {
                       items: {
                         type: "object",
                         properties: {
-                          id: { type: "integer", example: 101 },
-                          action: { type: "string", example: "PROFILE_UPDATE" },
-                          description: { type: "string", example: "Updated contact phone number to 0821234567" },
-                          device: { type: "string", example: "Chrome / Windows 11" },
-                          status: { type: "string", example: "success" },
-                          performedAt: { type: "string", format: "date-time" },
+                          id: { type: "string-or-number", example: 101 },
+                          action: { type: "string", example: "PROFILE_UPDATED" },
+                          description: { type: "string", example: "Profile details were updated" },
+                          performedAt: { type: "string", format: "date-time", example: "2026-03-30T10:15:00.000Z"},
+                          actor: {type: "string", example: "Admin"},
+                          status: {type: "string", example: "success"}
                         },
                       },
                     },
