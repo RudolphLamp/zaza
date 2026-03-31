@@ -1,0 +1,16 @@
+/// <reference types="jest" />
+import { beforeEach, describe, expect, it, jest } from "@jest/globals";
+
+const mockPrisma: any = {
+    accountLink: {
+        findMany: jest.fn(),
+        findFirst: jest.fn(),
+        findUnique: jest.fn(),
+        create: jest.fn(),
+        update: jest.fn(),
+    },
+    account: {
+        findMany: jest.fn(),
+        findUnique: jest.fn(),
+    },
+};
