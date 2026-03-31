@@ -363,3 +363,24 @@ describe("Linking handlers unit tests", () => {
                 },
             });
         });
+
+                it("returns 500 when linking a municipal account fails", async () => {
+            const req = createAuthenticatedReq({
+                body: { account_id: 101 },
+            });
+            const res = createMockRes();
+            const errorSpy = jest.spyOn(console, "error").mockImplementation(() => {});
+
+            mockPrisma.account.findUnique.mockRejectedValue(new Error("DB failure"));
+
+            await linkMunicipalAccount(req, res);
+
+            expect(res.status).toHaveBeenCalledWith(500);
+            expect(res.json).toHaveBeenCalledWith({
+                success: false,
+                error: "Failed to link municipal account",
+            });
+
+            errorSpy.mockRestore();
+        });
+    });
