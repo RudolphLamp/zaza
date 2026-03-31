@@ -6,13 +6,6 @@ import React, { useState } from "react";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:3001";
 
-function getRouteByRoles(roles: string[]): string {
-  if (roles.includes("Admin")) return "/dashboard";
-  if (roles.includes("Artisan")) return "/dispatch";
-  if (roles.includes("Worker")) return "/fieldops";
-  if (roles.includes("Resident")) return "/dashboard";
-  return "/dashboard";
-}
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -64,26 +57,13 @@ export default function RegisterPage() {
         throw new Error(data.error || "Registration failed");
       }
 
-      const loginRes = await fetch(`${API_BASE_URL}/api/users/login`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ email, password }),
-      });
+      // res.ok is true
+      // temp store email
+      localStorage.setItem("userEmail", data.user.email);
+      // redirect to OTP
+      router.push("/users/otp");
 
-      const loginData = await loginRes.json();
-      if (!loginRes.ok) {
-        throw new Error(loginData.error || "Auto login failed after registration");
-      }
-
-      localStorage.setItem("accessToken", loginData.accessToken);
-      localStorage.setItem("refreshToken", loginData.refreshToken);
-      localStorage.setItem("user", JSON.stringify(loginData.user));
-      localStorage.setItem("roles", JSON.stringify(loginData.roles || []));
-
-      const nextRoute = getRouteByRoles(loginData.roles || []);
-      router.push(nextRoute);
+      
     } catch (err: any) {
       setError(err.message || "An unexpected error occurred");
     } finally {
@@ -326,7 +306,7 @@ export default function RegisterPage() {
                   >
                     Back
                   </button>
-                  <button type="submit" className="auth-btn flex-1" disabled={isLoading}>
+                  <button type="submit" className="auth-btn flex-1 mt-0" disabled={isLoading}>
                     {isLoading ? "Signing up..." : "Sign up"}
                   </button>
                 </div>
