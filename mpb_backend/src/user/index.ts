@@ -1375,7 +1375,7 @@ export const updateProfile = async (req: Request, res: Response) => {
   }
 };
 
-const getLinkedAccounts = async (req: Request, res: Response) => {
+export const getLinkedAccounts = async (req: Request, res: Response) => {
   const authReq = req as AuthenticatedRequest;
   const southAfricanId = authReq.auth?.userId;
 
@@ -1410,7 +1410,7 @@ const getLinkedAccounts = async (req: Request, res: Response) => {
   }
 };
 
-const linkMunicipalAccount = async (req: Request, res: Response) => {
+export const linkMunicipalAccount = async (req: Request, res: Response) => {
   const authReq = req as AuthenticatedRequest;
   const southAfricanId = authReq.auth?.userId;
 
@@ -1495,7 +1495,7 @@ const linkMunicipalAccount = async (req: Request, res: Response) => {
   }
 };
 
-const unlinkMunicipalAccount = async (req: Request, res: Response) => {
+export const unlinkMunicipalAccount = async (req: Request, res: Response) => {
   const authReq = req as AuthenticatedRequest;
   const southAfricanId = authReq.auth?.userId;
 
