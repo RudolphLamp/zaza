@@ -90,3 +90,35 @@ describe("Linking handlers unit tests", () => {
                 data: [],
             });
         });
+
+                it("returns 200 with linked accounts when links exist", async () => {
+            const req = createAuthenticatedReq();
+            const res = createMockRes();
+
+            mockPrisma.accountLink.findMany.mockResolvedValue([
+                { municipal_account_id: 101 },
+                { municipal_account_id: 102 },
+            ]);
+
+            mockPrisma.account.findMany.mockResolvedValue([
+                { account_id: 101, account_number: "ACC101" },
+                { account_id: 102, account_number: "ACC102" },
+            ]);
+
+            await getLinkedAccounts(req, res);
+
+            expect(mockPrisma.account.findMany).toHaveBeenCalledWith({
+                where: {
+                    account_id: { in: [101, 102] },
+                },
+            });
+
+            expect(res.status).toHaveBeenCalledWith(200);
+            expect(res.json).toHaveBeenCalledWith({
+                success: true,
+                data: [
+                    { account_id: 101, account_number: "ACC101" },
+                    { account_id: 102, account_number: "ACC102" },
+                ],
+            });
+        });
