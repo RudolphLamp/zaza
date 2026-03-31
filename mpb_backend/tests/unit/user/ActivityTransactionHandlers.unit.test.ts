@@ -461,7 +461,7 @@ describe("Activity transaction handlers unit tests", () => {
         it("returns 500 when fetching activity history fails", async () => {
             const req = createAuthenticatedReq();
             const res = createMockRes();
-            const errorSpy = jest.spyOn(console, "error").mockImplementation(() => {});
+            const errorSpy = jest.spyOn(console, "error").mockImplementation(() => { });
 
             mockPrisma.user.findUnique.mockRejectedValue(new Error("DB failure"));
 
@@ -477,62 +477,4 @@ describe("Activity transaction handlers unit tests", () => {
     });
 });
 
-// yarn --cwd mpb_backend jest --runTestsByPath --detectOpenHandles tests/unit/user/ActivityTransactionHandlers.unit.test.ts
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-  
-     
-
-       
-
-          
-
-      
-    
-
-        
-
-       
-
-        
-
-        
-
-        
-
-           
-        
-
-    
-        
-       
-
-        
-
-            
-
-        
+// yarn --cwd mpb_backend jest --runTestsByPath --detectOpenHandles tests/unit/user/ActivityTransactionHandlers.unit.test.ts  
