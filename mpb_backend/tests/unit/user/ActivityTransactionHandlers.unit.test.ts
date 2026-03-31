@@ -399,3 +399,24 @@ describe("Activity transaction handlers unit tests", () => {
                 skip: 0,
             });
         });
+
+                it("returns 500 when fetching activity history fails", async () => {
+            const req = createAuthenticatedReq();
+            const res = createMockRes();
+            const errorSpy = jest.spyOn(console, "error").mockImplementation(() => {});
+
+            mockPrisma.user.findUnique.mockRejectedValue(new Error("DB failure"));
+
+            await getUserActivityHistory(req, res);
+
+            expect(res.status).toHaveBeenCalledWith(500);
+            expect(res.json).toHaveBeenCalledWith({
+                error: "Failed to retrieve activity history.",
+            });
+
+            errorSpy.mockRestore();
+        });
+    });
+});
+
+// yarn --cwd mpb_backend jest --runTestsByPath --detectOpenHandles tests/unit/user/ActivityTransactionHandlers.unit.test.ts
