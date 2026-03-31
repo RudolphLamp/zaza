@@ -238,3 +238,32 @@ describe("Linking handlers unit tests", () => {
                 error: "This municipal account is already linked to another user",
             });
         });
+
+                it("returns 409 when account is already linked to the same user", async () => {
+            const req = createAuthenticatedReq({
+                body: { account_id: 101 },
+            });
+            const res = createMockRes();
+
+            mockPrisma.account.findUnique.mockResolvedValue({
+                account_id: 101,
+                account_number: "ACC101",
+            });
+
+            mockPrisma.accountLink.findFirst
+                .mockResolvedValueOnce(null)
+                .mockResolvedValueOnce({
+                    id: 2,
+                    south_african_id: "9001015001081",
+                    municipal_account_id: 101,
+                    is_active: true,
+                });
+
+            await linkMunicipalAccount(req, res);
+
+            expect(res.status).toHaveBeenCalledWith(409);
+            expect(res.json).toHaveBeenCalledWith({
+                success: false,
+                error: "This account is already linked to your profile",
+            });
+        });
