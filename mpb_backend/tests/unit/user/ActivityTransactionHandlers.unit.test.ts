@@ -38,3 +38,21 @@ function createUnauthenticatedReq(overrides: any = {}) {
         ...overrides,
     };
 }
+
+describe("Activity transaction handlers unit tests", () => {
+    beforeEach(() => {
+        jest.clearAllMocks();
+    });
+
+    describe("GET /api/users/activity-history -> getUserActivityHistory", () => {
+        it("returns 401 when user is unauthorized", async () => {
+            const req = createUnauthenticatedReq();
+            const res = createMockRes();
+
+            await getUserActivityHistory(req, res);
+
+            expect(res.status).toHaveBeenCalledWith(401);
+            expect(res.json).toHaveBeenCalledWith({
+                error: "Missing or invalid Authorization header",
+            });
+        });
