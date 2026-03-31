@@ -69,7 +69,7 @@ describe("Linking handlers unit tests", () => {
             });
         });
 
-                it("returns 200 with empty array when user has no linked accounts", async () => {
+        it("returns 200 with empty array when user has no linked accounts", async () => {
             const req = createAuthenticatedReq();
             const res = createMockRes();
 
@@ -91,7 +91,7 @@ describe("Linking handlers unit tests", () => {
             });
         });
 
-                it("returns 200 with linked accounts when links exist", async () => {
+        it("returns 200 with linked accounts when links exist", async () => {
             const req = createAuthenticatedReq();
             const res = createMockRes();
 
@@ -123,10 +123,10 @@ describe("Linking handlers unit tests", () => {
             });
         });
 
-                it("returns 500 when fetching linked accounts fails", async () => {
+        it("returns 500 when fetching linked accounts fails", async () => {
             const req = createAuthenticatedReq();
             const res = createMockRes();
-            const errorSpy = jest.spyOn(console, "error").mockImplementation(() => {});
+            const errorSpy = jest.spyOn(console, "error").mockImplementation(() => { });
 
             mockPrisma.accountLink.findMany.mockRejectedValue(new Error("DB failure"));
 
@@ -142,7 +142,7 @@ describe("Linking handlers unit tests", () => {
         });
     });
 
-     describe("POST /api/users/link -> linkMunicipalAccount", () => {
+    describe("POST /api/users/link -> linkMunicipalAccount", () => {
         it("returns 401 when user is unauthorized", async () => {
             const req = createUnauthenticatedReq({
                 body: { account_id: 101 },
@@ -158,7 +158,7 @@ describe("Linking handlers unit tests", () => {
             });
         });
 
-                it("returns 400 when neither account_id nor account_number is provided", async () => {
+        it("returns 400 when neither account_id nor account_number is provided", async () => {
             const req = createAuthenticatedReq({
                 body: {},
             });
@@ -173,7 +173,7 @@ describe("Linking handlers unit tests", () => {
             });
         });
 
-                it("returns 404 when municipal account is not found by account_id", async () => {
+        it("returns 404 when municipal account is not found by account_id", async () => {
             const req = createAuthenticatedReq({
                 body: { account_id: 101 },
             });
@@ -194,7 +194,7 @@ describe("Linking handlers unit tests", () => {
             });
         });
 
-                it("returns 404 when municipal account is not found by account_number", async () => {
+        it("returns 404 when municipal account is not found by account_number", async () => {
             const req = createAuthenticatedReq({
                 body: { account_number: "ACC123" },
             });
@@ -211,7 +211,7 @@ describe("Linking handlers unit tests", () => {
             expect(res.status).toHaveBeenCalledWith(404);
         });
 
-                it("returns 403 when account is already linked to another user", async () => {
+        it("returns 403 when account is already linked to another user", async () => {
             const req = createAuthenticatedReq({
                 body: { account_id: 101 },
             });
@@ -239,7 +239,7 @@ describe("Linking handlers unit tests", () => {
             });
         });
 
-                it("returns 409 when account is already linked to the same user", async () => {
+        it("returns 409 when account is already linked to the same user", async () => {
             const req = createAuthenticatedReq({
                 body: { account_id: 101 },
             });
@@ -268,7 +268,7 @@ describe("Linking handlers unit tests", () => {
             });
         });
 
-                it("returns 200 when an existing inactive link is reactivated", async () => {
+        it("returns 200 when an existing inactive link is reactivated", async () => {
             const req = createAuthenticatedReq({
                 body: { account_id: 101 },
             });
@@ -317,7 +317,7 @@ describe("Linking handlers unit tests", () => {
             });
         });
 
-                it("returns 201 when a new municipal account is linked successfully", async () => {
+        it("returns 201 when a new municipal account is linked successfully", async () => {
             const req = createAuthenticatedReq({
                 body: { account_id: 101 },
             });
@@ -353,7 +353,7 @@ describe("Linking handlers unit tests", () => {
                 },
             });
 
-                        expect(res.status).toHaveBeenCalledWith(201);
+            expect(res.status).toHaveBeenCalledWith(201);
             expect(res.json).toHaveBeenCalledWith({
                 success: true,
                 message: "Municipal account linked successfully",
@@ -364,12 +364,12 @@ describe("Linking handlers unit tests", () => {
             });
         });
 
-                it("returns 500 when linking a municipal account fails", async () => {
+        it("returns 500 when linking a municipal account fails", async () => {
             const req = createAuthenticatedReq({
                 body: { account_id: 101 },
             });
             const res = createMockRes();
-            const errorSpy = jest.spyOn(console, "error").mockImplementation(() => {});
+            const errorSpy = jest.spyOn(console, "error").mockImplementation(() => { });
 
             mockPrisma.account.findUnique.mockRejectedValue(new Error("DB failure"));
 
@@ -385,7 +385,7 @@ describe("Linking handlers unit tests", () => {
         });
     });
 
-        describe("DELETE /api/users/unlink/:accountId -> unlinkMunicipalAccount", () => {
+    describe("DELETE /api/users/unlink/:accountId -> unlinkMunicipalAccount", () => {
         it("returns 401 when user is unauthorized", async () => {
             const req = createUnauthenticatedReq({
                 params: { accountId: "101" },
@@ -401,7 +401,7 @@ describe("Linking handlers unit tests", () => {
             });
         });
 
-                it("returns 400 for invalid accountId parameter", async () => {
+        it("returns 400 for invalid accountId parameter", async () => {
             const req = createAuthenticatedReq({
                 params: { accountId: "abc" },
             });
@@ -440,7 +440,7 @@ describe("Linking handlers unit tests", () => {
             });
         });
 
-                it("returns 200 when account is unlinked successfully", async () => {
+        it("returns 200 when account is unlinked successfully", async () => {
             const req = createAuthenticatedReq({
                 params: { accountId: "101" },
             });
@@ -472,12 +472,12 @@ describe("Linking handlers unit tests", () => {
             });
         });
 
-                it("returns 500 when unlinking fails", async () => {
+        it("returns 500 when unlinking fails", async () => {
             const req = createAuthenticatedReq({
                 params: { accountId: "101" },
             });
             const res = createMockRes();
-            const errorSpy = jest.spyOn(console, "error").mockImplementation(() => {});
+            const errorSpy = jest.spyOn(console, "error").mockImplementation(() => { });
 
             mockPrisma.accountLink.findFirst.mockRejectedValue(new Error("DB failure"));
 
