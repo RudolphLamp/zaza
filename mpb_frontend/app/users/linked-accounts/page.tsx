@@ -2,12 +2,15 @@
 
 import Link from "next/link";
 import React, { useEffect, useMemo, useState } from "react";
-import {
-  createLinkedAccount,
-  getLinkedAccounts,
-  removeLinkedAccount,
-  type LinkedAccount,
-} from "./api";
+
+type LinkedAccount = {
+  id: number;
+  municipal_account_id: number;
+  municipal_account_number: string;
+  property_descriptor: string;
+  linked_status: "Linked" | "Inactive";
+  linked_date: string | null;
+};
 
 type LinkFormState = {
   municipalAccountNumber: string;
@@ -18,6 +21,54 @@ const emptyFormState: LinkFormState = {
   municipalAccountNumber: "",
   propertyDescriptor: "",
 };
+
+const MOCK_STORAGE_KEY = "linked-accounts-ui-state";
+
+const seededAccounts: LinkedAccount[] = [
+  {
+    id: 1,
+    municipal_account_id: 1001,
+    municipal_account_number: "ACC-20458193",
+    property_descriptor: "24 Acacia Street, Pretoria",
+    linked_status: "Linked",
+    linked_date: "2026-03-12T09:00:00.000Z",
+  },
+  {
+    id: 2,
+    municipal_account_id: 1002,
+    municipal_account_number: "ACC-67210458",
+    property_descriptor: "18 Palm Avenue, Centurion",
+    linked_status: "Inactive",
+    linked_date: "2026-02-25T11:30:00.000Z",
+  },
+];
+
+function delay(ms: number) {
+  return new Promise((resolve) => window.setTimeout(resolve, ms));
+}
+
+function readStoredAccounts(): LinkedAccount[] {
+  const rawValue = window.localStorage.getItem(MOCK_STORAGE_KEY);
+
+  if (!rawValue) {
+    return seededAccounts;
+  }
+
+  try {
+    const parsedValue = JSON.parse(rawValue);
+    if (!Array.isArray(parsedValue)) {
+      return seededAccounts;
+    }
+
+    return parsedValue as LinkedAccount[];
+  } catch {
+    return seededAccounts;
+  }
+}
+
+function persistAccounts(accounts: LinkedAccount[]) {
+  window.localStorage.setItem(MOCK_STORAGE_KEY, JSON.stringify(accounts));
+}
 
 function formatLinkedDate(value: string | null): string {
   if (!value) return "Awaiting confirmation";
@@ -41,7 +92,6 @@ function statusClasses(status: LinkedAccount["linked_status"]): string {
 }
 
 export default function LinkedAccountsPage() {
-  const [southAfricanId, setSouthAfricanId] = useState<string | null>(null);
   const [accounts, setAccounts] = useState<LinkedAccount[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -56,55 +106,19 @@ export default function LinkedAccountsPage() {
   } | null>(null);
 
   useEffect(() => {
-    const storedUser = localStorage.getItem("user");
-
-    if (!storedUser) {
-      setFeedback({
-        type: "error",
-        message: "Log in to manage linked accounts.",
-      });
-      setIsLoading(false);
-      return;
-    }
-
-    try {
-      const parsedUser = JSON.parse(storedUser);
-      const parsedSouthAfricanId =
-        typeof parsedUser?.south_african_id === "string"
-          ? parsedUser.south_african_id
-          : null;
-
-      if (!parsedSouthAfricanId) {
-        throw new Error("Missing south_african_id");
-      }
-
-      setSouthAfricanId(parsedSouthAfricanId);
-    } catch (_error) {
-      setFeedback({
-        type: "error",
-        message: "Your session is missing user information. Log in again.",
-      });
-      setIsLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (!southAfricanId) {
-      return;
-    }
-
     let isCancelled = false;
 
     async function loadLinkedAccounts() {
       setIsLoading(true);
 
       try {
-        const response = await getLinkedAccounts(southAfricanId);
+        await delay(450);
         if (isCancelled) {
           return;
         }
 
-        setAccounts(response.data);
+        const storedAccounts = readStoredAccounts();
+        setAccounts(storedAccounts);
       } catch (error) {
         if (isCancelled) {
           return;
@@ -129,7 +143,7 @@ export default function LinkedAccountsPage() {
     return () => {
       isCancelled = true;
     };
-  }, [southAfricanId]);
+  }, []);
 
   const accountCountLabel = useMemo(() => {
     if (accounts.length === 1) return "1 account linked";
@@ -181,28 +195,30 @@ export default function LinkedAccountsPage() {
       return;
     }
 
-    if (!southAfricanId) {
-      setFeedback({
-        type: "error",
-        message: "Log in again before linking an account.",
-      });
-      return;
-    }
-
     setIsSubmitting(true);
 
     try {
-      const response = await createLinkedAccount(southAfricanId, {
-        municipalAccountNumber,
-        propertyDescriptor,
-      });
+      await delay(350);
 
-      setAccounts((current) => [response.data, ...current]);
+      const nextAccount: LinkedAccount = {
+        id: Date.now(),
+        municipal_account_id: Math.floor(1000 + Math.random() * 9000),
+        municipal_account_number: municipalAccountNumber,
+        property_descriptor: propertyDescriptor,
+        linked_status: "Linked",
+        linked_date: new Date().toISOString(),
+      };
+
+      setAccounts((current) => {
+        const updatedAccounts = [nextAccount, ...current];
+        persistAccounts(updatedAccounts);
+        return updatedAccounts;
+      });
       setIsModalOpen(false);
       setFormState(emptyFormState);
       setFeedback({
         type: "success",
-        message: response.message,
+        message: "Municipal account linked successfully.",
       });
     } catch (error) {
       setFeedback({
@@ -219,22 +235,17 @@ export default function LinkedAccountsPage() {
     setFeedback(null);
     setIsRemovingId(String(id));
 
-    if (!southAfricanId) {
-      setFeedback({
-        type: "error",
-        message: "Log in again before unlinking an account.",
-      });
-      setIsRemovingId(null);
-      return;
-    }
-
     try {
-      const response = await removeLinkedAccount(southAfricanId, id);
-      setAccounts((current) => current.filter((account) => account.id !== id));
+      await delay(300);
+      setAccounts((current) => {
+        const updatedAccounts = current.filter((account) => account.id !== id);
+        persistAccounts(updatedAccounts);
+        return updatedAccounts;
+      });
       setAccountPendingRemoval(null);
       setFeedback({
         type: "success",
-        message: response.message,
+        message: "Linked account removed successfully.",
       });
     } catch (error) {
       setFeedback({
