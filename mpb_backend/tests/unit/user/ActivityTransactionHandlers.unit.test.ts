@@ -285,3 +285,117 @@ describe("Activity transaction handlers unit tests", () => {
                 ],
             });
         });
+
+                it("omits actor when user name is unavailable and details actor is blank", async () => {
+            const req = createAuthenticatedReq();
+            const res = createMockRes();
+
+            mockPrisma.user.findUnique.mockResolvedValue({
+                first_name: null,
+                last_name: null,
+            });
+
+            mockPrisma.auditLog.findMany.mockResolvedValue([
+                {
+                    audit_id: 8,
+                    action: "USER_LOGIN",
+                    details: {
+                        actor: "   ",
+                    },
+                    created_at: new Date("2026-03-31T17:00:00.000Z"),
+                },
+            ]);
+
+            await getUserActivityHistory(req, res);
+
+            expect(res.json).toHaveBeenCalledWith({
+                status: "success",
+                data: [
+                    {
+                        id: 8,
+                        action: "USER_LOGIN",
+                        description: "User logged in",
+                        performedAt: "2026-03-31T17:00:00.000Z",
+                        status: "ok",
+                    },
+                ],
+            });
+        });
+
+        it("uses epoch fallback when created_at is missing", async () => {
+            const req = createAuthenticatedReq();
+            const res = createMockRes();
+
+            mockPrisma.user.findUnique.mockResolvedValue({
+                first_name: "Sarah",
+                last_name: "Mbeki",
+            });
+
+            mockPrisma.auditLog.findMany.mockResolvedValue([
+                {
+                    audit_id: 9,
+                    action: "USER_LOGIN",
+                    details: {},
+                    created_at: null,
+                },
+            ]);
+
+            await getUserActivityHistory(req, res);
+
+            expect(res.json).toHaveBeenCalledWith({
+                status: "success",
+                data: [
+                    {
+                        id: 9,
+                        action: "USER_LOGIN",
+                        description: "User logged in",
+                        performedAt: "1970-01-01T00:00:00.000Z",
+                        actor: "Sarah Mbeki",
+                        status: "ok",
+                    },
+                ],
+            });
+        });
+
+        it("uses clamped pagination values", async () => {
+            const req = createAuthenticatedReq({
+                query: {
+                    limit: "999",
+                    skip: "-5",
+                },
+            });
+            const res = createMockRes();
+
+            mockPrisma.user.findUnique.mockResolvedValue({
+                first_name: "Sarah",
+                last_name: "Mbeki",
+            });
+
+            mockPrisma.auditLog.findMany.mockResolvedValue([]);
+
+            await getUserActivityHistory(req, res);
+
+            expect(mockPrisma.auditLog.findMany).toHaveBeenCalledWith({
+                where: {
+                    south_african_id: "9001015001081",
+                    action: {
+                        in: [
+                            "USER_REGISTERED",
+                            "USER_REGISTERED_AND_VERIFIED",
+                            "USER_LOGIN",
+                            "USER_LOGIN_VIA_OTP",
+                            "USER_LOGOUT",
+                            "USER_PASSWORD_RESET",
+                            "USER_PROFILE_UPDATED",
+                            "ACCOUNT_LINKED",
+                            "ACCOUNT_UNLINKED",
+                            "ADMIN_USER_ROLE_CHANGED",
+                            "ADMIN_USER_STATUS_CHANGED",
+                        ],
+                    },
+                },
+                orderBy: { created_at: "desc" },
+                take: 50,
+                skip: 0,
+            });
+        });
