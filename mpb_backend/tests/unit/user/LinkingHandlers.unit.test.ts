@@ -210,3 +210,31 @@ describe("Linking handlers unit tests", () => {
 
             expect(res.status).toHaveBeenCalledWith(404);
         });
+
+                it("returns 403 when account is already linked to another user", async () => {
+            const req = createAuthenticatedReq({
+                body: { account_id: 101 },
+            });
+            const res = createMockRes();
+
+            mockPrisma.account.findUnique.mockResolvedValue({
+                account_id: 101,
+                account_number: "ACC101",
+            });
+
+            mockPrisma.accountLink.findFirst
+                .mockResolvedValueOnce({
+                    id: 1,
+                    south_african_id: "8001015001081",
+                    municipal_account_id: 101,
+                    is_active: true,
+                });
+
+            await linkMunicipalAccount(req, res);
+
+            expect(res.status).toHaveBeenCalledWith(403);
+            expect(res.json).toHaveBeenCalledWith({
+                success: false,
+                error: "This municipal account is already linked to another user",
+            });
+        });
