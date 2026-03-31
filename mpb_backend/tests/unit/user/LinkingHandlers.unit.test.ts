@@ -31,3 +31,12 @@ function createMockRes() {
     res.json = jest.fn().mockReturnValue(res);
     return res;
 }
+
+function createAuthenticatedReq(overrides: any = {}) {
+    return {
+        auth: { userId: "9001015001081" },
+        body: {},
+        params: {},
+        ...overrides,
+    };
+}
