@@ -68,3 +68,25 @@ describe("Linking handlers unit tests", () => {
                 error: "Unauthorized",
             });
         });
+
+                it("returns 200 with empty array when user has no linked accounts", async () => {
+            const req = createAuthenticatedReq();
+            const res = createMockRes();
+
+            mockPrisma.accountLink.findMany.mockResolvedValue([]);
+
+            await getLinkedAccounts(req, res);
+
+            expect(mockPrisma.accountLink.findMany).toHaveBeenCalledWith({
+                where: {
+                    south_african_id: "9001015001081",
+                    is_active: true,
+                },
+            });
+
+            expect(res.status).toHaveBeenCalledWith(200);
+            expect(res.json).toHaveBeenCalledWith({
+                success: true,
+                data: [],
+            });
+        });
