@@ -49,3 +49,22 @@ function createUnauthenticatedReq(overrides: any = {}) {
         ...overrides,
     };
 }
+
+describe("Linking handlers unit tests", () => {
+    beforeEach(() => {
+        jest.clearAllMocks();
+    });
+
+    describe("GET /api/users/linked -> getLinkedAccounts", () => {
+        it("returns 401 when user is unauthorized", async () => {
+            const req = createUnauthenticatedReq();
+            const res = createMockRes();
+
+            await getLinkedAccounts(req, res);
+
+            expect(res.status).toHaveBeenCalledWith(401);
+            expect(res.json).toHaveBeenCalledWith({
+                success: false,
+                error: "Unauthorized",
+            });
+        });
