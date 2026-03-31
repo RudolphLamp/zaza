@@ -155,3 +155,25 @@ describe("Activity transaction handlers unit tests", () => {
                 ],
             });
         });
+
+        it("uses description and actor from details when provided as an object", async () => {
+            const req = createAuthenticatedReq();
+            const res = createMockRes();
+
+            mockPrisma.user.findUnique.mockResolvedValue({
+                first_name: "Sarah",
+                last_name: "Mbeki",
+            });
+
+            mockPrisma.auditLog.findMany.mockResolvedValue([
+                {
+                    audit_id: 3,
+                    action: "USER_PROFILE_UPDATED",
+                    details: {
+                        description: "Profile email updated",
+                        actor: "System Admin",
+                        status: "ok",
+                    },
+                    created_at: new Date("2026-03-31T12:00:00.000Z"),
+                },
+            ]);
