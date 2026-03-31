@@ -439,3 +439,35 @@ describe("Linking handlers unit tests", () => {
                 error: "Linked account not found",
             });
         });
+
+                it("returns 200 when account is unlinked successfully", async () => {
+            const req = createAuthenticatedReq({
+                params: { accountId: "101" },
+            });
+            const res = createMockRes();
+
+            mockPrisma.accountLink.findFirst.mockResolvedValue({
+                id: 5,
+                south_african_id: "9001015001081",
+                municipal_account_id: 101,
+                is_active: true,
+            });
+
+            mockPrisma.accountLink.update.mockResolvedValue({
+                id: 5,
+                is_active: false,
+            });
+
+            await unlinkMunicipalAccount(req, res);
+
+            expect(mockPrisma.accountLink.update).toHaveBeenCalledWith({
+                where: { id: 5 },
+                data: { is_active: false },
+            });
+
+            expect(res.status).toHaveBeenCalledWith(200);
+            expect(res.json).toHaveBeenCalledWith({
+                success: true,
+                message: "Account unlinked successfully",
+            });
+        });
