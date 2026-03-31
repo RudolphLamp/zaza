@@ -15,3 +15,26 @@ jest.mock("../../../src/prisma", () => ({
 }));
 
 const { getUserActivityHistory } = require("../../../src/user/ActivityHandlers");
+
+function createMockRes() {
+    const res: any = {};
+    res.status = jest.fn().mockReturnValue(res);
+    res.json = jest.fn().mockReturnValue(res);
+    return res;
+}
+
+function createAuthenticatedReq(overrides: any = {}) {
+    return {
+        auth: { userId: "9001015001081" },
+        query: {},
+        ...overrides,
+    };
+}
+
+function createUnauthenticatedReq(overrides: any = {}) {
+    return {
+        auth: undefined,
+        query: {},
+        ...overrides,
+    };
+}
