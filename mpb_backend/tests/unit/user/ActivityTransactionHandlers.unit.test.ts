@@ -177,3 +177,39 @@ describe("Activity transaction handlers unit tests", () => {
                     created_at: new Date("2026-03-31T12:00:00.000Z"),
                 },
             ]);
+
+                    it("falls back safely when details is invalid JSON", async () => {
+            const req = createAuthenticatedReq();
+            const res = createMockRes();
+
+            mockPrisma.user.findUnique.mockResolvedValue({
+                first_name: "Sarah",
+                last_name: "Mbeki",
+            });
+
+            mockPrisma.auditLog.findMany.mockResolvedValue([
+                {
+                    audit_id: 5,
+                    action: "USER_LOGOUT",
+                    details: "{invalid json}",
+                    created_at: new Date("2026-03-31T14:00:00.000Z"),
+                },
+            ]);
+
+            await getUserActivityHistory(req, res);
+
+            expect(res.status).toHaveBeenCalledWith(200);
+            expect(res.json).toHaveBeenCalledWith({
+                status: "success",
+                data: [
+                    {
+                        id: 5,
+                        action: "USER_LOGOUT",
+                        description: "User logged out",
+                        performedAt: "2026-03-31T14:00:00.000Z",
+                        actor: "Sarah Mbeki",
+                        status: "ok",
+                    },
+                ],
+            });
+        });
