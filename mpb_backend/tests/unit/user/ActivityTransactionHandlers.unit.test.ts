@@ -57,7 +57,7 @@ describe("Activity transaction handlers unit tests", () => {
             });
         });
 
-                it("returns 200 with empty activity list when no logs exist", async () => {
+        it("returns 200 with empty activity list when no logs exist", async () => {
             const req = createAuthenticatedReq();
             const res = createMockRes();
 
@@ -106,7 +106,7 @@ describe("Activity transaction handlers unit tests", () => {
             });
         });
 
-                it("returns 200 with formatted activity history using defaults", async () => {
+        it("returns 200 with formatted activity history using defaults", async () => {
             const req = createAuthenticatedReq();
             const res = createMockRes();
 
@@ -178,7 +178,65 @@ describe("Activity transaction handlers unit tests", () => {
                 },
             ]);
 
-                    it("falls back safely when details is invalid JSON", async () => {
+            await getUserActivityHistory(req, res);
+
+            expect(res.status).toHaveBeenCalledWith(200);
+            expect(res.json).toHaveBeenCalledWith({
+                status: "success",
+                data: [
+                    {
+                        id: 3,
+                        action: "USER_PROFILE_UPDATED",
+                        description: "Profile email updated",
+                        performedAt: "2026-03-31T12:00:00.000Z",
+                        actor: "System Admin",
+                        status: "ok",
+                    },
+                ],
+            });
+        });
+
+        it("parses details when stored as a JSON string", async () => {
+            const req = createAuthenticatedReq();
+            const res = createMockRes();
+
+            mockPrisma.user.findUnique.mockResolvedValue({
+                first_name: "Sarah",
+                last_name: "Mbeki",
+            });
+
+            mockPrisma.auditLog.findMany.mockResolvedValue([
+                {
+                    audit_id: 4,
+                    action: "USER_PASSWORD_RESET",
+                    details: JSON.stringify({
+                        description: "Password changed successfully",
+                        actor: "Sarah Mbeki",
+                        status: "ok",
+                    }),
+                    created_at: new Date("2026-03-31T13:00:00.000Z"),
+                },
+            ]);
+
+            await getUserActivityHistory(req, res);
+
+            expect(res.status).toHaveBeenCalledWith(200);
+            expect(res.json).toHaveBeenCalledWith({
+                status: "success",
+                data: [
+                    {
+                        id: 4,
+                        action: "USER_PASSWORD_RESET",
+                        description: "Password changed successfully",
+                        performedAt: "2026-03-31T13:00:00.000Z",
+                        actor: "Sarah Mbeki",
+                        status: "ok",
+                    },
+                ],
+            });
+        });
+
+        it("falls back safely when details is invalid JSON", async () => {
             const req = createAuthenticatedReq();
             const res = createMockRes();
 
@@ -214,7 +272,7 @@ describe("Activity transaction handlers unit tests", () => {
             });
         });
 
-                it("returns failed status when action includes FAILED", async () => {
+        it("returns failed status when action includes FAILED", async () => {
             const req = createAuthenticatedReq();
             const res = createMockRes();
 
@@ -286,7 +344,7 @@ describe("Activity transaction handlers unit tests", () => {
             });
         });
 
-                it("omits actor when user name is unavailable and details actor is blank", async () => {
+        it("omits actor when user name is unavailable and details actor is blank", async () => {
             const req = createAuthenticatedReq();
             const res = createMockRes();
 
@@ -400,7 +458,7 @@ describe("Activity transaction handlers unit tests", () => {
             });
         });
 
-                it("returns 500 when fetching activity history fails", async () => {
+        it("returns 500 when fetching activity history fails", async () => {
             const req = createAuthenticatedReq();
             const res = createMockRes();
             const errorSpy = jest.spyOn(console, "error").mockImplementation(() => {});
@@ -420,3 +478,61 @@ describe("Activity transaction handlers unit tests", () => {
 });
 
 // yarn --cwd mpb_backend jest --runTestsByPath --detectOpenHandles tests/unit/user/ActivityTransactionHandlers.unit.test.ts
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  
+     
+
+       
+
+          
+
+      
+    
+
+        
+
+       
+
+        
+
+        
+
+        
+
+           
+        
+
+    
+        
+       
+
+        
+
+            
+
+        
