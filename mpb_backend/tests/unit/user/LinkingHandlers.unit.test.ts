@@ -40,3 +40,12 @@ function createAuthenticatedReq(overrides: any = {}) {
         ...overrides,
     };
 }
+
+function createUnauthenticatedReq(overrides: any = {}) {
+    return {
+        auth: undefined,
+        body: {},
+        params: {},
+        ...overrides,
+    };
+}
