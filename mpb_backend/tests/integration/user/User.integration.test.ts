@@ -28,21 +28,35 @@ async function createUser(overrides?: {
   });
 }
 
-// async function createAccount(userId: number, overrides?: {
-//   account_number?: string;
-// }) {
-//   const account_number =
-//     overrides?.account_number ??
-//     `ACC-${Date.now()}-${Math.floor(Math.random() * 10000)}`;
+async function assignRole(southAfricanId: string, roleName: string) {
+  const role = await prisma.role.upsert({
+    where: { name: roleName },
+    update: {},
+    create: {
+      name: roleName,
+      description: `${roleName} role for integration tests`,
+    },
+  });
 
-//   return prisma.account.create({
-//     data: {
-//       account_number,
-//       user_id: userId,
-//       property_address: "123 Test Street",
-//     },
-//   });
-// }
+  await prisma.userRole.create({
+    data: {
+      south_african_id: southAfricanId,
+      role_id: role.role_id,
+    },
+  });
+
+  return role;
+}
+
+async function createAdminAndLoginUser(overrides?: {
+  south_african_id?: string;
+  email?: string;
+  password?: string;
+}) {
+  const { user, token } = await createAndLoginUser(overrides);
+  await assignRole(user.south_african_id, "Admin");
+  return { user, token };
+}
 
 async function createAccount(userId: number, overrides?: {
   account_number?: string;
@@ -60,40 +74,6 @@ async function createAccount(userId: number, overrides?: {
     },
   });
 }
-
-// async function createAccount(overrides?: {
-//   account_number?: string;
-// }) {
-//   const account_number =
-//     overrides?.account_number ??
-//     `ACC-${Date.now()}-${Math.floor(Math.random() * 10000)}`;
-
-//   return prisma.account.create({
-//     data: {
-//       account_number,
-//       // Add any other required Account fields from your schema here if needed.
-//     } as any,
-//   });
-// }
-
-// const createAndLoginUser = async () => {
-//   const user = await createUser();
-
-//   const loginResponse = await request(app)
-//     .post("/api/users/login")
-//     .send({ email: user.email, password: TEST_PASSWORD });
-
-//   if (loginResponse.status !== 200) {
-//     throw new Error(
-//       `Login helper failed: ${loginResponse.status} ${JSON.stringify(loginResponse.body)}`
-//     );
-//   }
-
-//   return {
-//     user,
-//     token: loginResponse.body.accessToken as string,
-//   };
-// };
 
 const createAndLoginUser = async (overrides?: {
   south_african_id?: string;
@@ -142,6 +122,7 @@ describe("User integration tests", () => {
 
     await prisma.accountLink.deleteMany();
     await prisma.authOtp.deleteMany();
+    await prisma.userRole.deleteMany();
     await prisma.user.deleteMany();
     await prisma.account.deleteMany();
 
@@ -149,6 +130,12 @@ describe("User integration tests", () => {
       where: { name: "Resident" },
       update: {},
       create: { name: "Resident", description: "Resident role for integration tests" },
+    });
+
+    await prisma.role.upsert({
+      where: { name: "Admin" },
+      update: {},
+      create: { name: "Admin", description: "Admin role for integration tests" },
     });
   });
 
@@ -477,7 +464,7 @@ describe("User integration tests", () => {
     });
   });
 
-    describe("Account linking endpoints", () => {
+  describe("Account linking endpoints", () => {
     it("should return 401 when no token is provided for linked accounts", async () => {
       const response = await request(app).get("/api/users/linked");
 
@@ -518,9 +505,9 @@ describe("User integration tests", () => {
       });
 
       const accountOne = await createAccount(1, { account_number: "ACC101" });
-      const accountTwo = await createAccount(1,{ account_number: "ACC102" });
-      const otherUsersAccount = await createAccount(2,{ account_number: "ACC103" });
-      const inactiveAccount = await createAccount(1,{ account_number: "ACC104" });
+      const accountTwo = await createAccount(1, { account_number: "ACC102" });
+      const otherUsersAccount = await createAccount(2, { account_number: "ACC103" });
+      const inactiveAccount = await createAccount(1, { account_number: "ACC104" });
 
       await prisma.accountLink.createMany({
         data: [
@@ -645,7 +632,7 @@ describe("User integration tests", () => {
         email: "link.claimed@example.com",
       });
 
-      const account = await createAccount(2,{ account_number: "ACC301" });
+      const account = await createAccount(2, { account_number: "ACC301" });
 
       await prisma.accountLink.create({
         data: {
@@ -903,6 +890,338 @@ describe("User integration tests", () => {
       expect(response.body).toEqual({
         success: false,
         error: "Linked account not found",
+      });
+    });
+  });
+
+  describe("Admin endpoints", () => {
+    describe("GET /api/users/admin/list", () => {
+      it("should return 401 when no token is provided", async () => {
+        const response = await request(app).get("/api/users/admin/list");
+
+        expect(response.status).toBe(401);
+        expect(response.body).toEqual({
+          error: "Missing or invalid Authorization header",
+        });
+      });
+
+      it("should return 403 when requester is not an admin", async () => {
+        const { token } = await createAndLoginUser({
+          south_african_id: "9001015001081",
+          email: "resident.admin.list@example.com",
+        });
+
+        const response = await request(app)
+          .get("/api/users/admin/list")
+          .set("Authorization", `Bearer ${token}`);
+
+        expect(response.status).toBe(403);
+      });
+
+      it("should return 200 with admin-facing user list for admin users", async () => {
+        const { user: adminUser, token } = await createAdminAndLoginUser({
+          south_african_id: "9001015001081",
+          email: "admin.list@example.com",
+        });
+
+        const residentUser = await createUser({
+          south_african_id: "8001015001081",
+          email: "resident.list@example.com",
+        });
+
+        await assignRole(residentUser.south_african_id, "Resident");
+
+        await prisma.auditLog.create({
+          data: {
+            south_african_id: residentUser.south_african_id,
+            action: "USER_LOGIN",
+            details: { description: "Resident logged in" },
+          },
+        });
+
+        const response = await request(app)
+          .get("/api/users/admin/list")
+          .set("Authorization", `Bearer ${token}`);
+
+        expect(response.status).toBe(200);
+        expect(Array.isArray(response.body.users)).toBe(true);
+        expect(response.body.users.length).toBeGreaterThan(0);
+
+        const returnedAdmin = response.body.users.find(
+          (u: { south_african_id: string }) =>
+            u.south_african_id === adminUser.south_african_id
+        );
+
+        const returnedResident = response.body.users.find(
+          (u: { south_african_id: string }) =>
+            u.south_african_id === residentUser.south_african_id
+        );
+
+        expect(returnedAdmin).toBeDefined();
+        expect(returnedResident).toBeDefined();
+
+        expect(returnedResident).toHaveProperty("south_african_id");
+        expect(returnedResident).toHaveProperty("first_name");
+        expect(returnedResident).toHaveProperty("last_name");
+        expect(returnedResident).toHaveProperty("email");
+        expect(returnedResident).toHaveProperty("roles");
+        expect(returnedResident).toHaveProperty("account_status");
+        expect(returnedResident).toHaveProperty("created_at");
+      });
+    });
+
+    describe("PATCH /api/users/admin/:southAfricanId/role", () => {
+      it("should return 401 when no token is provided", async () => {
+        const response = await request(app)
+          .patch("/api/users/admin/8001015001081/role")
+          .send({ role: "Resident" });
+
+        expect(response.status).toBe(401);
+        expect(response.body).toEqual({
+          error: "Missing or invalid Authorization header",
+        });
+      });
+
+      it("should return 403 when requester is not an admin", async () => {
+        const { token } = await createAndLoginUser({
+          south_african_id: "9001015001081",
+          email: "resident.update.role@example.com",
+        });
+
+        const response = await request(app)
+          .patch("/api/users/admin/8001015001081/role")
+          .set("Authorization", `Bearer ${token}`)
+          .send({ role: "Resident" });
+
+        expect(response.status).toBe(403);
+      });
+
+      it("should return 403 when admin attempts to update their own role", async () => {
+        const { user, token } = await createAdminAndLoginUser({
+          south_african_id: "9001015001081",
+          email: "admin.self.role@example.com",
+        });
+
+        const response = await request(app)
+          .patch(`/api/users/admin/${user.south_african_id}/role`)
+          .set("Authorization", `Bearer ${token}`)
+          .send({ role: "Resident" });
+
+        expect(response.status).toBe(403);
+      });
+
+      it("should return 400 for invalid south_african_id format", async () => {
+        const { token } = await createAdminAndLoginUser({
+          south_african_id: "9001015001081",
+          email: "admin.invalidid.role@example.com",
+        });
+
+        const response = await request(app)
+          .patch("/api/users/admin/123/role")
+          .set("Authorization", `Bearer ${token}`)
+          .send({ role: "Resident" });
+
+        expect(response.status).toBe(400);
+      });
+
+      it("should return 400 when role is missing", async () => {
+        const { token } = await createAdminAndLoginUser({
+          south_african_id: "9001015001081",
+          email: "admin.missing.role@example.com",
+        });
+
+        const response = await request(app)
+          .patch("/api/users/admin/8001015001081/role")
+          .set("Authorization", `Bearer ${token}`)
+          .send({});
+
+        expect(response.status).toBe(400);
+      });
+
+      it("should return 400 when role is invalid", async () => {
+        const { token } = await createAdminAndLoginUser({
+          south_african_id: "9001015001081",
+          email: "admin.invalid.role@example.com",
+        });
+
+        const target = await createUser({
+          south_african_id: "8001015001081",
+          email: "role.target@example.com",
+        });
+
+        await assignRole(target.south_african_id, "Resident");
+
+        const response = await request(app)
+          .patch(`/api/users/admin/${target.south_african_id}/role`)
+          .set("Authorization", `Bearer ${token}`)
+          .send({ role: "SuperUser" });
+
+        expect(response.status).toBe(400);
+      });
+
+      it("should return 404 when target user is not found", async () => {
+        const { token } = await createAdminAndLoginUser({
+          south_african_id: "9001015001081",
+          email: "admin.notfound.role@example.com",
+        });
+
+        const response = await request(app)
+          .patch("/api/users/admin/8001015001081/role")
+          .set("Authorization", `Bearer ${token}`)
+          .send({ role: "Resident" });
+
+        expect(response.status).toBe(404);
+      });
+
+      it("should update a user's role successfully", async () => {
+        const { token } = await createAdminAndLoginUser({
+          south_african_id: "9001015001081",
+          email: "admin.success.role@example.com",
+        });
+
+        const target = await createUser({
+          south_african_id: "8001015001081",
+          email: "role.success.target@example.com",
+        });
+
+        await assignRole(target.south_african_id, "Admin");
+
+        const response = await request(app)
+          .patch(`/api/users/admin/${target.south_african_id}/role`)
+          .set("Authorization", `Bearer ${token}`)
+          .send({ role: "Resident" });
+
+        expect(response.status).toBe(200);
+        expect(response.body.message).toBe("User role updated successfully");
+        expect(response.body.user.south_african_id).toBe(target.south_african_id);
+        expect(response.body.user.roles).toContain("Resident");
+
+        const dbRoles = await prisma.userRole.findMany({
+          where: { south_african_id: target.south_african_id },
+          include: { role: true },
+        });
+
+        expect(dbRoles.map((r) => r.role.name)).toEqual(["Resident"]);
+      });
+    });
+
+    describe("PATCH /api/users/admin/:southAfricanId/status", () => {
+      it("should return 401 when no token is provided", async () => {
+        const response = await request(app)
+          .patch("/api/users/admin/8001015001081/status")
+          .send({ status: "suspended" });
+
+        expect(response.status).toBe(401);
+        expect(response.body).toEqual({
+          error: "Missing or invalid Authorization header",
+        });
+      });
+
+      it("should return 403 when requester is not an admin", async () => {
+        const { token } = await createAndLoginUser({
+          south_african_id: "9001015001081",
+          email: "resident.update.status@example.com",
+        });
+
+        const response = await request(app)
+          .patch("/api/users/admin/8001015001081/status")
+          .set("Authorization", `Bearer ${token}`)
+          .send({ status: "suspended" });
+
+        expect(response.status).toBe(403);
+      });
+
+      it("should return 403 when admin attempts to update their own status", async () => {
+        const { user, token } = await createAdminAndLoginUser({
+          south_african_id: "9001015001081",
+          email: "admin.self.status@example.com",
+        });
+
+        const response = await request(app)
+          .patch(`/api/users/admin/${user.south_african_id}/status`)
+          .set("Authorization", `Bearer ${token}`)
+          .send({ status: "suspended" });
+
+        expect(response.status).toBe(403);
+      });
+
+      it("should return 400 for invalid south_african_id format", async () => {
+        const { token } = await createAdminAndLoginUser({
+          south_african_id: "9001015001081",
+          email: "admin.invalidid.status@example.com",
+        });
+
+        const response = await request(app)
+          .patch("/api/users/admin/123/status")
+          .set("Authorization", `Bearer ${token}`)
+          .send({ status: "suspended" });
+
+        expect(response.status).toBe(400);
+      });
+
+      it("should return 400 for invalid status value", async () => {
+        const { token } = await createAdminAndLoginUser({
+          south_african_id: "9001015001081",
+          email: "admin.invalid.status@example.com",
+        });
+
+        const target = await createUser({
+          south_african_id: "8001015001081",
+          email: "status.invalid.target@example.com",
+        });
+
+        await assignRole(target.south_african_id, "Resident");
+
+        const response = await request(app)
+          .patch(`/api/users/admin/${target.south_african_id}/status`)
+          .set("Authorization", `Bearer ${token}`)
+          .send({ status: "banana" });
+
+        expect(response.status).toBe(400);
+      });
+
+      it("should return 404 when target user is not found", async () => {
+        const { token } = await createAdminAndLoginUser({
+          south_african_id: "9001015001081",
+          email: "admin.notfound.status@example.com",
+        });
+
+        const response = await request(app)
+          .patch("/api/users/admin/8001015001081/status")
+          .set("Authorization", `Bearer ${token}`)
+          .send({ status: "suspended" });
+
+        expect(response.status).toBe(404);
+      });
+
+      it("should update a user's status successfully", async () => {
+        const { token } = await createAdminAndLoginUser({
+          south_african_id: "9001015001081",
+          email: "admin.success.status@example.com",
+        });
+
+        const target = await createUser({
+          south_african_id: "8001015001081",
+          email: "status.success.target@example.com",
+        });
+
+        await assignRole(target.south_african_id, "Resident");
+
+        const response = await request(app)
+          .patch(`/api/users/admin/${target.south_african_id}/status`)
+          .set("Authorization", `Bearer ${token}`)
+          .send({ status: "suspended" });
+
+        expect(response.status).toBe(200);
+        expect(response.body.message).toBe("User status updated successfully");
+        expect(response.body.user.south_african_id).toBe(target.south_african_id);
+        expect(response.body.user.account_status).toBe("suspended");
+
+        const dbUser = await prisma.user.findUnique({
+          where: { south_african_id: target.south_african_id },
+        });
+
+        expect(dbUser?.status).toBe("suspended");
       });
     });
   });
