@@ -22,27 +22,6 @@ const emptyFormState: LinkFormState = {
   propertyDescriptor: "",
 };
 
-// const MOCK_STORAGE_KEY = "linked-accounts-ui-state";
-
-// const seededAccounts: LinkedAccount[] = [
-//   {
-//     id: 1,
-//     municipal_account_id: 1001,
-//     municipal_account_number: "ACC-20458193",
-//     property_descriptor: "24 Acacia Street, Pretoria",
-//     linked_status: "Linked",
-//     linked_date: "2026-03-12T09:00:00.000Z",
-//   },
-//   {
-//     id: 2,
-//     municipal_account_id: 1002,
-//     municipal_account_number: "ACC-67210458",
-//     property_descriptor: "18 Palm Avenue, Centurion",
-//     linked_status: "Inactive",
-//     linked_date: "2026-02-25T11:30:00.000Z",
-//   },
-// ];
-
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:3001";
 
 function getPropertyDisplay(account: LinkedAccount): string {
@@ -51,32 +30,6 @@ function getPropertyDisplay(account: LinkedAccount): string {
   return `Municipal Account #${account.municipal_account_id}`;
 }
 
-// function delay(ms: number) {
-//   return new Promise((resolve) => window.setTimeout(resolve, ms));
-// }
-
-// function readStoredAccounts(): LinkedAccount[] {
-//   const rawValue = window.localStorage.getItem(MOCK_STORAGE_KEY);
-
-//   if (!rawValue) {
-//     return seededAccounts;
-//   }
-
-//   try {
-//     const parsedValue = JSON.parse(rawValue);
-//     if (!Array.isArray(parsedValue)) {
-//       return seededAccounts;
-//     }
-
-//     return parsedValue as LinkedAccount[];
-//   } catch {
-//     return seededAccounts;
-//   }
-// }
-
-// function persistAccounts(accounts: LinkedAccount[]) {
-//   window.localStorage.setItem(MOCK_STORAGE_KEY, JSON.stringify(accounts));
-// }
 
 function formatLinkedDate(value: string | undefined | null): string {
   if (!value) return "Awaiting confirmation";
@@ -87,16 +40,6 @@ function formatLinkedDate(value: string | undefined | null): string {
   }).format(new Date(value));
 }
 
-// function statusClasses(status: LinkedAccount["linked_status"]): string {
-//   switch (status) {
-//     case "Linked":
-//       return "bg-success/15 text-success";
-//     case "Inactive":
-//       return "bg-base-300 text-base-content/70";
-//     default:
-//       return "bg-base-200 text-base-content/70";
-//   }
-// }
 
 export default function LinkedAccountsPage() {
   const [accounts, setAccounts] = useState<LinkedAccount[]>([]);
