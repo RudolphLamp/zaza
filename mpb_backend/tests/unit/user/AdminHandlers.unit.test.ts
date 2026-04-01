@@ -174,7 +174,7 @@ describe("Admin user management endpoint unit tests", () => {
         });
 
         it("returns 500 when fetching admin users fails", async () => {
-            const errorSpy = jest.spyOn(console, "error").mockImplementation(() => {}); 
+            const errorSpy = jest.spyOn(console, "error").mockImplementation(() => { });
             const res = createMockRes();
             const req = createAdminReq();
 
@@ -209,6 +209,20 @@ describe("Admin user management endpoint unit tests", () => {
             });
 
             mockNonAdminAccess();
+
+            await updateUserRoleAsAdmin(req, res);
+
+            expect(res.status).toHaveBeenCalledWith(403);
+        });
+
+        it("returns 403 when admin attempts to update their own role", async () => {
+            const res = createMockRes();
+            const req = createAdminReq({
+                params: { southAfricanId: "9001015001081" },
+                body: { role: "Resident" },
+            });
+
+            mockAdminAccess();
 
             await updateUserRoleAsAdmin(req, res);
 
@@ -368,14 +382,14 @@ describe("Admin user management endpoint unit tests", () => {
                 },
             });
         });
-    
-    it("returns 500 when updating role fails", async () => {
+
+        it("returns 500 when updating role fails", async () => {
             const res = createMockRes();
             const req = createAdminReq({
                 params: { southAfricanId: "8001015001081" },
                 body: { role: "Resident" },
             });
-            const errorSpy = jest.spyOn(console, "error").mockImplementation(() => {});
+            const errorSpy = jest.spyOn(console, "error").mockImplementation(() => { });
             mockPrisma.$transaction.mockRejectedValue(new Error("DB failure"));
 
             await updateUserRoleAsAdmin(req, res);
@@ -437,7 +451,7 @@ describe("Admin user management endpoint unit tests", () => {
             expect(res.status).toHaveBeenCalledWith(400);
         });
 
- it("returns 404 when user is not found", async () => {
+        it("returns 404 when user is not found", async () => {
             const res = createMockRes();
             const req = createAdminReq({
                 params: { southAfricanId: "8001015001081" },
@@ -465,8 +479,8 @@ describe("Admin user management endpoint unit tests", () => {
             expect(mockPrisma.$transaction).toHaveBeenCalled();
             expect(res.status).toHaveBeenCalledWith(404);
         });
-    
-    it("returns 200 when status is updated successfully", async () => {
+
+        it("returns 200 when status is updated successfully", async () => {
             const res = createMockRes();
             const req = createAdminReq({
                 params: { southAfricanId: "8001015001081" },
@@ -498,7 +512,7 @@ describe("Admin user management endpoint unit tests", () => {
 
                 return callback(tx);
             });
-        
+
             await updateUserStatusAsAdmin(req, res);
 
             expect(mockPrisma.$transaction).toHaveBeenCalled();
@@ -515,15 +529,15 @@ describe("Admin user management endpoint unit tests", () => {
                 },
             });
         });
-    
 
-    it("returns 500 when updating status fails", async () => {
+
+        it("returns 500 when updating status fails", async () => {
             const res = createMockRes();
             const req = createAdminReq({
                 params: { southAfricanId: "8001015001081" },
                 body: { status: "suspended" },
             });
-            const errorSpy = jest.spyOn(console, "error").mockImplementation(() => {});
+            const errorSpy = jest.spyOn(console, "error").mockImplementation(() => { });
             mockPrisma.$transaction.mockRejectedValue(new Error("DB failure"));
 
             await updateUserStatusAsAdmin(req, res);
