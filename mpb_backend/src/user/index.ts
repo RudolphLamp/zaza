@@ -3,9 +3,10 @@ import bcrypt from "bcrypt";
 import jwt, { JwtPayload } from "jsonwebtoken";
 import { Prisma } from "../generatedPrisma/client";
 import { prisma } from "../prisma";
-import { authenticateAccessToken } from "./auth";
+import { authenticateAccessToken, AuthenticatedRequest } from "./auth";
 import { sendEmail } from "./sendEmail";
 import { generateEmailHTML, generateEmailText } from './emailTemplate';
+import { getUserActivityHistory } from "./ActivityHandlers";
 
 const router = Router();
 
@@ -1205,6 +1206,11 @@ export const verifyId = async (req: Request, res: Response) => {
       return res.status(404).json({ error: "User with this ID not found", can_proceed: false });
     }
 
+    await logAudit(prisma, southAfricanId, "PASSWORD_RESET_REQUESTED", req, {
+      decription: "User verified their ID to initiate a password reset.",
+      status: "success"
+    });
+    
     return res.status(200).json({
       message:
         "If the ID is registered, you may proceed to set a new password.",
@@ -1333,6 +1339,18 @@ export const updateProfile = async (req: Request, res: Response) => {
       },
     });
 
+    await logAudit(prisma, southAfricanId, "USER_PROFILE_UPDATED", req, {
+      description: "User updated their profile",
+      status: "success",
+      updatedFields: {
+        ...(firstName !== null ? { first_name: true } : {}),
+        ...(lastName !== null ? { last_name: true } : {}),
+        ...(email !== null ? { email: true } : {}),
+        ...(phoneNumber !== null ? { phone_number: true } : {}),
+        ...(homeAddress !== null ? { home_address: true } : {}),
+      }
+    });
+
     return res.status(200).json({
       message: "Profile updated successfully",
       user: updatedUser,
@@ -1357,10 +1375,185 @@ export const updateProfile = async (req: Request, res: Response) => {
   }
 };
 
+export const getLinkedAccounts = async (req: Request, res: Response) => {
+  const authReq = req as AuthenticatedRequest;
+  const southAfricanId = authReq.auth?.userId;
+
+  if (!southAfricanId) {
+    return res.status(401).json({ success: false, error: "Unauthorized" });
+  }
+
+  try {
+    const linkedAccountRows = await prisma.accountLink.findMany({
+      where: {
+        south_african_id: southAfricanId,
+        is_active: true,
+      },
+    });
+
+    if (!linkedAccountRows.length) {
+      return res.status(200).json({ success: true, data: [] });
+    }
+
+    const linkedAccountIds = linkedAccountRows.map((link: { municipal_account_id: number }) => link.municipal_account_id);
+
+    const linkedAccounts = await prisma.account.findMany({
+      where: {
+        account_id: { in: linkedAccountIds },
+      },
+    });
+
+    return res.status(200).json({ success: true, data: linkedAccounts });
+  } catch (err) {
+    console.error("GET /api/users/linked failed:", err);
+    return res.status(500).json({ success: false, error: "Failed to fetch linked accounts" });
+  }
+};
+
+export const linkMunicipalAccount = async (req: Request, res: Response) => {
+  const authReq = req as AuthenticatedRequest;
+  const southAfricanId = authReq.auth?.userId;
+
+  if (!southAfricanId) {
+    return res.status(401).json({ success: false, error: "Unauthorized" });
+  }
+
+  const accountId = Number(req.body.account_id || req.body.municipal_account_id);
+  const accountNumber = req.body.account_number?.toString?.().trim();
+
+  if ((!accountId || Number.isNaN(accountId)) && !accountNumber) {
+    return res.status(400).json({
+      success: false,
+      error: "Missing required field. Provide account_id or account_number",
+    });
+  }
+
+  try {
+    const account = accountId && !Number.isNaN(accountId)
+      ? await prisma.account.findUnique({ where: { account_id: accountId } })
+      : await prisma.account.findUnique({ where: { account_number: accountNumber! } });
+
+    if (!account) {
+      return res.status(404).json({ success: false, error: "Municipal account not found" });
+    }
+
+    const claimedByAnotherUser = await prisma.accountLink.findFirst({
+      where: {
+        municipal_account_id: account.account_id,
+        is_active: true,
+        south_african_id: { not: southAfricanId },
+      },
+    });
+
+    if (claimedByAnotherUser) {
+      return res.status(403).json({
+        success: false,
+        error: "This municipal account is already linked to another user",
+      });
+    }
+
+    const existingLink = await prisma.accountLink.findFirst({
+      where: {
+        south_african_id: southAfricanId,
+        municipal_account_id: account.account_id,
+      },
+    });
+
+    if (existingLink) {
+      if (existingLink.is_active) {
+        return res.status(409).json({ success: false, error: "This account is already linked to your profile" });
+      }
+
+      const updatedLink = await prisma.accountLink.update({
+        where: { id: existingLink.id },
+        data: { is_active: true },
+      });
+
+      await logAudit(prisma, southAfricanId, "ACCOUNT_LINKED", req, {
+        account_id: account.account_id,
+        account_number: account.account_number,
+        description: "Municipal account linked",
+        status: "success"
+      });
+
+      return res.status(200).json({
+        success: true,
+        message: "Existing account link reactivated",
+        data: { link: updatedLink, account },
+      });
+    }
+
+    const newLink = await prisma.accountLink.create({
+      data: {
+        south_african_id: southAfricanId,
+        municipal_account_id: account.account_id,
+        is_active: true,
+      },
+    });
+
+    await logAudit(prisma, southAfricanId, "ACCOUNT_LINKED", req, {
+      account_id: account.account_id,
+      account_number: account.account_number,
+      description: "Municipal account linked",
+      status: "success"
+    });
+
+    return res.status(201).json({
+      success: true,
+      message: "Municipal account linked successfully",
+      data: { link: newLink, account },
+    });
+  } catch (err) {
+    console.error("POST /api/users/link failed:", err);
+    return res.status(500).json({ success: false, error: "Failed to link municipal account" });
+  }
+};
+
+export const unlinkMunicipalAccount = async (req: Request, res: Response) => {
+  const authReq = req as AuthenticatedRequest;
+  const southAfricanId = authReq.auth?.userId;
+
+  if (!southAfricanId) {
+    return res.status(401).json({ success: false, error: "Unauthorized" });
+  }
+
+  const accountId = Number(req.params.accountId);
+  if (!accountId || Number.isNaN(accountId) || accountId <= 0) {
+    return res.status(400).json({ success: false, error: "Invalid accountId parameter" });
+  }
+
+  try {
+    const existingLink = await prisma.accountLink.findFirst({
+      where: { municipal_account_id: accountId, south_african_id: southAfricanId },
+    });
+
+    if (!existingLink) {
+      return res.status(404).json({ success: false, error: "Linked account not found" });
+    }
+
+    await prisma.accountLink.update({
+      where: { id: existingLink.id },
+      data: { is_active: false },
+    });
+
+    await logAudit(prisma, southAfricanId, "ACCOUNT_UNLINKED", req, {
+      account_id: accountId,
+      description: "Municipal account unlinked",
+      status: "success"
+    });
+
+    return res.status(200).json({ success: true, message: "Account unlinked successfully" });
+  } catch (err) {
+    console.error("DELETE /api/users/unlink/:accountId failed:", err);
+    return res.status(500).json({ success: false, error: "Failed to unlink municipal account" });
+  }
+};
+
 router.get("/", authenticateAccessToken, getUsers);
 router.get("/admin/list", authenticateAccessToken, getAdminUsers);
 router.patch("/admin/:southAfricanId/role", authenticateAccessToken, updateUserRoleAsAdmin);
 router.patch("/admin/:southAfricanId/status", authenticateAccessToken, updateUserStatusAsAdmin);
+router.get("/activity-history", authenticateAccessToken, getUserActivityHistory);
 router.get("/get-profile", authenticateAccessToken, getProfile);
 router.put("/update-profile", authenticateAccessToken, updateProfile);
 router.post("/register", register);
@@ -1371,6 +1564,9 @@ router.post("/verify-id", verifyId);
 router.post("/reset-password", resetPassword);
 router.post("/new-token", newToken);
 router.delete("/logout", logout);
+router.get("/linked", authenticateAccessToken, getLinkedAccounts);
+router.post("/link", authenticateAccessToken, linkMunicipalAccount);
+router.delete("/unlink/:accountId", authenticateAccessToken, unlinkMunicipalAccount);
 router.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
   console.error("Unhandled /api/users error:", err);
   return res.status(500).json({ error: "Internal server error" });
