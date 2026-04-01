@@ -166,4 +166,72 @@ function SkeletonRow() {
   );
 }
 
+//Main page component
+
+export default function ActivityPage() {
+  const [activities, setActivities]   = useState<ActivityItem[]>([]);
+  const [loading, setLoading]         = useState(true);
+  const [error, setError]             = useState<string | null>(null);
+
+  const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:3001";
+
+  
+  const fetchActivity = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+
+    // Retrieve the access token stored after login
+    const token =
+      typeof window !== "undefined"
+        ? localStorage.getItem("accessToken")
+        : null;
+
+    if (!token) {
+      setError("You must be logged in to view your activity history.");
+      setLoading(false);
+      return;
+    }
+
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/users/activity-history?limit=20`, {
+        method:  "GET",
+        headers: {
+          "Content-Type":  "application/json",
+          Authorization:   `Bearer ${token}`,
+        },
+      });
+
+      if (res.status === 401) {
+        setError("Your session has expired. Please log in again.");
+        setLoading(false);
+        return;
+      }
+
+      if (!res.ok) {
+        setError("Failed to load activity history. Please try again later.");
+        setLoading(false);
+        return;
+      }
+
+      const json: ApiResponse = await res.json();
+
+      // Guard: backend wraps data in { status, data }
+      if (json.status === "success" && Array.isArray(json.data)) {
+        setActivities(json.data);
+      } else {
+        setActivities([]);
+      }
+    } catch {
+      setError("A network error occurred. Please check your connection and try again.");
+    } finally {
+      setLoading(false);
+    }
+  }, [API_BASE_URL]);
+
+  useEffect(() => {
+    fetchActivity();
+  }, [fetchActivity]);
+
+
+
 
