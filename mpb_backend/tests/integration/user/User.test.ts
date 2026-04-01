@@ -440,4 +440,25 @@ describe("User register route", () => {
     expect(res.body).toHaveProperty("refreshToken");
     fetchSpy.mockRestore();
   });
+
+  it("returns 500 when reCAPTCHA verification service throws an exception", async () => {
+    process.env.ENABLE_RECAPTCHA = "true";
+    process.env.RECAPTCHA_SECRET_KEY = "server-secret";
+    const fetchSpy = jest
+      .spyOn(globalThis, "fetch" as any)
+      .mockRejectedValue(new Error("reCAPTCHA service down"));
+
+    const res = await request(app).post("/api/users/login").send({
+      email: "mups@example.com",
+      password: "StrongP@ss1",
+      recaptchaToken: "valid-token",
+    });
+
+    expect(fetchSpy).toHaveBeenCalled();
+    expect(res.status).toBe(500);
+    expect(res.body).toEqual({
+      error: "Security check service unavailable",
+    });
+    fetchSpy.mockRestore();
+  });
 });

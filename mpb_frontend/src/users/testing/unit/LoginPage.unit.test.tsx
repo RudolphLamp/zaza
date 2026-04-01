@@ -79,4 +79,28 @@ describe("Login page reCAPTCHA flow", () => {
         ).toBeInTheDocument();
         expect(global.fetch).not.toHaveBeenCalled();
     });
+
+    it("shows backend reCAPTCHA failure message when login is rejected", async () => {
+        (global.fetch as jest.Mock).mockResolvedValueOnce({
+            ok: false,
+            json: async () => ({
+                error: "reCAPTCHA verification failed. Please try again.",
+            }),
+        });
+
+        render(<LoginPage />);
+        fireEvent.change(screen.getByPlaceholderText("example@misp.co.za"), {
+            target: { value: "mups@example.com" },
+        });
+        fireEvent.change(screen.getByPlaceholderText("************"), {
+            target: { value: "StrongP@ss1" },
+        });
+        fireEvent.click(screen.getByTestId("mock-recaptcha"));
+        fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
+
+        expect(
+            await screen.findByText("reCAPTCHA verification failed. Please try again.")
+        ).toBeInTheDocument();
+        expect(mockPush).not.toHaveBeenCalled();
+    });
 });
