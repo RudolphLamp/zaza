@@ -150,3 +150,20 @@ function IconActivity() {
   );
 }
 
+//Skeleton row — shown while loading
+
+function SkeletonRow() {
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-[auto_1fr_1.8fr_1.2fr] gap-4 md:gap-6 items-start md:items-center rounded-2xl px-4 md:px-6 py-4 md:py-3 animate-pulse">
+      <div className="w-10 h-10 rounded-full bg-base-300 shrink-0" />
+      <div className="h-4 bg-base-300 rounded w-24" />
+      <div className="space-y-2">
+        <div className="h-4 bg-base-300 rounded w-48" />
+        <div className="h-3 bg-base-300 rounded w-20" />
+      </div>
+      <div className="h-4 bg-base-300 rounded w-32" />
+    </div>
+  );
+}
+
+
