@@ -62,6 +62,7 @@ const ACTION_ICON: Record<string, React.ReactNode> = {
 };
 
 
+
 function formatAction(action: string): string {
   return ACTION_LABEL_MAP[action] ?? action.replace(/_/g, " ").toLowerCase()
     .replace(/\b\w/g, (c) => c.toUpperCase());
@@ -166,6 +167,10 @@ function SkeletonRow() {
   );
 }
 
+
+
+
+
 //Main page component
 
 export default function ActivityPage() {
@@ -235,3 +240,164 @@ export default function ActivityPage() {
 
 
 
+  //Render
+
+  return (
+    <>
+      {/*Mobile top nav*/}
+      <div className="dashboard-mobile-nav">
+        <Link href="/dashboard" className="flex items-center gap-3" aria-label="Back">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            className="h-6 w-6 text-base-content"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+          </svg>
+        </Link>
+        <span className="text-xl font-extrabold tracking-tight text-base-content">Activity</span>
+        <div className="w-6" />
+      </div>
+
+      <div className="p-6 md:px-10 lg:px-12 py-10 w-full max-w-none">
+        {/*Page header*/}
+        <header className="mb-8 lg:mb-10">
+          <h1 className="text-4xl md:text-5xl font-extrabold text-base-content tracking-tight">
+            Activity
+          </h1>
+        </header>
+
+        <section className="bg-base-100 border border-base-300 rounded-[3rem] p-6 md:p-8 shadow-sm">
+          <h2 className="text-3xl md:text-4xl font-extrabold text-[#2d1c3d] text-center mb-4 tracking-tight">
+            Activity History
+          </h2>
+          <p className="text-center text-base-content/60 font-medium mb-8 max-w-3xl mx-auto">
+            This history focuses on user account actions such as profile updates, password events,
+            account linking changes, and relevant admin updates.
+          </p>
+
+          {/*Column headers (desktop only)*/}
+          <div className="hidden md:grid grid-cols-[auto_1fr_1.8fr_1.2fr] gap-6 items-center px-4 md:px-8 mb-4 pb-4 border-b border-base-300">
+            <div className="text-2xl font-extrabold text-[#2d1c3d] w-10" />
+            <div className="text-2xl font-extrabold text-[#2d1c3d]">Action</div>
+            <div className="text-2xl font-extrabold text-[#2d1c3d]">Description</div>
+            <div className="text-2xl font-extrabold text-[#2d1c3d]">Performed At</div>
+          </div>
+
+          {/*Loading state — skeleton rows*/}
+          {loading && (
+            <div className="space-y-4" aria-label="Loading activity history">
+              {[...Array(4)].map((_, i) => (
+                <SkeletonRow key={i} />
+              ))}
+            </div>
+          )}
+
+          {/*Error state*/}
+          {!loading && error && (
+            <div className="flex flex-col items-center justify-center py-16 gap-4" role="alert">
+              <div className="w-14 h-14 rounded-full bg-error/10 flex items-center justify-center">
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-7 w-7 text-error" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                </svg>
+              </div>
+              <p className="text-base-content/70 font-semibold text-center max-w-sm">{error}</p>
+              <button
+                onClick={fetchActivity}
+                className="btn btn-sm btn-outline mt-2"
+              >
+                Try again
+              </button>
+            </div>
+          )}
+
+          {/*Empty state — no activity records*/}
+          {!loading && !error && activities.length === 0 && (
+            <div className="flex flex-col items-center justify-center py-16 gap-4">
+              <div className="w-14 h-14 rounded-full bg-base-200 flex items-center justify-center">
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-7 w-7 text-base-content/30" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                </svg>
+              </div>
+              <p className="text-base-content/50 font-semibold">No activity recorded yet.</p>
+              <p className="text-base-content/40 text-sm text-center max-w-xs">
+                Actions like logins, profile updates, and password changes will appear here.
+              </p>
+            </div>
+          )}
+
+          {/*Activity list — real data*/}
+          {!loading && !error && activities.length > 0 && (
+            <div className="space-y-4">
+              {activities.map((activity, idx) => (
+                <div
+                  key={activity.id}
+                  className={`grid grid-cols-1 md:grid-cols-[auto_1fr_1.8fr_1.2fr] gap-4 md:gap-6 items-start md:items-center rounded-2xl px-4 md:px-6 py-4 md:py-3 transition-colors ${
+                    idx % 2 === 1
+                      ? "bg-base-200/50"
+                      : "bg-transparent hover:bg-base-200/30"
+                  }`}
+                >
+                  {/* Icon badge */}
+                  <div className="w-10 h-10 rounded-full bg-[#1c142c] text-white flex items-center justify-center shrink-0">
+                    {getActionIcon(activity.action)}
+                  </div>
+
+                  {/* Action label */}
+                  <div className="min-w-0 md:col-auto">
+                    <div className="md:hidden text-sm font-bold text-base-content/50 mb-1">Action</div>
+                    <div className="font-extrabold text-[#2d1c3d]">
+                      {formatAction(activity.action)}
+                    </div>
+                  </div>
+
+                  {/* Description + badges */}
+                  <div className="min-w-0 md:col-auto">
+                    <div className="md:hidden text-sm font-bold text-base-content/50 mb-1">Description</div>
+                    <div className="font-extrabold text-[#2d1c3d] line-clamp-2">
+                      {activity.description}
+                    </div>
+                    {(activity.actor || activity.status) && (
+                      <div className="mt-2 flex flex-wrap items-center gap-2">
+                        {activity.actor && (
+                          <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-base-200 text-base-content/70 text-xs font-bold">
+                            Actor: {activity.actor}
+                          </span>
+                        )}
+                        {activity.status && (
+                          
+                          <span
+                            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-bold text-xs ${
+                              activity.status === "ok"
+                                ? "bg-success/10 text-success"
+                                : "bg-error/10 text-error"
+                            }`}
+                          >
+                            {activity.status === "ok" ? "OK" : "ERR"}
+                            <span className="capitalize">
+                              {activity.status === "ok" ? "Success" : "Failed"}
+                            </span>
+                          </span>
+                        )}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Timestamp */}
+                  <div className="min-w-0 md:col-auto">
+                    <div className="md:hidden text-sm font-bold text-base-content/50 mb-1">Performed At</div>
+                    <div className="font-extrabold text-[#2d1c3d] text-sm md:text-base">
+                      {formatDateTime(activity.performedAt)}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      </div>
+    </>
+  );
+}
