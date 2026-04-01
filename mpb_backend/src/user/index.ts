@@ -1339,7 +1339,7 @@ export const updateProfile = async (req: Request, res: Response) => {
       },
     });
 
-    await logAudit(prisma, southAfricanId, "PROFILE_UPDATE", req, {
+    await logAudit(prisma, southAfricanId, "USER_PROFILE_UPDATED", req, {
       description: "User updated their profile",
       status: "success",
       updatedFields: {
