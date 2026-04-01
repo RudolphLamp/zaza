@@ -1,15 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState, useCallback } from "react";
 
 type LinkedAccount = {
-  id: number;
-  municipal_account_id: number;
-  municipal_account_number: string;
-  property_descriptor: string;
-  linked_status: "Linked" | "Inactive";
-  linked_date: string | null;
+  id?: number;                    
+  municipal_account_id: number;   
+  account_number?: string;        
+  home_address?: string | null;   
+  linked_at?: string;            
+  is_active?: boolean;            
 };
 
 type LinkFormState = {
@@ -23,57 +23,63 @@ const emptyFormState: LinkFormState = {
 };
 
 // const MOCK_STORAGE_KEY = "linked-accounts-ui-state";
+
+// const seededAccounts: LinkedAccount[] = [
+//   {
+//     id: 1,
+//     municipal_account_id: 1001,
+//     municipal_account_number: "ACC-20458193",
+//     property_descriptor: "24 Acacia Street, Pretoria",
+//     linked_status: "Linked",
+//     linked_date: "2026-03-12T09:00:00.000Z",
+//   },
+//   {
+//     id: 2,
+//     municipal_account_id: 1002,
+//     municipal_account_number: "ACC-67210458",
+//     property_descriptor: "18 Palm Avenue, Centurion",
+//     linked_status: "Inactive",
+//     linked_date: "2026-02-25T11:30:00.000Z",
+//   },
+// ];
+
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:3001";
 
-const seededAccounts: LinkedAccount[] = [
-  {
-    id: 1,
-    municipal_account_id: 1001,
-    municipal_account_number: "ACC-20458193",
-    property_descriptor: "24 Acacia Street, Pretoria",
-    linked_status: "Linked",
-    linked_date: "2026-03-12T09:00:00.000Z",
-  },
-  {
-    id: 2,
-    municipal_account_id: 1002,
-    municipal_account_number: "ACC-67210458",
-    property_descriptor: "18 Palm Avenue, Centurion",
-    linked_status: "Inactive",
-    linked_date: "2026-02-25T11:30:00.000Z",
-  },
-];
-
-function delay(ms: number) {
-  return new Promise((resolve) => window.setTimeout(resolve, ms));
+function getPropertyDisplay(account: LinkedAccount): string {
+  if (account.home_address) return account.home_address;
+  if (account.account_number) return `Account: ${account.account_number}`;
+  return `Municipal Account #${account.municipal_account_id}`;
 }
 
-function readStoredAccounts(): LinkedAccount[] {
-  const rawValue = window.localStorage.getItem(MOCK_STORAGE_KEY);
+// function delay(ms: number) {
+//   return new Promise((resolve) => window.setTimeout(resolve, ms));
+// }
 
-  if (!rawValue) {
-    return seededAccounts;
-  }
+// function readStoredAccounts(): LinkedAccount[] {
+//   const rawValue = window.localStorage.getItem(MOCK_STORAGE_KEY);
 
-  try {
-    const parsedValue = JSON.parse(rawValue);
-    if (!Array.isArray(parsedValue)) {
-      return seededAccounts;
-    }
+//   if (!rawValue) {
+//     return seededAccounts;
+//   }
 
-    return parsedValue as LinkedAccount[];
-  } catch {
-    return seededAccounts;
-  }
-}
+//   try {
+//     const parsedValue = JSON.parse(rawValue);
+//     if (!Array.isArray(parsedValue)) {
+//       return seededAccounts;
+//     }
 
-function persistAccounts(accounts: LinkedAccount[]) {
-  window.localStorage.setItem(MOCK_STORAGE_KEY, JSON.stringify(accounts));
-}
+//     return parsedValue as LinkedAccount[];
+//   } catch {
+//     return seededAccounts;
+//   }
+// }
 
-function formatLinkedDate(value: string | null): string {
+// function persistAccounts(accounts: LinkedAccount[]) {
+//   window.localStorage.setItem(MOCK_STORAGE_KEY, JSON.stringify(accounts));
+// }
+
+function formatLinkedDate(value: string | undefined | null): string {
   if (!value) return "Awaiting confirmation";
-
   return new Intl.DateTimeFormat("en-ZA", {
     day: "2-digit",
     month: "short",
@@ -81,23 +87,22 @@ function formatLinkedDate(value: string | null): string {
   }).format(new Date(value));
 }
 
-function statusClasses(status: LinkedAccount["linked_status"]): string {
-  switch (status) {
-    case "Linked":
-      return "bg-success/15 text-success";
-    case "Inactive":
-      return "bg-base-300 text-base-content/70";
-    default:
-      return "bg-base-200 text-base-content/70";
-  }
-}
+// function statusClasses(status: LinkedAccount["linked_status"]): string {
+//   switch (status) {
+//     case "Linked":
+//       return "bg-success/15 text-success";
+//     case "Inactive":
+//       return "bg-base-300 text-base-content/70";
+//     default:
+//       return "bg-base-200 text-base-content/70";
+//   }
+// }
 
 export default function LinkedAccountsPage() {
   const [accounts, setAccounts] = useState<LinkedAccount[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [accountPendingRemoval, setAccountPendingRemoval] =
-    useState<LinkedAccount | null>(null);
+  const [accountPendingRemoval, setAccountPendingRemoval] = useState<LinkedAccount | null>(null);
   const [formState, setFormState] = useState<LinkFormState>(emptyFormState);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isRemovingId, setIsRemovingId] = useState<string | null>(null);
@@ -106,45 +111,52 @@ export default function LinkedAccountsPage() {
     message: string;
   } | null>(null);
 
-  useEffect(() => {
-    let isCancelled = false;
+  const getAccessToken = useCallback((): string | null => {
+    if (typeof window === "undefined") return null;
+    return localStorage.getItem("accessToken");
+  }, []);
 
-    async function loadLinkedAccounts() {
-      setIsLoading(true);
+  const loadLinkedAccounts = useCallback(async () => {
+    setIsLoading(true);
+    setFeedback(null);
 
-      try {
-        await delay(450);
-        if (isCancelled) {
-          return;
-        }
-
-        const storedAccounts = readStoredAccounts();
-        setAccounts(storedAccounts);
-      } catch (error) {
-        if (isCancelled) {
-          return;
-        }
-
-        setFeedback({
-          type: "error",
-          message:
-            error instanceof Error
-              ? error.message
-              : "Failed to load linked accounts.",
-        });
-      } finally {
-        if (!isCancelled) {
-          setIsLoading(false);
-        }
-      }
+    const token = getAccessToken();
+    if (!token) {
+      setFeedback({ type: "error", message: "You must be logged in to view linked accounts." });
+      setIsLoading(false);
+      return;
     }
 
-    void loadLinkedAccounts();
+    try {
+      const response = await fetch(`${API_BASE_URL}/api/users/linked`, {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+      });
 
-    return () => {
-      isCancelled = true;
-    };
-  }, []);
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.error || `Failed to fetch linked accounts (${response.status})`);
+      }
+
+      const result = await response.json();
+      setAccounts(result.data || []);
+    } catch (error) {
+      setFeedback({
+        type: "error",
+        message: error instanceof Error ? error.message : "Failed to load linked accounts.",
+      });
+      setAccounts([]);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [getAccessToken]);
+
+  useEffect(() => {
+    loadLinkedAccounts();
+  }, [loadLinkedAccounts]);
 
   const accountCountLabel = useMemo(() => {
     if (accounts.length === 1) return "1 account linked";
@@ -174,85 +186,97 @@ export default function LinkedAccountsPage() {
     const municipalAccountNumber = formState.municipalAccountNumber.trim();
     const propertyDescriptor = formState.propertyDescriptor.trim();
 
-    if (!municipalAccountNumber || !propertyDescriptor) {
+    if (!municipalAccountNumber) {
       setFeedback({
         type: "error",
-        message: "Enter a municipal account number and property descriptor.",
+        message: "Enter a municipal account number.",
       });
       return;
     }
 
-    const duplicateExists = accounts.some(
-      (account) =>
-        account.municipal_account_number.toLowerCase() ===
-        municipalAccountNumber.toLowerCase()
-    );
-
-    if (duplicateExists) {
-      setFeedback({
-        type: "error",
-        message: "That municipal account is already linked on this profile.",
-      });
+    const token = getAccessToken();
+    if (!token) {
+      setFeedback({ type: "error", message: "Session expired. Please log in again." });
       return;
     }
 
     setIsSubmitting(true);
 
     try {
-      await delay(350);
-
-      const nextAccount: LinkedAccount = {
-        id: Date.now(),
-        municipal_account_id: Math.floor(1000 + Math.random() * 9000),
-        municipal_account_number: municipalAccountNumber,
-        property_descriptor: propertyDescriptor,
-        linked_status: "Linked",
-        linked_date: new Date().toISOString(),
-      };
-
-      setAccounts((current) => {
-        const updatedAccounts = [nextAccount, ...current];
-        persistAccounts(updatedAccounts);
-        return updatedAccounts;
+      const response = await fetch(`${API_BASE_URL}/api/users/link`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          account_number: municipalAccountNumber,
+          // Note: propertyDescriptor is for UI display only, backend uses home_address from PlaceHolderMunicipalAccounts
+        }),
       });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || data.message || "Failed to link account");
+      }
+
+      // Refresh the accounts list after successful linking
+      await loadLinkedAccounts();
+
       setIsModalOpen(false);
       setFormState(emptyFormState);
       setFeedback({
         type: "success",
-        message: "Municipal account linked successfully.",
+        message: data.message || "Municipal account linked successfully.",
       });
     } catch (error) {
       setFeedback({
         type: "error",
-        message:
-          error instanceof Error ? error.message : "Failed to link account.",
+        message: error instanceof Error ? error.message : "Failed to link account.",
       });
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  const handleRemoveAccount = async (id: number) => {
+  const handleRemoveAccount = async (municipalAccountId: number) => {
     setFeedback(null);
-    setIsRemovingId(String(id));
+    setIsRemovingId(String(municipalAccountId));
+
+    const token = getAccessToken();
+    if (!token) {
+      setFeedback({ type: "error", message: "Session expired. Please log in again." });
+      setIsRemovingId(null);
+      setAccountPendingRemoval(null);
+      return;
+    }
 
     try {
-      await delay(300);
-      setAccounts((current) => {
-        const updatedAccounts = current.filter((account) => account.id !== id);
-        persistAccounts(updatedAccounts);
-        return updatedAccounts;
+      const response = await fetch(`${API_BASE_URL}/api/users/unlink/${municipalAccountId}`, {
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
       });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Failed to unlink account");
+      }
+
+      await loadLinkedAccounts();
       setAccountPendingRemoval(null);
       setFeedback({
         type: "success",
-        message: "Linked account removed successfully.",
+        message: data.message || "Linked account removed successfully.",
       });
     } catch (error) {
       setFeedback({
         type: "error",
-        message:
-          error instanceof Error ? error.message : "Failed to remove linked account.",
+        message: error instanceof Error ? error.message : "Failed to remove linked account.",
       });
     } finally {
       setIsRemovingId(null);
@@ -372,98 +396,93 @@ export default function LinkedAccountsPage() {
           ) : (
             <div className="space-y-5">
               {accounts.map((account) => {
-                const isRemoving = isRemovingId === String(account.id);
+              const isRemoving = isRemovingId === String(account.municipal_account_id);
+              const propertyDisplay = getPropertyDisplay(account);
+              const linkedDate = account.linked_at;
+              const accountNumber = account.account_number || `ACC-${account.municipal_account_id}`;
 
-                return (
-                  <article
-                    key={account.id}
-                    className="rounded-[2rem] border border-base-200 bg-gradient-to-br from-base-100 via-base-100 to-base-200/35 p-6 md:p-7 shadow-sm"
-                  >
-                    <div className="flex flex-col gap-6 xl:flex-row xl:items-start xl:justify-between">
-                      <div className="flex-1">
-                        <div className="flex flex-wrap items-center gap-3 mb-3">
-                          <h3 className="text-2xl font-extrabold text-base-content">
-                            {account.property_descriptor}
-                          </h3>
-                          <span className={`badge border-none px-4 py-3 font-bold ${statusClasses(account.linked_status)}`}>
-                            {account.linked_status}
-                          </span>
-                        </div>
-                        <p className="text-base-content/55 font-medium mb-4">
-                          View the municipal account reference, property descriptor, status, and link date in one place.
-                        </p>
+  return (
+    <article key={account.municipal_account_id}
+      className="rounded-[2rem] border border-base-200 bg-gradient-to-br from-base-100 via-base-100 to-base-200/35 p-6 md:p-7 shadow-sm">
+      <div className="flex flex-col gap-6 xl:flex-row xl:items-start xl:justify-between">
+        <div className="flex-1">
+          <div className="flex flex-wrap items-center gap-3 mb-3">
+            <h3 className="text-2xl font-extrabold text-base-content">
+              {propertyDisplay}
+            </h3>
+            <span className="badge border-none px-4 py-3 font-bold bg-success/15 text-success">
+              Linked
+            </span>
+          </div>
+          <p className="text-base-content/55 font-medium mb-4">
+            View the municipal account reference, property descriptor, status, and link date in one place.
+          </p>
 
-                        <div className="flex flex-wrap gap-3">
-                          <div className="rounded-full bg-base-200/80 px-4 py-2 text-sm font-bold text-base-content/70">
-                            Municipal ID #{account.municipal_account_id}
-                          </div>
-                          <div className="rounded-full bg-base-200/80 px-4 py-2 text-sm font-bold text-base-content/70">
-                            Linked {formatLinkedDate(account.linked_date)}
-                          </div>
-                        </div>
-                      </div>
+          <div className="flex flex-wrap gap-3">
+            <div className="rounded-full bg-base-200/80 px-4 py-2 text-sm font-bold text-base-content/70">
+              Municipal ID #{account.municipal_account_id}
+            </div>
+            <div className="rounded-full bg-base-200/80 px-4 py-2 text-sm font-bold text-base-content/70">
+              Linked {formatLinkedDate(linkedDate)}
+            </div>
+          </div>
+        </div>
 
-                      <div className="flex flex-col sm:flex-row xl:flex-col gap-3 xl:min-w-[220px]">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setFeedback(null);
-                            setAccountPendingRemoval(account);
-                          }}
-                          disabled={isRemoving}
-                          className="btn btn-ghost text-error hover:bg-error/10 rounded-full px-5 font-bold"
-                        >
-                          {isRemoving ? "Removing..." : "Unlink / Remove"}
-                        </button>
-                        <div className="rounded-2xl border border-base-200 bg-base-100/80 px-4 py-3">
-                          <p className="text-xs font-bold uppercase tracking-[0.18em] text-base-content/40 mb-1">
-                            Account Summary
-                          </p>
-                          <p className="text-sm font-medium text-base-content/65">
-                            Review this linked account before managing billing or property activity.
-                          </p>
-                        </div>
-                      </div>
-                    </div>
+        <div className="flex flex-col sm:flex-row xl:flex-col gap-3 xl:min-w-[220px]">
+            <button type="button" onClick={() => {setFeedback(null); setAccountPendingRemoval(account);}}
+              disabled={isRemoving}
+              className="btn btn-ghost text-error hover:bg-error/10 rounded-full px-5 font-bold">
+              {isRemoving ? "Removing..." : "Unlink / Remove"}
+            </button>
+         <div className="rounded-2xl border border-base-200 bg-base-100/80 px-4 py-3">
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-base-content/40 mb-1">
+              Account Summary
+            </p>
+            <p className="text-sm font-medium text-base-content/65">
+              Review this linked account before managing billing or property activity.
+            </p>
+            </div>
+          </div>
+      </div>
 
-                    <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4 mt-6">
-                      <div className="rounded-2xl bg-base-200/70 p-4">
-                        <p className="text-xs font-bold uppercase tracking-[0.18em] text-base-content/40 mb-2">
-                          Account Number
-                        </p>
-                        <p className="text-base font-extrabold text-base-content break-all">
-                          {account.municipal_account_number}
-                        </p>
-                      </div>
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4 mt-6">
+        <div className="rounded-2xl bg-base-200/70 p-4">
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-base-content/40 mb-2">
+            Account Number
+          </p>
+          <p className="text-base font-extrabold text-base-content break-all">
+            {accountNumber}
+          </p>
+        </div>
 
-                      <div className="rounded-2xl bg-base-200/70 p-4">
-                        <p className="text-xs font-bold uppercase tracking-[0.18em] text-base-content/40 mb-2">
-                          Property
-                        </p>
-                        <p className="text-base font-bold text-base-content">
-                          {account.property_descriptor}
-                        </p>
-                      </div>
+        <div className="rounded-2xl bg-base-200/70 p-4">
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-base-content/40 mb-2">
+            Property
+          </p>
+          <p className="text-base font-bold text-base-content">
+            {account.home_address || propertyDisplay}
+          </p>
+        </div>
 
-                      <div className="rounded-2xl bg-base-200/70 p-4">
-                        <p className="text-xs font-bold uppercase tracking-[0.18em] text-base-content/40 mb-2">
-                          Linked Status
-                        </p>
-                        <p className="text-base font-bold text-base-content">
-                          {account.linked_status}
-                        </p>
-                      </div>
+        <div className="rounded-2xl bg-base-200/70 p-4">
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-base-content/40 mb-2">
+            Linked Status
+          </p>
+          <p className="text-base font-bold text-base-content">
+            {account.is_active !== false ? "Linked" : "Inactive"}
+          </p>
+        </div>
 
-                      <div className="rounded-2xl bg-base-200/70 p-4">
-                        <p className="text-xs font-bold uppercase tracking-[0.18em] text-base-content/40 mb-2">
-                          Linked Date
-                        </p>
-                        <p className="text-base font-bold text-base-content">
-                          {formatLinkedDate(account.linked_date)}
-                        </p>
-                      </div>
-                    </div>
-                  </article>
+        <div className="rounded-2xl bg-base-200/70 p-4">
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-base-content/40 mb-2">
+             Linked Date
+          </p>
+          <p className="text-base font-bold text-base-content">
+            {formatLinkedDate(linkedDate)}
+          </p>
+        </div>
+      </div>
+    </article>
                 );
               })}
             </div>
@@ -500,85 +519,68 @@ export default function LinkedAccountsPage() {
             </div>
 
             <form onSubmit={handleLinkAccount} className="space-y-5">
-              <div className="grid gap-5 md:grid-cols-[1.1fr,0.9fr]">
-                <div className="space-y-2">
-                  <label className="text-sm font-bold text-base-content/80 px-1">
-                    Municipal Account Number
-                  </label>
-                  <input
-                    type="text"
-                    value={formState.municipalAccountNumber}
-                    onChange={(event) =>
-                      setFormState((current) => ({
-                        ...current,
-                        municipalAccountNumber: event.target.value,
-                      }))
-                    }
-                    placeholder="e.g. ACC-20458193"
-                    className="input bg-base-200 border-none w-full rounded-2xl focus:outline-none focus:ring-2 focus:ring-primary/50 text-base-content px-6 font-bold h-14 shadow-inner"
-                  />
-                </div>
+  <div className="grid gap-5 md:grid-cols-[1.1fr,0.9fr]">
+    <div className="space-y-2 md:col-span-2">
+      <label className="text-sm font-bold text-base-content/80 px-1">
+        Municipal Account Number
+      </label>
+      <input
+        type="text"
+        value={formState.municipalAccountNumber}
+        onChange={(event) =>
+          setFormState((current) => ({
+            ...current,
+            municipalAccountNumber: event.target.value,
+          }))
+        }
+        placeholder="e.g. ACC-20458193 or 123456789"
+        className="input bg-base-200 border-none w-full rounded-2xl focus:outline-none focus:ring-2 focus:ring-primary/50 text-base-content px-6 font-bold h-14 shadow-inner"
+        required
+      />
+    </div>
 
-                <div className="rounded-[1.5rem] bg-primary text-primary-content p-5 flex flex-col justify-between">
-                  <div>
-                    <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary-content/70 mb-2">
-                      What To Enter
-                    </p>
-                    <p className="text-sm font-medium leading-6 text-primary-content/90">
-                      Use the municipal account number from the resident's bill or statement.
-                    </p>
-                  </div>
-                  <div className="mt-4 text-xs font-bold text-primary-content/70">
-                    Billing statements usually display this near the account summary.
-                  </div>
-                </div>
-              </div>
+    <div className="rounded-[1.5rem] bg-primary text-primary-content p-5 flex flex-col justify-between">
+      <div>
+        <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary-content/70 mb-2">
+          What To Enter
+        </p>
+        <p className="text-sm font-medium leading-6 text-primary-content/90">
+          Use the municipal account number from the resident's bill or statement.
+        </p>
+      </div>
+      <div className="mt-4 text-xs font-bold text-primary-content/70">
+        Billing statements usually display this near the account summary.
+      </div>
+    </div>
+  </div>
 
-              <div className="space-y-2">
-                <label className="text-sm font-bold text-base-content/80 px-1">
-                  Property / Address Descriptor
-                </label>
-                <input
-                  type="text"
-                  value={formState.propertyDescriptor}
-                  onChange={(event) =>
-                    setFormState((current) => ({
-                      ...current,
-                      propertyDescriptor: event.target.value,
-                    }))
-                  }
-                  placeholder="e.g. 24 Acacia Street, Pretoria"
-                  className="input bg-base-200 border-none w-full rounded-2xl focus:outline-none focus:ring-2 focus:ring-primary/50 text-base-content px-6 font-bold h-14 shadow-inner"
-                />
-              </div>
+  <div className="rounded-2xl bg-base-200/70 px-4 py-4">
+    <p className="text-xs font-bold uppercase tracking-[0.18em] text-base-content/40 mb-1">
+      Linking Tip
+    </p>
+    <p className="text-sm font-medium text-base-content/65">
+      The property address will be automatically loaded from the municipal account records after linking.
+    </p>
+  </div>
 
-              <div className="rounded-2xl bg-base-200/70 px-4 py-4">
-                <p className="text-xs font-bold uppercase tracking-[0.18em] text-base-content/40 mb-1">
-                  Linking Tip
-                </p>
-                <p className="text-sm font-medium text-base-content/65">
-                  Add a clear property description so you can easily tell each linked municipal account apart later.
-                </p>
-              </div>
-
-              <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-3 pt-2">
-                <button
-                  type="button"
-                  onClick={closeModal}
-                  disabled={isSubmitting}
-                  className="btn btn-ghost rounded-full px-6 font-bold"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="btn btn-neutral rounded-full px-7 font-bold"
-                >
-                  {isSubmitting ? "Linking..." : "Link Account"}
-                </button>
-              </div>
-            </form>
+  <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-3 pt-2">
+    <button
+      type="button"
+      onClick={closeModal}
+      disabled={isSubmitting}
+      className="btn btn-ghost rounded-full px-6 font-bold"
+    >
+      Cancel
+    </button>
+    <button
+      type="submit"
+      disabled={isSubmitting}
+      className="btn btn-neutral rounded-full px-7 font-bold"
+    >
+      {isSubmitting ? "Linking..." : "Link Account"}
+    </button>
+  </div>
+</form>
           </div>
         </div>
       ) : null}
@@ -600,41 +602,42 @@ export default function LinkedAccountsPage() {
                   Remove linked account?
                 </h2>
                 <p className="text-base-content/60 font-medium">
-                  This will remove <span className="font-bold text-base-content">{accountPendingRemoval.municipal_account_number}</span> from this profile.
+                  This will remove <span className="font-bold text-base-content">
+                  {accountPendingRemoval.account_number || `Account #${accountPendingRemoval.municipal_account_id}`}
+                  </span> from this profile.
                 </p>
               </div>
             </div>
 
-            <div className="rounded-[1.5rem] bg-base-200/70 px-5 py-4 mb-6">
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-base-content/40 mb-2">
-                Account To Remove
-              </p>
-              <p className="text-lg font-extrabold text-base-content mb-1">
-                {accountPendingRemoval.property_descriptor}
-              </p>
-              <p className="text-sm font-medium text-base-content/65">
-                {accountPendingRemoval.municipal_account_number}
-              </p>
-            </div>
-
+        <div className="rounded-[1.5rem] bg-base-200/70 px-5 py-4 mb-6">
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-base-content/40 mb-2">
+            Account To Remove
+          </p>
+          <p className="text-lg font-extrabold text-base-content mb-1">
+            {getPropertyDisplay(accountPendingRemoval)}
+          </p>
+          <p className="text-sm font-medium text-base-content/65">
+            {accountPendingRemoval.account_number || `Municipal ID: ${accountPendingRemoval.municipal_account_id}`}
+          </p>
+        </div>
             <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-3">
               <button
                 type="button"
                 onClick={closeRemoveModal}
-                disabled={isRemovingId === String(accountPendingRemoval.id)}
+                disabled={isRemovingId === String(accountPendingRemoval.municipal_account_id)}
                 className="btn btn-ghost rounded-full px-6 font-bold"
               >
                 Cancel
               </button>
               <button
                 type="button"
-                onClick={() => handleRemoveAccount(accountPendingRemoval.id)}
-                disabled={isRemovingId === String(accountPendingRemoval.id)}
+                onClick={() => handleRemoveAccount(accountPendingRemoval.municipal_account_id)}
+                disabled={isRemovingId === String(accountPendingRemoval.municipal_account_id)}
                 className="btn btn-error rounded-full px-7 font-bold text-error-content"
               >
-                {isRemovingId === String(accountPendingRemoval.id)
-                  ? "Removing..."
-                  : "Confirm Unlink"}
+                {isRemovingId === String(accountPendingRemoval.municipal_account_id)
+                ? "Removing..."
+                : "Confirm Unlink"}
               </button>
             </div>
           </div>
