@@ -60,3 +60,27 @@ const ACTION_ICON: Record<string, React.ReactNode> = {
   ADMIN_USER_ROLE_CHANGED:      <IconShield />,
   ADMIN_USER_STATUS_CHANGED:    <IconShield />,
 };
+
+
+function formatAction(action: string): string {
+  return ACTION_LABEL_MAP[action] ?? action.replace(/_/g, " ").toLowerCase()
+    .replace(/\b\w/g, (c) => c.toUpperCase());
+}
+
+
+function formatDateTime(isoString: string): string {
+  const date = new Date(isoString);
+  if (isNaN(date.getTime())) return "—";
+  return date.toLocaleDateString("en-ZA", {
+    month:  "short",
+    day:    "numeric",
+    year:   "numeric",
+    hour:   "2-digit",
+    minute: "2-digit",
+  });
+}
+
+function getActionIcon(action: string): React.ReactNode {
+  return ACTION_ICON[action] ?? <IconActivity />;
+}
+
