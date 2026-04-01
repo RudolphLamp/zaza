@@ -56,10 +56,12 @@ jest.mock("../../../src/prisma", () => ({
 }));
 
 jest.mock("../../../src/generatedPrisma/client", () => ({
-  Prisma: {
-    PrismaClientKnownRequestError: MockPrismaClientKnownRequestError,
-  },
-}));
+    Prisma: {
+      PrismaClientKnownRequestError: MockPrismaClientKnownRequestError,
+    },
+  }),
+  { virtual: true }
+);
 
 const bcrypt = require("bcrypt").default as {
   hash: jest.Mock;
@@ -76,6 +78,8 @@ describe("User register route", () => {
     jest.clearAllMocks();
     process.env.ACCESS_TOKEN_SECRET = "test-access-secret";
     process.env.REFRESH_TOKEN_SECRET = "test-refresh-secret";
+    process.env.ENABLE_RECAPTCHA = "false";
+    delete process.env.RECAPTCHA_SECRET_KEY;
     mockPrisma.$transaction.mockReset();
     mockPrisma.role.findFirst.mockReset();
     mockPrisma.user.findMany.mockReset();
@@ -360,5 +364,101 @@ describe("User register route", () => {
 
     expect(res.status).toBe(403);
     expect(res.body).toEqual({ error: "ACCOUNT_INACTIVE" });
+  });
+
+  it("returns 400 when reCAPTCHA is enabled and token is missing", async () => {
+    process.env.ENABLE_RECAPTCHA = "true";
+    process.env.RECAPTCHA_SECRET_KEY = "server-secret";
+    const res = await request(app).post("/api/users/login").send({
+      email: "mups@example.com",
+      password: "StrongP@ss1",
+    });
+    expect(res.status).toBe(400);
+    expect(res.body).toEqual({ error: "Security verification incomplete." });
+  });
+
+  it("returns 401 when reCAPTCHA verification fails", async () => {
+    process.env.ENABLE_RECAPTCHA = "true";
+    process.env.RECAPTCHA_SECRET_KEY = "server-secret";
+    const fetchSpy = jest.spyOn(globalThis, "fetch" as any).mockResolvedValue({
+      json: async () => ({ success: false }),
+    } as any);
+    const res = await request(app).post("/api/users/login").send({
+      email: "mups@example.com",
+      password: "StrongP@ss1",
+      recaptchaToken: "invalid-token",
+    });
+    expect(fetchSpy).toHaveBeenCalled();
+    expect(res.status).toBe(401);
+    expect(res.body).toEqual({
+      error: "reCAPTCHA verification failed. Please try again.",
+    });
+    fetchSpy.mockRestore();
+  });
+
+  it("returns 200 when credentials are valid and reCAPTCHA verification succeeds", async () => {
+    process.env.ENABLE_RECAPTCHA = "true";
+    process.env.RECAPTCHA_SECRET_KEY = "server-secret";
+    const fetchSpy = jest.spyOn(globalThis, "fetch" as any).mockResolvedValue({
+      json: async () => ({ success: true }),
+    } as any);
+    mockPrisma.user.findUnique = (jest.fn() as any).mockResolvedValue({
+      south_african_id: "9001015001081",
+      first_name: "Atidaishe",
+      last_name: "Mupanemunda",
+      email: "mups@example.com",
+      phone_number: "0821234567",
+      home_address: "123 Silver Lakes, Pretoria",
+      status: "active",
+      created_at: new Date("2026-03-15T17:37:30.558Z"),
+      updated_at: new Date("2026-03-15T17:37:30.558Z"),
+      password_hash: "stored-password-hash",
+    } satisfies LoginUserRecord);
+    mockPrisma.userRole.findMany = (jest.fn() as any).mockResolvedValue([
+      { role: { name: "Resident" } },
+    ]);
+    (bcrypt.compare as any).mockResolvedValueOnce(true);
+    mockPrisma.$transaction.mockImplementation(async (callback: any) => {
+      const tx = {
+        user: {
+          update: (jest.fn() as any).mockResolvedValue({}),
+        },
+        auditLog: {
+          create: (jest.fn() as any).mockResolvedValue({}),
+        },
+      };
+      return callback(tx);
+    });
+    const res = await request(app).post("/api/users/login").send({
+      email: "mups@example.com",
+      password: "StrongP@ss1",
+      recaptchaToken: "valid-token",
+    });
+    expect(fetchSpy).toHaveBeenCalled();
+    expect(res.status).toBe(200);
+    expect(res.body).toHaveProperty("accessToken");
+    expect(res.body).toHaveProperty("refreshToken");
+    fetchSpy.mockRestore();
+  });
+
+  it("returns 500 when reCAPTCHA verification service throws an exception", async () => {
+    process.env.ENABLE_RECAPTCHA = "true";
+    process.env.RECAPTCHA_SECRET_KEY = "server-secret";
+    const fetchSpy = jest
+      .spyOn(globalThis, "fetch" as any)
+      .mockRejectedValue(new Error("reCAPTCHA service down"));
+
+    const res = await request(app).post("/api/users/login").send({
+      email: "mups@example.com",
+      password: "StrongP@ss1",
+      recaptchaToken: "valid-token",
+    });
+
+    expect(fetchSpy).toHaveBeenCalled();
+    expect(res.status).toBe(500);
+    expect(res.body).toEqual({
+      error: "Security check service unavailable",
+    });
+    fetchSpy.mockRestore();
   });
 });
