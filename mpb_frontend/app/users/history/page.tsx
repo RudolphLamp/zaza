@@ -86,7 +86,6 @@ function getActionIcon(action: string): React.ReactNode {
 }
 
 //SVG Icon components
-
 function IconUserPlus() {
   return (
     <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -152,7 +151,6 @@ function IconActivity() {
 }
 
 //Skeleton row — shown while loading
-
 function SkeletonRow() {
   return (
     <div className="grid grid-cols-1 md:grid-cols-[auto_1fr_1.8fr_1.2fr] gap-4 md:gap-6 items-start md:items-center rounded-2xl px-4 md:px-6 py-4 md:py-3 animate-pulse">
@@ -172,7 +170,6 @@ function SkeletonRow() {
 
 
 //Main page component
-
 export default function ActivityPage() {
   const [activities, setActivities]   = useState<ActivityItem[]>([]);
   const [loading, setLoading]         = useState(true);
@@ -241,7 +238,6 @@ export default function ActivityPage() {
 
 
   //Render
-
   return (
     <>
       {/*Mobile top nav*/}
