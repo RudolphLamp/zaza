@@ -14,7 +14,7 @@ export default function Sidebar({
   const pathname = usePathname();
   const router = useRouter();
   const currentPath = activePath ?? pathname;
-  
+
   const [user, setUser] = useState<{ first_name: string; last_name: string } | null>(null);
   const [roles, setRoles] = useState<string[]>([]);
   const [isLoadingLogout, setIsLoadingLogout] = useState(false);
@@ -80,9 +80,9 @@ export default function Sidebar({
             </svg>
           )
         },
-        { 
-          label: "Report Issue", 
-          href: "/services/logfault", 
+        {
+          label: "Report Issue",
+          href: "/services/logfault",
           icon: (
             <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
@@ -99,7 +99,16 @@ export default function Sidebar({
           )
         },
         {
-          label: "History",
+          label: "Linked Accounts",
+          href: "/users/linked-accounts",
+          icon: (
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18.364 5.636a4 4 0 010 5.657l-1.414 1.414a4 4 0 01-5.657 0M5.636 18.364a4 4 0 010-5.657l1.414-1.414a4 4 0 015.657 0M8.5 15.5l7-7" />
+            </svg>
+          )
+        },
+        {
+          label: "Activity",
           href: "/users/history",
           icon: (
             <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -213,9 +222,9 @@ export default function Sidebar({
       id: "admin",
       title: "Admin",
       links: [
-        { 
-          label: "Administrative", 
-          href: "/users/admin", 
+        {
+          label: "Administrative",
+          href: "/users/admin",
           icon: (
             <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
