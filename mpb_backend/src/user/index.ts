@@ -1536,6 +1536,12 @@ const unlinkMunicipalAccount = async (req: Request, res: Response) => {
       data: { is_active: false },
     });
 
+    await logAudit(prisma, southAfricanId, "ACCOUNT_UNLINKED", req, {
+      account_id: accountId,
+      description: "Municipal account unlinked",
+      status: "success"
+    });
+
     return res.status(200).json({ success: true, message: "Account unlinked successfully" });
   } catch (err) {
     console.error("DELETE /api/users/unlink/:accountId failed:", err);
