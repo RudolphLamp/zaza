@@ -1469,6 +1469,13 @@ const linkMunicipalAccount = async (req: Request, res: Response) => {
         data: { is_active: true },
       });
 
+      await logAudit(prisma, southAfricanId, "ACCOUNT_LINKED", req, {
+        account_id: account.account_id,
+        account_number: account.account_number,
+        description: "Municipal account linked",
+        status: "success"
+      });
+
       return res.status(200).json({
         success: true,
         message: "Existing account link reactivated",
@@ -1482,6 +1489,13 @@ const linkMunicipalAccount = async (req: Request, res: Response) => {
         municipal_account_id: account.account_id,
         is_active: true,
       },
+    });
+
+    await logAudit(prisma, southAfricanId, "ACCOUNT_LINKED", req, {
+      account_id: account.account_id,
+      account_number: account.account_number,
+      description: "Municipal account linked",
+      status: "success"
     });
 
     return res.status(201).json({
