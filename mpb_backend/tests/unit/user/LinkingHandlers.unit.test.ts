@@ -493,5 +493,3 @@ describe("Linking handlers unit tests", () => {
         });
     });
 });
-
-// yarn --cwd mpb_backend jest --runTestsByPath --detectOpenHandles tests/unit/user/LinkingHandlers.unit.test.ts

@@ -476,5 +476,3 @@ describe("Activity transaction handlers unit tests", () => {
         });
     });
 });
-
-// yarn --cwd mpb_backend jest --runTestsByPath --detectOpenHandles tests/unit/user/ActivityTransactionHandlers.unit.test.ts  

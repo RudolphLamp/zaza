@@ -1226,5 +1226,3 @@ describe("User integration tests", () => {
     });
   });
 });
-
-// yarn --cwd mpb_backend jest --runTestsByPath tests/integration/user/User.integration.test.ts

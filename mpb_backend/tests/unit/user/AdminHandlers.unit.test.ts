@@ -547,5 +547,3 @@ describe("Admin user management endpoint unit tests", () => {
         });
     });
 });
-
-// yarn --cwd mpb_backend jest --runTestsByPath --detectOpenHandles  tests/unit/user/AdminHandlers.unit.test.ts --roots
