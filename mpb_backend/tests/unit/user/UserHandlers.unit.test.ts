@@ -17,6 +17,21 @@ jest.mock("../../../src/prisma", () => ({
   prisma: mockPrisma,
 }));
 
+jest.mock(
+  "../../../src/generatedPrisma/client", () => ({
+    Prisma: {
+      PrismaClientKnownRequestError: class PrismaClientKnownRequestError extends Error {
+        code: string;
+        constructor(message: string, code: string) {
+          super(message);
+          this.code = code;
+        }
+      },
+    },
+  }),
+  { virtual: true }
+);
+
 jest.mock("bcrypt", () => ({
   __esModule: true,
   default: {
@@ -44,6 +59,8 @@ describe("User handler unit tests", () => {
     jest.clearAllMocks();
     process.env.ACCESS_TOKEN_SECRET = "test-access-secret";
     process.env.REFRESH_TOKEN_SECRET = "test-refresh-secret";
+    process.env.ENABLE_RECAPTCHA = "false";
+    delete process.env.RECAPTCHA_SECRET_KEY;
   });
 
   it("getUsers returns multiple sanitized public user records", async () => {
@@ -157,13 +174,13 @@ describe("User handler unit tests", () => {
     });
   });
 
-  it("verifyOtp always returns OTP_DISABLED for demo mode", async () => {
+  it("verifyOtp returns 400 when email or otp is missing", async () => {
     const res = createMockRes();
 
-    await verifyOtp({} as any, res);
+    await verifyOtp({ body: {} } as any, res);
 
-    expect(res.status).toHaveBeenCalledWith(410);
-    expect(res.json).toHaveBeenCalledWith({ error: "OTP_DISABLED" });
+    expect(res.status).toHaveBeenCalledWith(400);
+    expect(res.json).toHaveBeenCalledWith({ error: "email and otp are required" });
   });
 
   it("login returns 400 when email or password is missing", async () => {

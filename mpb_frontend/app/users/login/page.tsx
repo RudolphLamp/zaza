@@ -2,9 +2,11 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
+import ReCAPTCHA from "react-google-recaptcha";
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:3001";
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
+const RECAPTCHA_SITE_KEY = (process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY || "").trim();
 
 function getRouteByRoles(roles: string[]): string {
   if (roles.includes("Admin")) return "/dashboard";
@@ -22,10 +24,19 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [recaptchaToken, setRecaptchaToken] = useState<string | null>(null);
+  const recaptchaRef = useRef<ReCAPTCHA>(null);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+
+    // only require the reCAPTCHA verification if the site key is configured
+    if (RECAPTCHA_SITE_KEY && !recaptchaToken) {
+      setError("Please complete the reCAPTCHA verification");
+      return;
+    }
+
     setIsLoading(true);
 
     try {
@@ -34,12 +45,18 @@ export default function LoginPage() {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({
+          email,
+          password,
+          ...(recaptchaToken && { recaptchaToken })
+        }),
       });
 
       const data = await res.json();
 
       if (!res.ok) {
+        recaptchaRef.current?.reset();
+        setRecaptchaToken(null);
         throw new Error(data.error || "Login failed");
       }
 
@@ -176,7 +193,22 @@ export default function LoginPage() {
               </div>
             </div>
 
-            <button type="submit" className="auth-btn" disabled={isLoading}>
+            {RECAPTCHA_SITE_KEY && (
+              <div className="flex justify-center">
+                <ReCAPTCHA
+                  ref={recaptchaRef}
+                  sitekey={RECAPTCHA_SITE_KEY}
+                  onChange={(token) => setRecaptchaToken(token)}
+                  onExpired={() => setRecaptchaToken(null)}
+                  onError={() => {
+                    setRecaptchaToken(null);
+                    setError("reCAPTCHA verification failed to load. Please refresh then try again.");
+                  }}
+                />
+              </div>
+            )}
+
+            <button type="submit" className="auth-btn" disabled={isLoading || (!!RECAPTCHA_SITE_KEY && !recaptchaToken)}>
               {isLoading ? "Signing in..." : "Sign in"}
             </button>
           </form>
