@@ -109,4 +109,18 @@ describe('template spec', () => {
     cy.contains('Status Changed').should('be.visible');
     cy.contains('User status was changed by an administrator').should('be.visible');
   });
+
+  it('Check the empty state is shown when no activity exists', () => {
+    // Intercept and return an empty data array
+    cy.intercept('GET', '/api/users/activity-history*', {
+      statusCode: 200,
+      body: { status: 'success', data: [] },
+    }).as('getEmptyActivity');
+ 
+    cy.visit('/users/history');
+    cy.wait('@getEmptyActivity');
+ 
+    cy.contains('No activity recorded yet.').should('be.visible');
+    cy.contains('Actions like logins, profile updates, and password changes will appear here.').should('be.visible');
+  });
 })
