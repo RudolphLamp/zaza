@@ -72,9 +72,50 @@ it('displays the empty state when the API returns no accounts', () => {
     cy.clearLocalStorage('accessToken');
     cy.visit('/users/linked-accounts');
 
-    // Should not make the API call and should show the error feedback directly
+
     cy.contains('You must be logged in to view linked accounts.').should('be.visible');
   });
+
+  describe('Linking a New Account', () => {
+    it('successfully links an account and refreshes the list', () => {
+      cy.wait('@getLinkedAccounts');
+
+      
+      cy.intercept('POST', `${API_BASE}/link`, {
+        statusCode: 200,
+        body: { message: "Municipal account linked successfully." }
+      }).as('linkAccount');
+
+
+      cy.intercept('GET', `${API_BASE}/linked`, {
+        statusCode: 200,
+        body: { data: [...mockAccounts, { 
+          account_id: 3, 
+          account_number: "ACC-555555", 
+          property_address: "789 Pine Road",
+          created_at: new Date().toISOString()
+        }] }
+      }).as('getRefreshedAccounts');
+
+     
+      cy.contains('button', 'Link New Account').first().click();
+      cy.contains('Start account linking').should('be.visible');
+
+      // Fill and submit form
+      cy.get('input[placeholder="e.g. ACC-20458193 or 123456789"]').type('ACC-555555');
+      cy.contains('button', 'Link Account').click();
+
+  
+      cy.wait('@linkAccount');
+      cy.wait('@getRefreshedAccounts');
+      
+      cy.contains('Municipal account linked successfully.').should('be.visible');
+      cy.contains('3 accounts linked').should('be.visible');
+      cy.contains('ACC-555555').should('exist');
+    });
+
+  });
+
 
 
  
