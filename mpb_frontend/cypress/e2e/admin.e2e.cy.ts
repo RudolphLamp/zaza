@@ -77,7 +77,25 @@ describe('Test Admin Page', () => {
     });
   });
 
-  it("Check that users can be filtered by role", () => {})
+  it('Check that users can be filtered by role', () => {
+    // Filter by "Admin"
+    cy.get('select, [role="combobox"]').contains('All Roles').parent().select('Admin');
+ 
+    cy.get('table tbody tr').each(($row) => {
+      cy.wrap($row).contains('Admin').should('exist');
+    });
+ 
+    // Reset and filter by "Artisan"
+    cy.get('select, [role="combobox"]').contains('All Roles').parent().select('Artisan');
+ 
+    cy.get('table tbody tr').each(($row) => {
+      cy.wrap($row).contains('Artisan').should('exist');
+    });
+ 
+    // Reset to all roles
+    cy.get('select, [role="combobox"]').contains('All Roles').parent().select('All Roles');
+    cy.contains(/Showing \d+ of \d+ users/).should('be.visible');
+  });
   
   it("Check that users can be sorted", () => {})
 
