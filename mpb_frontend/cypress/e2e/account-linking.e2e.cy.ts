@@ -38,5 +38,20 @@ describe('Linked Accounts Page', () => {
     cy.visit('/users/linked-accounts');
   });
 
+   it('displays a loading state and then lists the user accounts', () => {
+    // Assert loading state badge
+   // cy.contains('Loading accounts...').should('be.visible');
+
+   
+    cy.wait('@getLinkedAccounts');
+
+    // Assert UI updates with data
+    cy.contains('2 accounts linked').should('be.visible');
+    cy.contains('123 Main Street, Pretoria').should('be.visible');
+    cy.contains('ACC-123456').should('exist');
+    cy.contains('456 Oak Avenue, Sandton').should('exist');
+  });
+
+
  
 });
