@@ -95,4 +95,18 @@ describe('template spec', () => {
     cy.get('[class*="rounded-full"][class*="bg-"]').should('have.length.greaterThan', 0);
     cy.get('[class*="rounded-full"][class*="bg-"] svg').should('have.length.greaterThan', 0);
   });
+
+  it('Check that admin-related actions are shown with correct labels', () => {
+    cy.intercept('GET', '/api/users/activity-history*').as('getActivity');
+    cy.visit('/users/history');
+    cy.wait('@getActivity');
+ 
+    // Role Changed entries should be visible
+    cy.contains('Role Changed').should('be.visible');
+    cy.contains('User role was changed by an administrator').should('be.visible');
+ 
+    // Status Changed entries should be visible
+    cy.contains('Status Changed').should('be.visible');
+    cy.contains('User status was changed by an administrator').should('be.visible');
+  });
 })
