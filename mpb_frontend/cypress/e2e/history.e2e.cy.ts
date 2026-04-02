@@ -108,7 +108,6 @@ it('should successfully retry fetching data after a failure', () => {
   // Verify the new data is rendered
   cy.contains('Password Reset').should('be.visible');
   cy.contains('Password changed via settings').should('be.visible');
- 
   cy.contains('Failed to load activity history').should('not.exist');
 });
 
