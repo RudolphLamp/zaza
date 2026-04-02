@@ -132,6 +132,39 @@ it('displays the empty state when the API returns no accounts', () => {
 
 describe('Unlinking an Account', () => {
 
+      it('successfully confirms and unlinks an account', () => {
+      cy.wait('@getLinkedAccounts');
+
+      cy.intercept('DELETE', `${API_BASE}/unlink/1`, {
+        statusCode: 200,
+        body: { message: "Linked account removed successfully." }
+      }).as('unlinkAccount');
+
+      // simulate 1 account left
+      cy.intercept('GET', `${API_BASE}/linked`, {
+        statusCode: 200,
+        body: { data: [mockAccounts[1]] } 
+      }).as('getRemainingAccounts');
+
+      // Click Unlink on the first account
+      cy.contains('article', 'ACC-123456')
+        .contains('button', 'Unlink / Remove')
+        .click();
+
+      cy.contains('Remove linked account?').should('be.visible');
+      cy.contains('This will remove ACC-123456 from this profile.').should('be.visible');
+
+      cy.contains('button', 'Confirm Unlink').click();
+
+      // Verify APIs and UI
+    cy.wait('@unlinkAccount');
+    cy.wait('@getRemainingAccounts');
+
+      cy.contains('Linked account removed successfully.').should('exist');
+      cy.contains('1 account linked').should('exist');
+      cy.contains('ACC-123456').should('not.exist');
+    });
+
   });
 
 
