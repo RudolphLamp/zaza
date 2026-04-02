@@ -20,4 +20,26 @@ describe('Account Linking Flows', () => {
     cy.contains('24 Acacia Street, Pretoria').scrollIntoView().should('be.visible');
     cy.contains('ACC-67210458').scrollIntoView().should('be.visible');
   });
+
+  it('successfully links a new municipal account', () => {
+    // Open the modal
+    cy.contains('button', 'Link New Account').click();
+    cy.contains('Start account linking').should('be.visible');
+
+    // Fill out the form
+    cy.get('input[placeholder="e.g. ACC-20458193"]').type('ACC-99999999');
+    cy.get('input[placeholder="e.g. 24 Acacia Street, Pretoria"]').type('123 Cypress Ave, Sandton');
+
+    // Submit the form
+    cy.contains('button', 'Link Account').click();
+
+    // Verify loading state on button
+    cy.contains('button', 'Linking...').should('be.visible');
+
+    // Verify success feedback and new item in the list
+    cy.contains('Municipal account linked successfully.').should('be.visible');
+    cy.contains('3 accounts linked').should('be.visible');
+    cy.contains('ACC-99999999').scrollIntoView().should('be.visible');
+    cy.contains('123 Cypress Ave, Sandton').scrollIntoView().should('be.visible');
+  });
 })
