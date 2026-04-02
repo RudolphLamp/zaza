@@ -61,4 +61,30 @@ describe('template spec', () => {
     cy.contains('Login').should('be.visible');
     cy.contains('User logged in').should('be.visible');
   });
+
+  it('Check that activity items display the correct fields', () => {
+    cy.intercept('GET', '/api/users/activity-history*').as('getActivity');
+    cy.visit('/users/history');
+    cy.wait('@getActivity');
+ 
+    // Each row should show: action label, description, actor badge, status badge, timestamp
+    cy.contains('Login').parents('[class*="grid"]').within(() => {
+      // Action label
+      cy.contains('Login').should('be.visible');
+ 
+      // Description
+      cy.contains('User logged in').should('be.visible');
+ 
+      // Actor badge
+      cy.contains('Actor: Admin User').should('be.visible');
+ 
+      // Status badge - OK Success
+      cy.contains('OK Success').should('be.visible');
+ 
+      // Timestamp should be present and formatted
+      cy.contains(/\d{2} \w{3} \d{4}/).should('be.visible');
+    });
+  });
+
+  
 })
