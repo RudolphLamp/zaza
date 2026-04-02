@@ -138,8 +138,34 @@ describe('Test Admin Page', () => {
     cy.contains(/Showing \d+ of \d+ users/).should('be.visible');
   });
 
-  it("Check that a user's status can be changed", () => {})
-
+  it("Check that a user's status can be changed", () => {
+    cy.intercept('PATCH', '/api/users/admin/*/status').as('updateStatus');
+ 
+    // Find John Smith who is Suspended and click Activate
+    cy.contains('tr', 'John Smith').within(() => {
+      cy.contains('button', 'Activate').click();
+    });
+ 
+    cy.wait('@updateStatus').its('response.statusCode').should('eq', 200);
+ 
+    // John Smith's status should now show Active
+    cy.contains('tr', 'John Smith').within(() => {
+      cy.contains('Active').should('be.visible');
+      cy.contains('button', 'Suspend').should('be.visible');
+    });
+ 
+    // Now suspend them again to restore state
+    cy.contains('tr', 'John Smith').within(() => {
+      cy.contains('button', 'Suspend').click();
+    });
+ 
+    cy.wait('@updateStatus').its('response.statusCode').should('eq', 200);
+ 
+    cy.contains('tr', 'John Smith').within(() => {
+      cy.contains('Suspended').should('be.visible');
+      cy.contains('button', 'Activate').should('be.visible');
+    });
+  });
   it("Check that a user's role can be changed", () => {})
 
   it("Check that a user's details can be viewed", () => {})
