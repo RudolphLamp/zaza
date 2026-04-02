@@ -134,65 +134,69 @@ export default function LinkedAccountsPage() {
   };
 
   const handleLinkAccount = async (event: React.FormEvent) => {
-    event.preventDefault();
-    setFeedback(null);
+  event.preventDefault();
+  setFeedback(null);
 
-    const municipalAccountNumber = formState.municipalAccountNumber.trim();
-    const propertyDescriptor = formState.propertyDescriptor.trim();
+  const municipalAccountNumber = formState.municipalAccountNumber.trim();
 
-    if (!municipalAccountNumber) {
+  if (!municipalAccountNumber) {
+    setFeedback({
+      type: "error",
+      message: "Enter a municipal account number.",
+    });
+    return;
+  }
+
+  const token = getAccessToken();
+  if (!token) {
+    setFeedback({ type: "error", message: "Session expired. Please log in again." });
+    return; 
+  }
+
+  setIsSubmitting(true);
+
+  try {
+    const response = await fetch(`${API_BASE_URL}/api/users/link`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        account_number: municipalAccountNumber,
+      }),
+    });
+
+    const data = await response.json();
+
+   
+    setIsModalOpen(false);
+    setFormState(emptyFormState);
+
+    if (!response.ok) {
       setFeedback({
         type: "error",
-        message: "Enter a municipal account number.",
+        message: data.error || data.message || "Failed to link account",
       });
       return;
     }
 
-    const token = getAccessToken();
-    if (!token) {
-      setFeedback({ type: "error", message: "Session expired. Please log in again." });
-      return;
-    }
-
-    setIsSubmitting(true);
-
-    try {
-      const response = await fetch(`${API_BASE_URL}/api/users/link`, {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          account_number: municipalAccountNumber,
-          // Note: propertyDescriptor is for UI display only, backend uses home_address from PlaceHolderMunicipalAccounts
-        }),
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || data.message || "Failed to link account");
-      }
-
-      // Refresh the accounts list after successful linking
-      await loadLinkedAccounts();
-
-      setIsModalOpen(false);
-      setFormState(emptyFormState);
-      setFeedback({
-        type: "success",
-        message: data.message || "Municipal account linked successfully.",
-      });
-    } catch (error) {
-      setFeedback({
-        type: "error",
-        message: error instanceof Error ? error.message : "Failed to link account.",
-      });
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
+    await loadLinkedAccounts();
+    setFeedback({
+      type: "success",
+      message: data.message || "Municipal account linked successfully.",
+    });
+  } catch (error) {
+    setIsModalOpen(false);
+    setFormState(emptyFormState);
+    setFeedback({
+      type: "error",
+      message: error instanceof Error ? error.message : "Failed to link account.",
+    });
+  } finally {
+    setIsSubmitting(false);
+  }
+};
 
   const handleRemoveAccount = async (municipalAccountId: number) => {
     console.log("Full account object:", accountPendingRemoval);
@@ -267,15 +271,14 @@ export default function LinkedAccountsPage() {
             </p>
           </div>
 
-          <div className="flex flex-col sm:flex-row gap-3">
-            <div className="badge badge-outline badge-lg px-5 py-4 font-bold border-base-300 text-base-content/70">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+            <div className="badge badge-outline badge-lg px-5 py-4 font-bold border-base-300 text-base-content/70 sm:w-auto w-full justify-center">
               {isLoading ? "Loading accounts..." : accountCountLabel}
-            </div>
-            <button
-              type="button"
-              onClick={openModal}
-              className="btn btn-neutral rounded-full px-7 font-bold"
-            >
+             </div>
+                <button
+                  type="button"
+                  onClick={openModal}
+                  className="btn btn-neutral rounded-full px-7 font-bold sm:w-auto w-full">
               Link New Account
             </button>
           </div>
@@ -366,7 +369,7 @@ export default function LinkedAccountsPage() {
             <h3 className="text-2xl font-extrabold text-base-content">
               {propertyDisplay}
             </h3>
-            <span className="badge border-none px-4 py-3 font-bold bg-success/15 text-success">
+             <span className="badge border-none px-4 py-3 font-bold bg-success/15 text-success inline-flex items-center">
               Linked
             </span>
           </div>
