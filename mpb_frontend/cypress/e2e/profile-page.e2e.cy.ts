@@ -4,10 +4,10 @@ describe('User Profile Page - Validation', () => {
     cy.intercept('GET', '**/api/users/get-profile', {
       statusCode: 200,
       body: {
-        first_name: "Langa",
-        last_name: "Vakalisa",
-        email: "langavaks@gmail.com",
-        phone_number: "071876763",
+        first_name: "John",
+        last_name: "Smith",
+        email: "johnsmith@gmail.com",
+        phone_number: "0718767638",
         home_address: "home"
       }
     }).as('getProfile');
@@ -70,28 +70,28 @@ describe('User Profile Page - Validation', () => {
    
   it('should update the header name dynamically as the user types', () => {
 
-  cy.get('input').eq(0).clear().type('Lady');
-  cy.get('h2').should('contain', 'Lady');
-  cy.get('input').eq(1).clear().type('Vakalisa');
-  cy.get('h2').should('contain', 'Lady Vakalisa');
+  cy.get('input').eq(0).clear().type('John');
+  cy.get('h2').should('contain', 'John');
+  cy.get('input').eq(1).clear().type('Smith');
+  cy.get('h2').should('contain', 'John Smith');
 });
 
 
 it('should update the user session in localStorage after success', () => {
-  const newName = "Langa-Update";
+  const newName = "John-Update";
   
   cy.intercept('PUT', '**/api/users/update-profile', {
     statusCode: 200,
     body: { 
       user: { 
         first_name: newName, 
-        last_name: "Vakalisa", 
-        email: "langavaks@gmail.com" 
+        last_name: "Smith", 
+        email: "johnsmith@gmail.com" 
       }
     }
   }).as('updateSuccess');
 
-  const initialUser = { first_name: "Langa", last_name: "Vakalisa" };
+  const initialUser = { first_name: "John", last_name: "Smith" };
   window.localStorage.setItem('user', JSON.stringify(initialUser));
 
   cy.get('input').eq(0).clear().type(newName);
