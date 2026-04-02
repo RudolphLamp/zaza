@@ -11,7 +11,7 @@ describe('Test Admin Page', () => {
         url: `${API_BASE_URL}/api/users/login`,
         body:{
           email: "admin@misp.co.za",
-          password: "StrongP@ss1"
+          password: Cypress.env('ADMIN_PASSWORD')
         }
       }).then((res) => {
         window.localStorage.setItem("accessToken", res.body.accessToken);
