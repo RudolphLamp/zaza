@@ -66,6 +66,7 @@ describe('User Profile Page - Validation', () => {
       .and('contain', 'This email is already in use');
   });
 
+
    
   it('should update the header name dynamically as the user types', () => {
 
@@ -104,4 +105,16 @@ it('should update the user session in localStorage after success', () => {
   
   cy.get('.alert-success').should('be.visible');
 });
+
+
+it('should validate the phone number field correctly', () => {
+  cy.get('input[type="tel"]').clear().type('000');
+  cy.get('button[type="submit"]').click({ force: true });
+  cy.get('p.text-error').should('contain', 'Phone number must contain 7-15 digits');
+
+  cy.get('input[type="tel"]').clear().type('+27 71 874 7630');
+
+  cy.get('button[type="submit"]').should('not.be.disabled');
+});
+
 });
