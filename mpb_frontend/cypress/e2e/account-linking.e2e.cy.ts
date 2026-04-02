@@ -53,7 +53,7 @@ describe('Linked Accounts Page', () => {
   });
 
 it('displays the empty state when the API returns no accounts', () => {
-    // Override the default intercept for this specific test
+    
     cy.intercept('GET', `${API_BASE}/linked`, {
       statusCode: 200,
       body: { data: [] }
@@ -67,6 +67,15 @@ it('displays the empty state when the API returns no accounts', () => {
     cy.contains('Link Your First Account').should('exist');
   });
 
-  
+  it('handles unauthorized state gracefully', () => {
+    // Clear the token to simulate being logged out
+    cy.clearLocalStorage('accessToken');
+    cy.visit('/users/linked-accounts');
+
+    // Should not make the API call and should show the error feedback directly
+    cy.contains('You must be logged in to view linked accounts.').should('be.visible');
+  });
+
+
  
 });
