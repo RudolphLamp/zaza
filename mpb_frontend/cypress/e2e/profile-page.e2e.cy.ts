@@ -1,21 +1,40 @@
-describe('Profile Page Flows', () => {
-    beforeEach(() =>{
-        // create a const test user eg: Sarah
+describe('User Profile Page - Validation', () => {
+  beforeEach(() => {
+    // Force success
+    cy.intercept('GET', '**/api/users/get-profile', {
+      statusCode: 200,
+      body: {
+        first_name: "Langa",
+        last_name: "Vakalisa",
+        email: "langavaks@gmail.com",
+        phone_number: "071876763",
+        home_address: "home"
+      }
+    }).as('getProfile');
 
-        //window .localStorage.setItem('accessToken', 'mock-token-123');
-        //window.localStorage.setItem('user', JSON.stringify(testUser));
-
-        cy.visit("/users/profile");
-    })
-
-it('Displays the users profile information', () => {});
-    // "are we on the right page?'
-
-    it('Populates the form with correct user data', () => {
-    // Check if the headers and inputs reflect the state
+// set token in local storage to bypass auth and load the profile page
+    window.localStorage.setItem('accessToken', 'valid-mock-token');
     
-    // Check the input values are correct
+    cy.visit('/users/profile');
+    cy.wait('@getProfile');
+  });
+
+  it('should show validation error for short names', () => {
+    // Ensure we are off the loading screen
+    cy.get('h1').should('contain', 'Personal Information');
+
+    cy.get('input').eq(0).clear().type('A'); 
     
-   
+    // trigger the validateForm
+    cy.get('button[type="submit"]').click({ force: true });
+
+
+    cy.get('p.text-error')
+      .should('be.visible')
+      .and('contain', 'Name must contain only letters');
+    
+    cy.get('button[type="submit"]').should('be.disabled');
   });
-  });
+
+  
+});
