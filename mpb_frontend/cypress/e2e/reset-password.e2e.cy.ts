@@ -39,15 +39,29 @@ describe('Reset Password Flows', () => {
   })
 
   it('Attempts to reset the password of an non-existent id', () =>{
-
-  })
-
-  it('Attempts to reset the password of an invalid id', () =>{
-
-  })
-
-  it('Make excessive requests to reset the database', () =>{
+    let validId = "9001015001082";
     
+     // verify we're on the right page
+    cy.contains("div", "Account Recovery");
+
+    // get the input and type a real
+    cy.get('input[type="text"]').type(validId, {delay: 100});
+    // assert the text is actually inside
+    cy.get('input[type="text"]').should("have.value", validId);
+
+    // click the submit button...
+    cy.contains("Verify ID").click();
+
+    // should show error output
+    cy.get('p[id="error-display"]').should("contain", "ID not found. Please check your ID number and try again.");
   })
+
+  // it('Attempts to reset the password of an invalid id', () =>{
+
+  // })
+
+  // it('Make excessive requests to reset the database', () =>{
+    
+  // })
 
 })
