@@ -148,7 +148,7 @@ export default function ResetPasswordPage() {
 
             {/* Error Message */}
             {error && (
-              <p className="text-red-500 text-sm">{error}</p>
+              <p id="error-display" className="text-red-500 text-sm">{error}</p>
             )}
 
             <button
