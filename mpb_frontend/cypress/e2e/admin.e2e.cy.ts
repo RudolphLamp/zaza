@@ -166,7 +166,30 @@ describe('Test Admin Page', () => {
       cy.contains('button', 'Activate').should('be.visible');
     });
   });
-  it("Check that a user's role can be changed", () => {})
-
+  
+  it("Check that a user's role can be changed", () => {
+    cy.intercept('PATCH', '/api/users/admin/*/role').as('updateRole');
+ 
+    // Change Thabo Dlamini's role from Worker to Resident
+    cy.contains('tr', 'Thabo Dlamini').within(() => {
+      cy.get('select, [role="combobox"]').select('Resident');
+      cy.contains('button', 'Change Role').click();
+    });
+ 
+    cy.wait('@updateRole').its('response.statusCode').should('eq', 200);
+ 
+    // Verify the role updated in the table
+    cy.contains('tr', 'Thabo Dlamini').within(() => {
+      cy.contains('Resident').should('be.visible');
+    });
+ 
+    // Restore original role
+    cy.contains('tr', 'Thabo Dlamini').within(() => {
+      cy.get('select, [role="combobox"]').select('Worker');
+      cy.contains('button', 'Change Role').click();
+    });
+ 
+    cy.wait('@updateRole').its('response.statusCode').should('eq', 200);
+  });
   it("Check that a user's details can be viewed", () => {})
 })
