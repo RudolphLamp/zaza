@@ -49,5 +49,17 @@ it('should show an empty state message when no activities exist', () => {
   cy.contains('Actions like logins, profile updates, and password changes').should('be.visible');
 });
 
+it('should show a network error message when the API fails', () => {
+  cy.intercept('GET', '**/api/users/activity-history*', {
+    statusCode: 500,
+    body: { message: "Internal Server Error" }
+  }).as('getHistoryError');
+
+  cy.visit('/users/history');
+  cy.wait('@getHistoryError');
+
+  cy.contains('Failed to load activity history').should('be.visible');
+  cy.get('button').contains('Try again').should('be.visible');
+});
 
 });
