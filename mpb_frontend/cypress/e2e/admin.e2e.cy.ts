@@ -192,5 +192,29 @@ describe('Test Admin Page', () => {
     cy.wait('@updateRole').its('response.statusCode').should('eq', 200);
   });
   
-  it("Check that a user's details can be viewed", () => {})
+  it("Check that a user's details can be viewed", () => {
+    // Click View Details for John Smith
+    cy.contains('tr', 'John Smith').within(() => {
+      cy.contains('button', 'View Details').click();
+    });
+ 
+    // Modal should appear
+    cy.contains('User Details').should('be.visible');
+ 
+    // Verify all fields are displayed correctly
+    cy.contains('Name:').parent().should('contain', 'John Smith');
+    cy.contains('Email:').parent().should('contain', 'jsmith@pretoria.gov.za');
+    cy.contains('User ID:').parent().should('contain', '7811125001089');
+    cy.contains('South African ID:').parent().should('contain', '7811125001089');
+    cy.contains('Role:').parent().should('contain', 'Artisan');
+    cy.contains('Status:').parent().should('contain', 'Suspended');
+    cy.contains('Created:').parent().should('contain', '4/2/2026');
+    cy.contains('Last Login:').parent().should('contain', 'Never');
+ 
+    // Close the modal
+    cy.contains('button', 'Close').click();
+ 
+    // Modal should be dismissed
+    cy.contains('User Details').should('not.exist');
+  });
 })
