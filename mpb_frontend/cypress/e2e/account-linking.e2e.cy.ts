@@ -55,4 +55,52 @@ describe('Account Linking Flows', () => {
     // Verify validation error
     cy.contains('That municipal account is already linked on this profile.').should('be.visible');
   });
+
+  it('shows an error when submitting an empty form', () => {
+    cy.contains('button', 'Link New Account').click();
+    
+    // Click submit without filling anything
+    cy.contains('button', 'Link Account').click();
+
+    cy.contains('Enter a municipal account number and property descriptor.').should('be.visible');
+  });
+
+  it('successfully unlinks and removes an account', () => {
+    // Wait for initial load
+    cy.contains('2 accounts linked', { timeout: 10000 }).should('be.visible');
+
+    // Scope to the specific article card to click the correct remove button
+    cy.contains('article', 'ACC-20458193')
+      .contains('button', 'Unlink / Remove')
+      .click();
+
+    // Verify confirmation modal
+    cy.contains('Remove linked account?').should('be.visible');
+    cy.contains('This will remove ACC-20458193 from this profile.').should('be.visible');
+
+    // Confirm removal
+    cy.contains('button', 'Confirm Unlink').click();
+
+    // Verify loading state on button
+    cy.contains('button', 'Removing...').should('be.visible');
+
+    // Verify success message and absence of account
+    cy.contains('Linked account removed successfully.').should('be.visible');
+    cy.contains('ACC-20458193').should('not.exist');
+    cy.contains('1 account linked').scrollIntoView().should('be.visible');
+  });
+
+  it('displays the empty state when no accounts exist', () => {
+    // Force an empty state in localStorage before reloading
+    cy.window().then((win) => {
+      win.localStorage.setItem(STORAGE_KEY, JSON.stringify([]));
+    });
+    cy.reload();
+
+    cy.contains('Loading accounts...').should('be.visible');
+    
+    // Verify empty state UI
+    cy.contains('No linked accounts yet', { timeout: 10000 }).scrollIntoView().should('be.visible');
+    cy.contains('Link Your First Account').should('be.visible');
+  });
 })
