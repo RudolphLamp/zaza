@@ -49,5 +49,36 @@ describe('User Profile Page - Validation', () => {
       .and('contain', 'This email is already in use');
   });
 
+   it('should update the user session in localStorage after success', () => {
+  const newName = "Langa-Update";
+  
+  cy.intercept('PUT', '**/api/users/update-profile', {
+    statusCode: 200,
+    body: { 
+      user: { // Match your backend structure: your code looks for updatedProfile.user || updatedProfile
+        first_name: newName, 
+        last_name: "Vakalisa", 
+        email: "langavaks@gmail.com" 
+      }
+    }
+  }).as('updateSuccess');
+
+  
+  const initialUser = { first_name: "Langa", last_name: "Vakalisa" };
+  window.localStorage.setItem('user', JSON.stringify(initialUser));
+
+  cy.get('input').eq(0).clear().type(newName);
+  cy.get('button[type="submit"]').click();
+
+  cy.wait('@updateSuccess');
+
+  cy.window().should((win) => {
+    const storedUser = JSON.parse(win.localStorage.getItem('user') || '{}');
+    expect(storedUser.first_name).to.equal(newName);
+  });
+  
+  cy.get('.alert-success').should('be.visible');
+});
+
 
 });
