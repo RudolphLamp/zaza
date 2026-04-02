@@ -115,6 +115,29 @@ const accountLinks = [
   { south_african_id: "9001015001081", municipal_account_id: 2, is_active: true },
 ] as const;
 
+const municipalAccounts = [
+  {
+    user_id: 1,
+    property_address: "101 Integration Lane, Pretoria",
+    account_number: "ACC-LINK-TEST-2001",
+  },
+  {
+    user_id: 1,
+    property_address: "102 Integration Lane, Pretoria",
+    account_number: "ACC-LINK-TEST-2002",
+  },
+  {
+    user_id: 2,
+    property_address: "201 Integration Lane, Pretoria",
+    account_number: "ACC-LINK-TEST-2003",
+  },
+  {
+    user_id: 2,
+    property_address: "202 Integration Lane, Pretoria",
+    account_number: "ACC-LINK-TEST-2004",
+  },
+] as const;
+
 const auditLogs = [
   {
     south_african_id: "9001015001081",
@@ -230,6 +253,19 @@ export async function seedUserRoles(prisma: PrismaClient) {
     await prisma.userRole.createMany({
       data: records,
       skipDuplicates: true,
+    });
+  }
+}
+
+export async function seedMunicipalAccounts(prisma: PrismaClient) {
+  for (const account of municipalAccounts) {
+    await prisma.account.upsert({
+      where: { account_number: account.account_number },
+      update: {
+        property_address: account.property_address,
+        user_id: account.user_id,
+      },
+      create: account,
     });
   }
 }

@@ -3,7 +3,7 @@ import { config as loadEnv } from "dotenv";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generatedPrisma/client";
 
-import { seedPermissionsAndRoles, seedRolePermissions,seedUsers, seedUserRoles, seedAccountLinks, seedAuditLogs } from "./data/usersData";
+import { seedPermissionsAndRoles, seedRolePermissions,seedUsers, seedUserRoles, seedMunicipalAccounts, seedAccountLinks, seedAuditLogs } from "./data/usersData";
 // import { } from "./data/accountsData";
 // import { } from "./data/servicesData";
 // import { } from "./data/dispatchData";
@@ -27,6 +27,7 @@ async function main() {
   await seedRolePermissions(prisma);
   await seedUsers(prisma);
   await seedUserRoles(prisma);
+  await seedMunicipalAccounts(prisma);
   await seedAccountLinks(prisma);
   await seedAuditLogs(prisma);
 
