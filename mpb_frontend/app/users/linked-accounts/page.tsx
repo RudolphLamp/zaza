@@ -35,9 +35,9 @@ const emptyFormState: LinkFormState = {
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:3001";
 
 function getPropertyDisplay(account: LinkedAccount): string {
-  if (account.home_address) return account.home_address;
+  if (account.property_address) return account.property_address;
   if (account.account_number) return `Account: ${account.account_number}`;
-  return `Municipal Account #${account.municipal_account_id}`;
+  return `Municipal Account #${account.account_id}`;
 }
 
 
@@ -352,13 +352,13 @@ export default function LinkedAccountsPage() {
           ) : (
             <div className="space-y-5">
               {accounts.map((account) => {
-              const isRemoving = isRemovingId === String(account.municipal_account_id);
+              const isRemoving = isRemovingId === String(account.account_id);
               const propertyDisplay = getPropertyDisplay(account);
-              const linkedDate = account.linked_at;
-              const accountNumber = account.account_number || `ACC-${account.municipal_account_id}`;
+              const linkedDate = account.linked_at || account.created_at;
+              const accountNumber = account.account_number || `ACC-${account.account_id}`;
 
   return (
-    <article key={account.municipal_account_id}
+    <article key={account.account_id}
       className="rounded-[2rem] border border-base-200 bg-gradient-to-br from-base-100 via-base-100 to-base-200/35 p-6 md:p-7 shadow-sm">
       <div className="flex flex-col gap-6 xl:flex-row xl:items-start xl:justify-between">
         <div className="flex-1">
@@ -376,7 +376,7 @@ export default function LinkedAccountsPage() {
 
           <div className="flex flex-wrap gap-3">
             <div className="rounded-full bg-base-200/80 px-4 py-2 text-sm font-bold text-base-content/70">
-              Municipal ID #{account.municipal_account_id}
+              Municipal ID #{account.account_id}
             </div>
             <div className="rounded-full bg-base-200/80 px-4 py-2 text-sm font-bold text-base-content/70">
               Linked {formatLinkedDate(linkedDate)}
@@ -416,7 +416,7 @@ export default function LinkedAccountsPage() {
             Property
           </p>
           <p className="text-base font-bold text-base-content">
-            {account.home_address || propertyDisplay}
+            {account.property_address || propertyDisplay}
           </p>
         </div>
 
@@ -559,7 +559,7 @@ export default function LinkedAccountsPage() {
                 </h2>
                 <p className="text-base-content/60 font-medium">
                   This will remove <span className="font-bold text-base-content">
-                  {accountPendingRemoval.account_number || `Account #${accountPendingRemoval.municipal_account_id}`}
+                  {accountPendingRemoval.account_number || `Account #${accountPendingRemoval.account_id}`}
                   </span> from this profile.
                 </p>
               </div>
@@ -573,25 +573,25 @@ export default function LinkedAccountsPage() {
             {getPropertyDisplay(accountPendingRemoval)}
           </p>
           <p className="text-sm font-medium text-base-content/65">
-            {accountPendingRemoval.account_number || `Municipal ID: ${accountPendingRemoval.municipal_account_id}`}
+            {accountPendingRemoval.account_number || `Municipal ID: ${accountPendingRemoval.account_id}`}
           </p>
         </div>
             <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-3">
               <button
                 type="button"
                 onClick={closeRemoveModal}
-                disabled={isRemovingId === String(accountPendingRemoval.municipal_account_id)}
+                disabled={isRemovingId === String(accountPendingRemoval.account_id)}
                 className="btn btn-ghost rounded-full px-6 font-bold"
               >
                 Cancel
               </button>
               <button
                 type="button"
-                onClick={() => handleRemoveAccount(accountPendingRemoval.municipal_account_id)}
-                disabled={isRemovingId === String(accountPendingRemoval.municipal_account_id)}
+                onClick={() => handleRemoveAccount(accountPendingRemoval.account_id)}
+                disabled={isRemovingId === String(accountPendingRemoval.account_id)}
                 className="btn btn-error rounded-full px-7 font-bold text-error-content"
               >
-                {isRemovingId === String(accountPendingRemoval.municipal_account_id)
+                {isRemovingId === String(accountPendingRemoval.account_id)
                 ? "Removing..."
                 : "Confirm Unlink"}
               </button>
