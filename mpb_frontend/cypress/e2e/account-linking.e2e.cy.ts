@@ -89,4 +89,18 @@ describe('Account Linking Flows', () => {
     cy.contains('ACC-20458193').should('not.exist');
     cy.contains('1 account linked').scrollIntoView().should('be.visible');
   });
+
+  it('displays the empty state when no accounts exist', () => {
+    // Force an empty state in localStorage before reloading
+    cy.window().then((win) => {
+      win.localStorage.setItem(STORAGE_KEY, JSON.stringify([]));
+    });
+    cy.reload();
+
+    cy.contains('Loading accounts...').should('be.visible');
+    
+    // Verify empty state UI
+    cy.contains('No linked accounts yet', { timeout: 10000 }).scrollIntoView().should('be.visible');
+    cy.contains('Link Your First Account').should('be.visible');
+  });
 })
