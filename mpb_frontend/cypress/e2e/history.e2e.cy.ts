@@ -135,4 +135,42 @@ describe('template spec', () => {
  
     cy.contains('Your session has expired. Please log in again.').should('be.visible');
   });
+
+  it('Check that clicking "Try again" retries the API call', () => {
+    // First call fails
+    cy.intercept('GET', '/api/users/activity-history*', {
+      statusCode: 500,
+      body: { error: 'Internal server error' },
+    }).as('getActivityFail');
+ 
+    cy.visit('/users/history');
+    cy.wait('@getActivityFail');
+ 
+    cy.contains('Failed to load activity history. Please try again later.').should('be.visible');
+ 
+    // Second call succeeds
+    cy.intercept('GET', '/api/users/activity-history*', {
+      statusCode: 200,
+      body: {
+        status: 'success',
+        data: [
+          {
+            id: 1,
+            action: 'USER_LOGIN',
+            description: 'User logged in',
+            performedAt: new Date().toISOString(),
+            actor: 'Admin User',
+            status: 'ok',
+          },
+        ],
+      },
+    }).as('getActivityRetry');
+ 
+    cy.contains('button', 'Try again').click();
+    cy.wait('@getActivityRetry');
+ 
+    // Activity should now be visible
+    cy.contains('Login').should('be.visible');
+    cy.contains('User logged in').should('be.visible');
+  });
 })
