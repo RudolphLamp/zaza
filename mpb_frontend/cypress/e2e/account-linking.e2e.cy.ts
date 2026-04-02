@@ -62,7 +62,6 @@ it('displays the empty state when the API returns no accounts', () => {
     cy.visit('/users/linked-accounts');
     cy.wait('@getEmptyAccounts');
 
-    // Assert empty state UI
     cy.contains('No linked accounts yet').should('be.visible');
     cy.contains('Link Your First Account').should('exist');
   });
@@ -114,8 +113,22 @@ it('displays the empty state when the API returns no accounts', () => {
       cy.contains('ACC-555555').should('exist');
     });
 
-  });
+  it('shows an error if the API rejects the link request', () => {
+      cy.wait('@getLinkedAccounts');
 
+      cy.intercept('POST', `${API_BASE}/link`, {
+        statusCode: 400,
+        body: { error: "Account already linked to another user." }
+      }).as('linkAccountError');
+
+      cy.contains('button', 'Link New Account').first().click();
+      cy.get('input[placeholder*="e.g. ACC"]').type('ACC-999999');
+      cy.contains('button', 'Link Account').click();
+
+      cy.wait('@linkAccountError');
+      cy.contains('Account already linked to another user.').should('be.visible');
+    });
+  });
 
 
  
