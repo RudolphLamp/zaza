@@ -271,10 +271,10 @@ export default function LinkedAccountsPage() {
             </p>
           </div>
 
-          <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-            <div className="badge badge-outline badge-lg px-5 py-4 font-bold border-base-300 text-base-content/70 sm:w-auto w-full justify-center">
-              {isLoading ? "Loading accounts..." : accountCountLabel}
-             </div>
+          <div className="flex flex-row items-center gap-3 flex-wrap sm:flex-nowrap">
+            <div className="badge badge-outline badge-lg px-5 py-4 font-bold border-base-300 text-base-content/70 whitespace-nowrap">
+                {isLoading ? "Loading accounts..." : accountCountLabel}
+            </div>
                 <button
                   type="button"
                   onClick={openModal}
