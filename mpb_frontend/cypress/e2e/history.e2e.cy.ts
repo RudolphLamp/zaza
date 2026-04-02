@@ -72,5 +72,45 @@ it('should prompt to log in again when session is expired (401)', () => {
   cy.contains('Your session has expired. Please log in again.').should('be.visible');
 });
 
+it('should successfully retry fetching data after a failure', () => {
+  cy.intercept('GET', '**/api/users/activity-history*', {
+    statusCode: 500,
+  }).as('getHistoryFail');
+
+  cy.visit('/users/history');
+  cy.wait('@getHistoryFail');
+  
+  cy.contains('Failed to load activity history').should('be.visible');
+
+  cy.intercept('GET', '**/api/users/activity-history*', {
+    delay: 1000,
+    statusCode: 200,
+    body: {
+      status: "success",
+      data: [{
+        id: 99,
+        action: 'USER_PASSWORD_RESET',
+        description: 'Password changed via settings',
+        performedAt: new Date().toISOString(),
+        status: 'ok'
+      }]
+    }
+  }).as('getHistoryRetry');
+
+//try again button click
+  cy.get('button').contains('Try again').click();
+
+
+  cy.get('.animate-pulse').should('exist'); 
+  
+  cy.wait('@getHistoryRetry');
+
+  // Verify the new data is rendered
+  cy.contains('Password Reset').should('be.visible');
+  cy.contains('Password changed via settings').should('be.visible');
+ 
+  cy.contains('Failed to load activity history').should('not.exist');
+});
+
 
 });
