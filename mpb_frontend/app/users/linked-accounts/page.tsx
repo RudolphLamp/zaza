@@ -4,7 +4,8 @@ import Link from "next/link";
 import React, { useEffect, useMemo, useState, useCallback } from "react";
 
 type LinkedAccount = {
-  id?: number;                    
+  id?: number;       
+  account_id?: number;            
   municipal_account_id: number;   
   account_number?: string;        
   home_address?: string | null;   
@@ -85,6 +86,7 @@ export default function LinkedAccountsPage() {
       }
 
       const result = await response.json();
+      console.log("API Response:", result);
       setAccounts(result.data || []);
     } catch (error) {
       setFeedback({
@@ -184,6 +186,8 @@ export default function LinkedAccountsPage() {
   };
 
   const handleRemoveAccount = async (municipalAccountId: number) => {
+    console.log("Full account object:", accountPendingRemoval);
+    console.log("municipal_account_id:", municipalAccountId);
     setFeedback(null);
     setIsRemovingId(String(municipalAccountId));
 
