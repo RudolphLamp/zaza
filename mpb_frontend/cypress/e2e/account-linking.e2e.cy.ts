@@ -55,4 +55,13 @@ describe('Account Linking Flows', () => {
     // Verify validation error
     cy.contains('That municipal account is already linked on this profile.').should('be.visible');
   });
+
+  it('shows an error when submitting an empty form', () => {
+    cy.contains('button', 'Link New Account').click();
+    
+    // Click submit without filling anything
+    cy.contains('button', 'Link Account').click();
+
+    cy.contains('Enter a municipal account number and property descriptor.').should('be.visible');
+  });
 })
