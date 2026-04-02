@@ -97,7 +97,26 @@ describe('Test Admin Page', () => {
     cy.contains(/Showing \d+ of \d+ users/).should('be.visible');
   });
   
-  it("Check that users can be sorted", () => {})
+  it('Check that users can be sorted', () => {
+    // Default sort is Created (Newest)
+    cy.contains('Created (Newest)').should('be.visible');
+ 
+    // Change sort to Created (Oldest)
+    cy.get('select, [role="combobox"]').contains('Created (Newest)').parent().select('Created (Oldest)');
+ 
+    // The table should still be visible with rows after sorting
+    cy.get('table tbody tr').should('have.length.greaterThan', 0);
+ 
+    // Verify row order changed — first row should now be the oldest user
+    cy.get('table tbody tr').first().find('td').first().invoke('text').then((firstUserOldest) => {
+      // Switch back to newest
+      cy.get('select, [role="combobox"]').contains('Created (Oldest)').parent().select('Created (Newest)');
+ 
+      cy.get('table tbody tr').first().find('td').first().invoke('text').then((firstUserNewest) => {
+        expect(firstUserOldest).not.to.equal(firstUserNewest);
+      });
+    });
+  });
 
   it("Check that users can be searched for", () => {})
 
