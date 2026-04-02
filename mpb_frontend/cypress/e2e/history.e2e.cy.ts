@@ -48,4 +48,17 @@ describe('template spec', () => {
     cy.contains('Description').should('be.visible');
     cy.contains('Performed At').should('be.visible');
   });
+
+  it('Check that activity items are displayed', () => {
+    cy.intercept('GET', '/api/users/activity-history*').as('getActivity');
+    cy.visit('/users/history');
+    cy.wait('@getActivity');
+ 
+    // At least one activity row should be rendered
+    cy.get('[class*="grid"]').not('[class*="hidden"]').should('have.length.greaterThan', 0);
+ 
+    // Known activity entries from the admin session should be visible
+    cy.contains('Login').should('be.visible');
+    cy.contains('User logged in').should('be.visible');
+  });
 })
