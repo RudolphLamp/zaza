@@ -42,4 +42,17 @@ describe('Account Linking Flows', () => {
     cy.contains('ACC-99999999').scrollIntoView().should('be.visible');
     cy.contains('123 Cypress Ave, Sandton').scrollIntoView().should('be.visible');
   });
+
+  it('shows an error when trying to link a duplicate municipal account', () => {
+    cy.contains('button', 'Link New Account').click();
+
+    // Fill out the form with an existing seeded account number
+    cy.get('input[placeholder="e.g. ACC-20458193"]').type('ACC-20458193');
+    cy.get('input[placeholder="e.g. 24 Acacia Street, Pretoria"]').type('Duplicate Property');
+
+    cy.contains('button', 'Link Account').click();
+
+    // Verify validation error
+    cy.contains('That municipal account is already linked on this profile.').should('be.visible');
+  });
 })
