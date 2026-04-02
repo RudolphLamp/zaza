@@ -86,5 +86,13 @@ describe('template spec', () => {
     });
   });
 
-  
+  it('Check that action icons are rendered for each activity row', () => {
+    cy.intercept('GET', '/api/users/activity-history*').as('getActivity');
+    cy.visit('/users/history');
+    cy.wait('@getActivity');
+ 
+    // Every activity row should have an icon badge (dark circle with SVG)
+    cy.get('[class*="rounded-full"][class*="bg-"]').should('have.length.greaterThan', 0);
+    cy.get('[class*="rounded-full"][class*="bg-"] svg').should('have.length.greaterThan', 0);
+  });
 })
