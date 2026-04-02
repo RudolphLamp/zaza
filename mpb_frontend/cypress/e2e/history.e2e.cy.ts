@@ -123,4 +123,16 @@ describe('template spec', () => {
     cy.contains('No activity recorded yet.').should('be.visible');
     cy.contains('Actions like logins, profile updates, and password changes will appear here.').should('be.visible');
   });
+
+  it('Check the error state is shown when the session expires (401)', () => {
+    cy.intercept('GET', '/api/users/activity-history*', {
+      statusCode: 401,
+      body: { error: 'Unauthorized' },
+    }).as('getActivityUnauthorized');
+ 
+    cy.visit('/users/history');
+    cy.wait('@getActivityUnauthorized');
+ 
+    cy.contains('Your session has expired. Please log in again.').should('be.visible');
+  });
 })
