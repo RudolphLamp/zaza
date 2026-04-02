@@ -52,6 +52,21 @@ describe('Linked Accounts Page', () => {
     cy.contains('456 Oak Avenue, Sandton').should('exist');
   });
 
+it('displays the empty state when the API returns no accounts', () => {
+    // Override the default intercept for this specific test
+    cy.intercept('GET', `${API_BASE}/linked`, {
+      statusCode: 200,
+      body: { data: [] }
+    }).as('getEmptyAccounts');
 
+    cy.visit('/users/linked-accounts');
+    cy.wait('@getEmptyAccounts');
+
+    // Assert empty state UI
+    cy.contains('No linked accounts yet').should('be.visible');
+    cy.contains('Link Your First Account').should('exist');
+  });
+
+  
  
 });
