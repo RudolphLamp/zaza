@@ -1,10 +1,10 @@
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL ||
-  process.env.NEXT_PUBLIC_API_URL ||
-  "http://localhost:3001";
-
 describe('Test Admin Page', () => {
   beforeEach(() => {
+    const API_BASE_URL =
+    process.env.NEXT_PUBLIC_API_BASE_URL ||
+    process.env.NEXT_PUBLIC_API_URL ||
+    "http://localhost:3001";
+
     cy.session('adminSession', () =>{
       cy.request({
         method: 'POST',
