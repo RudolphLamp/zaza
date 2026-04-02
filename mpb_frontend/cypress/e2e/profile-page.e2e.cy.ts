@@ -50,5 +50,4 @@ describe('User Profile Page - Validation', () => {
   });
 
 
-
 });
