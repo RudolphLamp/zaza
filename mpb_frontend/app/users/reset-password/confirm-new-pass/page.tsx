@@ -116,6 +116,7 @@ const isPasswordValid = useMemo(() => criteria.every(item => item.met), [criteri
             <div className="space-y-2">
               <label className="auth-label">New Password</label>
               <input
+                data-passIndex="first"
                 type="password"
                 className="auth-input"
                 placeholder="********"
@@ -146,6 +147,7 @@ const isPasswordValid = useMemo(() => criteria.every(item => item.met), [criteri
         <div className={`space-y-2 transition-opacity duration-500 ${isPasswordValid ? "opacity-100" : "opacity-50 cursor-not-allowed"}`}>
           <label className="auth-label">Confirm Password</label>
           <input
+            data-passIndex="second"
             type="password"
             className={`auth-input ${validationError && confirmPassword ? "border-red-500" : ""}`}
             placeholder={isPasswordValid ? "Confirm your new password" : "Fix password requirements first"}
