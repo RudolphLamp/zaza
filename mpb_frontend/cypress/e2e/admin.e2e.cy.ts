@@ -166,7 +166,7 @@ describe('Test Admin Page', () => {
       cy.contains('button', 'Activate').should('be.visible');
     });
   });
-  
+
   it("Check that a user's role can be changed", () => {
     cy.intercept('PATCH', '/api/users/admin/*/role').as('updateRole');
  
@@ -191,5 +191,6 @@ describe('Test Admin Page', () => {
  
     cy.wait('@updateRole').its('response.statusCode').should('eq', 200);
   });
+  
   it("Check that a user's details can be viewed", () => {})
 })
