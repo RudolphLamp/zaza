@@ -25,9 +25,36 @@ describe('Test Admin Page', () => {
     cy.visit('/users/admin');
   })
 
-  it("Check that all users can be seen", () => {
-    
-  })
+  it('Check that all users can be seen', () => {
+    // Intercept the admin list API call
+    cy.intercept('GET', '/api/users/admin/list').as('getAdminUsers');
+    cy.visit('/users/admin');
+    cy.wait('@getAdminUsers');
+ 
+    // The page heading should be visible
+    cy.contains('h1', 'User and Role Management').should('be.visible');
+    cy.contains('Registered Users').should('be.visible');
+ 
+    // The user count should be displayed
+    cy.contains(/Showing \d+ of \d+ users/).should('be.visible');
+ 
+    // The table headers should all be present
+    cy.contains('th', 'Name').should('be.visible');
+    cy.contains('th', 'Email').should('be.visible');
+    cy.contains('th', 'User / SA ID').should('be.visible');
+    cy.contains('th', 'Role').should('be.visible');
+    cy.contains('th', 'Status').should('be.visible');
+    cy.contains('th', 'Created').should('be.visible');
+    cy.contains('th', 'Last Login').should('be.visible');
+    cy.contains('th', 'Actions').should('be.visible');
+ 
+    // At least one user row should be visible
+    cy.get('table tbody tr').should('have.length.greaterThan', 0);
+ 
+    // Verify a known user is displayed
+    cy.contains('td', 'Admin User').should('be.visible');
+    cy.contains('td', 'admin@misp.co.za').should('be.visible');
+  });
 
   it("Check that users can be filtered by status", () => {})
 
