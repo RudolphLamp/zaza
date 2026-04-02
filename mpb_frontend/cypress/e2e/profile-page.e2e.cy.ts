@@ -35,6 +35,23 @@ describe('User Profile Page - Validation', () => {
     cy.get('button[type="submit"]').should('be.disabled');
   });
 
+  //added surnames
+    it('should show validation error for short surnames', () => {
+    // Ensure we are off the loading screen
+    cy.get('h1').should('contain', 'Personal Information');
+
+    cy.get('input').eq(1).clear().type('V'); 
+    
+    // trigger the validateForm
+    cy.get('button[type="submit"]').click({ force: true });
+
+    cy.get('p.text-error')
+      .should('be.visible')
+      .and('contain', 'Surname must contain only letters');
+    
+    cy.get('button[type="submit"]').should('be.disabled');
+  });
+
    it('should map backend email conflict error to the correct field', () => {
     cy.intercept('PUT', '**/api/users/update-profile', {
       statusCode: 400,
