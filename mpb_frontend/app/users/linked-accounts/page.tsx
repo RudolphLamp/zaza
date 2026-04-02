@@ -4,13 +4,22 @@ import Link from "next/link";
 import React, { useEffect, useMemo, useState, useCallback } from "react";
 
 type LinkedAccount = {
-  id?: number;       
-  account_id?: number;            
-  municipal_account_id: number;   
-  account_number?: string;        
-  home_address?: string | null;   
-  linked_at?: string;            
-  is_active?: boolean;            
+  account_id: number;           
+  account_number: string;
+  property_address: string;     
+  user_id: number;
+  water_due: string;
+  electricity_due: string;
+  rates_taxes_due: string;
+  arrears: string;
+  interest: string;
+  adjustments: string;
+  balance: string;
+  due_date: string | null;
+  last_payment_date: string | null;
+  created_at: string;
+  linked_at?: string;           
+  is_active?: boolean;         
 };
 
 type LinkFormState = {
