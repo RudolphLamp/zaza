@@ -17,6 +17,7 @@ mpb_backend/src/generatedPrisma/
 .env.*
 !.env.example
 !.env*.example
+cypress.env.json
 
 # Logs
 *.log
