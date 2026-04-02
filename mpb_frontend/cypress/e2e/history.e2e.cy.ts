@@ -1,5 +1,51 @@
 describe('template spec', () => {
-  it('passes', () => {
-    cy.visit('https://example.cypress.io')
-  })
+  beforeEach(() => {
+
+    cy.session('adminSession', () => {
+      const API_BASE_URL =
+      process.env.NEXT_PUBLIC_API_BASE_URL ||
+      process.env.NEXT_PUBLIC_API_URL ||
+      "http://localhost:3001";
+      cy.request({
+        method: 'POST',
+        url: `${API_BASE_URL}/api/users/login`,
+        body: {
+          username: 'admin@misp.co.za',
+          password: Cypress.env('ADMIN_PASSWORD'),
+        },
+      }).then((res) => {
+        window.localStorage.setItem('accessToken', res.body.accessToken);
+        window.localStorage.setItem('refreshToken', res.body.refreshToken);
+        window.localStorage.setItem('user', JSON.stringify(res.body.user));
+        window.localStorage.setItem('roles', JSON.stringify(res.body.roles || []));
+      });
+    }, {
+      validate() {
+        expect(window.localStorage.getItem('accessToken')).to.not.be.null;
+        expect(window.localStorage.getItem('refreshToken')).to.not.be.null;
+        expect(window.localStorage.getItem('user')).to.not.be.null;
+        expect(window.localStorage.getItem('roles')).to.not.be.null;
+      }
+    });
+ 
+    cy.visit('/users/history');
+  });
+
+  it('Check that the activity history page loads correctly', () => {
+    cy.intercept('GET', '/api/users/activity-history*').as('getActivity');
+    cy.visit('/users/history');
+    cy.wait('@getActivity');
+ 
+    // Page heading
+    cy.contains('h1', 'Activity').should('be.visible');
+ 
+    // Section heading and subtitle
+    cy.contains('Activity History').should('be.visible');
+    cy.contains('This history focuses on user account actions').should('be.visible');
+ 
+    // Column headers should be visible
+    cy.contains('Action').should('be.visible');
+    cy.contains('Description').should('be.visible');
+    cy.contains('Performed At').should('be.visible');
+  });
 })
