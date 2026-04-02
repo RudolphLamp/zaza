@@ -33,6 +33,21 @@ cy.contains('Login').should('be.visible');
     
     //at least one activity row exists
     cy.get('.rounded-2xl').should('have.length.at.least', 1);
+
   
 });
+
+it('should show an empty state message when no activities exist', () => {
+  cy.intercept('GET', '**/api/users/activity-history*', {
+    statusCode: 200,
+    body: { status: "success", data: [] }
+  }).as('getEmptyHistory');
+
+  cy.visit('/users/history');
+  cy.wait('@getEmptyHistory');
+  cy.contains('No activity recorded yet.').should('be.visible');
+  cy.contains('Actions like logins, profile updates, and password changes').should('be.visible');
+});
+
+
 });
