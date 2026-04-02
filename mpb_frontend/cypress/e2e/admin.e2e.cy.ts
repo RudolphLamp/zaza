@@ -56,7 +56,26 @@ describe('Test Admin Page', () => {
     cy.contains('td', 'admin@misp.co.za').should('be.visible');
   });
 
-  it("Check that users can be filtered by status", () => {})
+  it('Check that users can be filtered by status', () => {
+    // Filter by "Suspended"
+    cy.get('select, [role="combobox"]').contains('All Statuses').parent().select('Suspended');
+ 
+    // Only suspended users should be visible
+    cy.get('table tbody tr').each(($row) => {
+      cy.wrap($row).contains('Suspended').should('exist');
+    });
+ 
+    // Reset to all statuses
+    cy.get('select, [role="combobox"]').contains('All Statuses').parent().select('All Statuses');
+    cy.contains(/Showing \d+ of \d+ users/).should('be.visible');
+ 
+    // Filter by "Active"
+    cy.get('select, [role="combobox"]').contains('All Statuses').parent().select('Active');
+ 
+    cy.get('table tbody tr').each(($row) => {
+      cy.wrap($row).contains('Active').should('exist');
+    });
+  });
 
   it("Check that users can be filtered by role", () => {})
   
