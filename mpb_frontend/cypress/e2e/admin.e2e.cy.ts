@@ -118,7 +118,25 @@ describe('Test Admin Page', () => {
     });
   });
 
-  it("Check that users can be searched for", () => {})
+  it('Check that users can be searched for', () => {
+    // Search by name
+    cy.get('input[placeholder*="Search"]').type('John');
+    cy.contains('John Smith').should('be.visible');
+    cy.contains('Admin User').should('not.exist');
+ 
+    // Clear and search by email
+    cy.get('input[placeholder*="Search"]').clear().type('admin@misp.co.za');
+    cy.contains('admin@misp.co.za').should('be.visible');
+    cy.contains('John Smith').should('not.exist');
+ 
+    // Clear and search by SA ID
+    cy.get('input[placeholder*="Search"]').clear().type('7811125001089');
+    cy.contains('7811125001089').should('be.visible');
+ 
+    // Clear search - all users should return
+    cy.get('input[placeholder*="Search"]').clear();
+    cy.contains(/Showing \d+ of \d+ users/).should('be.visible');
+  });
 
   it("Check that a user's status can be changed", () => {})
 
