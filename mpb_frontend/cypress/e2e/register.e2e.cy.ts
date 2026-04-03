@@ -47,7 +47,19 @@ describe('Register Flow Tests', () => {
   });
 
   it('Attempts to continue with a missing field', () => {
+    // Fill everything EXCEPT email
+    cy.get('input[placeholder="Alice"]').type(name);
+    cy.get('input[placeholder="Bob"]').type(surname);
+    cy.get('input[placeholder="123 Silver Lakes, Pretoria"]').type(address);
+    cy.get('input[type="tel"]').type(phoneNumber);
+
+    cy.contains('button', 'Continue').click();
+
+    // Verify your custom validation error state appears
+    cy.contains('Please fill out all fields before continuing.').should('be.visible');
     
+    // Ensure we are still on Step 1
+    cy.contains("Let's get to know you first.").should('be.visible');
   });
 
   it('Attempts to Sign up with a password criteria not met', () => {
