@@ -209,7 +209,7 @@ export default function LoginPage() {
               </div>
             )}
 
-            <button type="submit" className="auth-btn" disabled={isLoading || (!!RECAPTCHA_SITE_KEY && !recaptchaToken)}>
+            <button type="submit" className="auth-btn" disabled={isLoading || (ENVIRONMENT != 'test' && !!RECAPTCHA_SITE_KEY && !recaptchaToken)}>
               {isLoading ? "Signing in..." : "Sign in"}
             </button>
           </form>
