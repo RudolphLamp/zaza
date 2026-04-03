@@ -20,7 +20,7 @@ describe('OTP Verification Flows', () => {
 
   it('Auto Request OTP on page load and checks localStorage has been clear', () => {
     // Verify Auto API call
-    cy.wait('@autoRequestOtp').its('request.body').should('deep.equal', {
+    cy.wait('@autoRequestOTP').its('request.body').should('deep.equal', {
       email: userEmail,
       type: "REGISTRATION"
     });
@@ -35,8 +35,8 @@ describe('OTP Verification Flows', () => {
   });
 
   it("Successfully verifies user and sends them to login page", () => {
-    // Wait for the initial request to finish so it doesn't interrupt us
-    cy.wait('@autoRequestOtp');
+    // Wait for the initial request
+    cy.wait('@autoRequestOTP');
 
     // Intercept the verification request to mock success
     cy.intercept('POST', '**/api/users/verify-otp', {
@@ -68,7 +68,7 @@ describe('OTP Verification Flows', () => {
   });
 
   it("Displays error on invalid OTP", () => {
-    cy.wait('@autoRequestOtp');
+    cy.wait('@autoRequestOTP');
 
     // Intercept and force a failure response
     cy.intercept('POST', '**/api/users/verify-otp', {
@@ -90,7 +90,7 @@ describe('OTP Verification Flows', () => {
   });
 
   it("Checks manual OTP request", () => {
-    cy.wait('@autoRequestOtp');
+    cy.wait('@autoRequestOTP');
 
     // Intercept the manual request
     cy.intercept('POST', '**/api/users/request-otp', {
