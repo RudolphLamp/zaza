@@ -42,7 +42,14 @@ jobs:
         run: yarn install
 
       - name: Create Backend Mock Env
-        run: echo "DATABASE_URL=postgresql://mockuser:mockpass@localhost:5432/mockdb" > .env
+        run: |
+          echo "DATABASE_URL=postgresql://mockuser:mockpass@localhost:5432/mockdb" > .env
+          echo "POSTMARK_API_TOKEN=mock_token" >> .env
+          echo "JWT_SECRET=mock_secret" >> .env
+
+      - name: Generate Prisma Client
+        working-directory: ./mpb_backend
+        run: npx prisma generate
 
       - name: Backend User Module Tests
         working-directory: ./mpb_backend
