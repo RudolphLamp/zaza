@@ -1,5 +1,3 @@
-import { use } from "chai";
-
 describe('OTP Verification Flows', () => {
   const userEmail = 'u23677411@tuks.co.za';
   beforeEach(() => {
