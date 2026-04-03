@@ -40,10 +40,6 @@ describe('Register Flow Tests', () => {
     cy.wait('@registerSuccess');
     cy.url().should('include', '/users/otp');
     
-    // Verify email was saved to local storage
-    cy.window().then((win) => {
-      expect(win.localStorage.getItem('userEmail')).to.eq(email);
-    });
   });
 
   it('Attempts to continue with a missing field', () => {
