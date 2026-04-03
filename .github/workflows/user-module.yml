@@ -1,6 +1,8 @@
 name: User Team Module Quality
 
 on:
+  push:
+    branches: [ Users/Fix-Lint-Build-Test-Pipe ]
   pull_request:
     branches: [ main, master ]
     paths:
@@ -20,7 +22,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
 
       - name: Install Frontend Dependencies
         working-directory: ./mpb_frontend
@@ -28,7 +30,7 @@ jobs:
 
       - name: User Portal Lint
         working-directory: ./mpb_frontend
-        run: npx next lint --dir app/users/
+        run: npx next lint app/users/
 
       - name: User Portal Tests
         working-directory: ./mpb_frontend
