@@ -1,9 +1,8 @@
 name: User Team Module Quality
 
 on:
-  push:
-    branches: [ Users/Fix-Lint-Build-Test-Pipe ]
   pull_request:
+    branches: [ main, master ]
     paths:
       - 'mpb_frontend/app/users/**'
       - 'mpb_backend/src/user/**'
