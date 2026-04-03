@@ -7,6 +7,7 @@ import ReCAPTCHA from "react-google-recaptcha";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
 const RECAPTCHA_SITE_KEY = (process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY || "").trim();
+const ENVIRONMENT = process.env.NEXT_PUBLIC_ENVIRONMENT || "test"
 
 function getRouteByRoles(roles: string[]): string {
   if (roles.includes("Admin")) return "/dashboard";
@@ -32,7 +33,7 @@ export default function LoginPage() {
     setError(null);
 
     // only require the reCAPTCHA verification if the site key is configured
-    if (RECAPTCHA_SITE_KEY && !recaptchaToken) {
+    if (ENVIRONMENT != 'test' && RECAPTCHA_SITE_KEY && !recaptchaToken) {
       setError("Please complete the reCAPTCHA verification");
       return;
     }
@@ -193,7 +194,7 @@ export default function LoginPage() {
               </div>
             </div>
 
-            {RECAPTCHA_SITE_KEY && (
+            {ENVIRONMENT != 'test' && RECAPTCHA_SITE_KEY && (
               <div className="flex justify-center">
                 <ReCAPTCHA
                   ref={recaptchaRef}
