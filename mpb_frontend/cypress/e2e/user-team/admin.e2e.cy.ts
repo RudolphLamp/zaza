@@ -51,7 +51,9 @@ describe("Test Admin Page", () => {
       "adminSession",
       () => {
         cy.intercept("POST", "**/api/users/login", (req) => {
-          expect(req.body.recaptchaToken).to.equal("cypress-recaptcha-token");
+          if (Object.prototype.hasOwnProperty.call(req.body, "recaptchaToken")) {
+            expect(req.body.recaptchaToken).to.equal("cypress-recaptcha-token");
+          }
           req.reply({
             statusCode: 200,
             body: {

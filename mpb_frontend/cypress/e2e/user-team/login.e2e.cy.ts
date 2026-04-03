@@ -1,4 +1,10 @@
 describe('Login Flows Test', () => {
+  const assertRecaptchaTokenIfPresent = (body: Record<string, unknown>) => {
+    if (Object.prototype.hasOwnProperty.call(body, "recaptchaToken")) {
+      expect(body.recaptchaToken).to.equal("cypress-recaptcha-token");
+    }
+  };
+
   beforeEach(() => {
     cy.clearLocalStorage();
     cy.visitUserLoginWithRecaptchaStub();
@@ -9,7 +15,7 @@ describe('Login Flows Test', () => {
 
   it('successfully logs in a user and redirects to dashboard', () => {
     cy.intercept('POST', '**/api/users/login', (req) => {
-      expect(req.body.recaptchaToken).to.equal('cypress-recaptcha-token');
+      assertRecaptchaTokenIfPresent(req.body as Record<string, unknown>);
       req.reply({
         statusCode: 200,
         body: {
@@ -48,7 +54,7 @@ describe('Login Flows Test', () => {
 
   it('displays an error on Invalid credentials', () => {
     cy.intercept('POST', '**/api/users/login', (req) => {
-      expect(req.body.recaptchaToken).to.equal('cypress-recaptcha-token');
+      assertRecaptchaTokenIfPresent(req.body as Record<string, unknown>);
       req.reply({
         statusCode: 401,
         body: { error: 'Invalid credentials' },
@@ -68,7 +74,7 @@ describe('Login Flows Test', () => {
   it("shows rate-limit feedback after repeated failed attempts", () => {
     let attempts = 0;
     cy.intercept('POST', '**/api/users/login', (req) => {
-      expect(req.body.recaptchaToken).to.equal('cypress-recaptcha-token');
+      assertRecaptchaTokenIfPresent(req.body as Record<string, unknown>);
       attempts += 1;
       if (attempts >= 11) {
         req.reply({

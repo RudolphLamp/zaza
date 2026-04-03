@@ -33,7 +33,8 @@ yarn generate:api
 Environment
 -----------
 
-- The frontend can read an optional `BACKEND_URL` env var to target a non-default backend. Set it in `.env.local` if needed.
+- The frontend reads `NEXT_PUBLIC_API_URL` (optional). If omitted, it defaults to `http://localhost:3001`.
+- `NEXT_PUBLIC_RECAPTCHA_SITE_KEY` is only needed if you want the live reCAPTCHA widget enabled during normal app usage.
 
 Notes
 -----
@@ -51,8 +52,9 @@ cd mpb_frontend
 yarn cypress:run
 ```
 
-- The suite now only runs `cypress/e2e/*.e2e.cy.ts` specs (project user-flow tests), not Cypress scaffold examples.
-- `cypress.env.json` is optional. If you need to override admin credentials locally, add:
+- The suite now only runs `cypress/e2e/user-team/*.e2e.cy.ts` specs (User Team tests).
+- No Cypress-specific `.env.local` edits are required.
+- `cypress.env.json` is optional. Use it only if you want to override defaults like the admin password:
 
 ```json
 {
