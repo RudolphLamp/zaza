@@ -67,4 +67,57 @@ describe('OTP Verification Flows', () => {
     cy.url({ timeout: 2000 }).should('include', '/users/login');
   });
 
+  it("Displays error on invalid OTP", () => {
+    cy.wait('@autoRequestOtp');
+
+    // Intercept and force a failure response
+    cy.intercept('POST', '**/api/users/verify-otp', {
+      statusCode: 400,
+      body: { error: "Invalid or expired OTP" }
+    }).as('verifyOtpFail');
+
+    // Type an invalid OTP
+    const invalidOtp = "000000";
+    cy.get('.otp-input').each(($el, index) => {
+      cy.wrap($el).type(invalidOtp[index]);
+    });
+
+    cy.contains('button', 'Verify Code').click();
+    cy.wait('@verifyOtpFail');
+
+    // Assert the error is displayed securely on screen
+    cy.contains('Invalid or expired OTP').should('be.visible');
+  });
+
+  it("Checks manual OTP request", () => {
+    cy.wait('@autoRequestOtp');
+
+    // Intercept the manual request
+    cy.intercept('POST', '**/api/users/request-otp', {
+      statusCode: 200,
+      body: { 
+        message: "OTP sent successfully",
+        expiresIn: 300
+      }
+    }).as('manualRequestOtp');
+
+    // Click Resend
+    cy.contains('button', 'Resend Now').click();
+    cy.wait('@manualRequestOtp');
+
+    // Verify success
+    cy.contains('OTP sent sucessfully').should('be.visible');
+  });
+
+  it("Displays error if localStorage did not contain email", () => {
+    cy.clearLocalStorage();
+    cy.visit('/users/otp');
+
+    // Try to click resend
+    cy.contains('button', 'Resend Now').click();
+
+    // Verify your custom client-side error logic triggers
+    cy.contains('Unable to request OTP. Please register first').should('be.visible');
+  })
+
 })
