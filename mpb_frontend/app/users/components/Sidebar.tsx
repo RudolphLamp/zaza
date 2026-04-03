@@ -4,6 +4,7 @@ import Link from "next/link";
 import React, { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { AlertTriangle, ClipboardList, LayoutDashboard } from "lucide-react";
+import Image from "next/image";
 import { ApiClient } from "@/public/ApiClient/ApiClient";
 
 export default function Sidebar({
@@ -314,9 +315,11 @@ export default function Sidebar({
           >
             <div className="avatar">
               <div className="w-12 rounded-full border-2 border-primary/20 bg-base-300">
-                <img
+                <Image
                   src={`https://api.dicebear.com/9.x/notionists/svg?seed=${user.first_name}&backgroundColor=ffffff`}
                   alt="User Avatar"
+                  width={48}
+                  height={48}
                 />
               </div>
             </div>
