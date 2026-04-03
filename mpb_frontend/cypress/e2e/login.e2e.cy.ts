@@ -42,4 +42,21 @@ describe('Login Flows Test', () => {
     // 6. Verify redirect
     cy.url().should('include', '/dashboard');
   });
+
+  it('displays an error on Invalid credentials', () => {
+    // Mock a 401 Unauthorized response from the backend
+    cy.intercept('POST', '**/api/users/login', {
+      statusCode: 401,
+      body: { error: 'Invalid credentials' }
+    }).as('loginFail');
+
+    cy.get('input[type="email"]').type('wrong@email.com');
+    cy.get('input[placeholder="************"]').type('WrongPass!');
+    cy.contains('button', 'Sign in').click();
+
+    cy.wait('@loginFail');
+
+    // Verify your custom error UI displays the message from the backend
+    cy.contains('Invalid credentials').should('be.visible');
+  });
 })
