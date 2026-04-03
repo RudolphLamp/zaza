@@ -7,8 +7,9 @@ on:
     branches: [ main, master ]
     paths:
       - 'mpb_frontend/app/users/**'
+      - 'mpb_frontend/src/users/**'
       - 'mpb_backend/src/user/**'
-      - 'mpb_backend/src/tests/user/**'
+      - 'mpb_backend/tests/**/user/**'
 
 jobs:
   user-quality-check:
@@ -30,11 +31,11 @@ jobs:
 
       - name: User Portal Lint
         working-directory: ./mpb_frontend
-        run: npx eslint app/users/
+        run: npx eslint app/users/ src/users/
 
       - name: User Portal Tests
         working-directory: ./mpb_frontend
-        run: yarn test app/users/ --passWithNoTests
+        run: yarn test src/users/ src/lib/utils/auth.test.ts --passWithNoTests
 
       - name: Install Backend Dependencies
         working-directory: ./mpb_backend
@@ -42,4 +43,4 @@ jobs:
 
       - name: Backend User Module Tests
         working-directory: ./mpb_backend
-        run: yarn test src/user/
+        run: yarn test tests/unit/user/ tests/integration/user/ --passWithNoTests
