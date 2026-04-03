@@ -24,16 +24,52 @@ export default function OTPPage() {
 
   // on page load, retrieve email stored from register and clear localStorage
   // automatically sends a request otp
+  const handleRequestOtp = React.useCallback(async (email?: string) => {
+    try {
+      if (!email)
+        throw new Error("Unable to request OTP. Please register first");
+
+      setError(null);
+      setSuccess(null);
+      setIsLoading(true);
+      const res = await fetch(`${API_BASE_URL}/api/users/request-otp`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          email,
+          type: "REGISTRATION"
+        }),
+      });
+
+      if (!res.ok) {
+        const data = await res.json();
+        throw new Error(data.error || "Resend request failed");
+      }
+      setSuccess("A new OTP has been sent to your email.");
+
+    } catch (err: any) {
+      if (success)
+        setSuccess(null)
+      setError(err.message || "An unexpected error occurred");
+    } finally {
+      setIsLoading(false);
+    }
+  }, [success]);
+
+  // on page load, retrieve email stored from register and clear localStorage
+  // automatically sends a request otp
   useEffect(() => {
     const userEmail = localStorage.getItem("userEmail");
-    if(userEmail){
+    if (userEmail) {
       setEmail(userEmail);
       handleRequestOtp(userEmail);
     }
-      
+
 
     localStorage.removeItem("userEmail");
-  }, []);
+  }, [handleRequestOtp]);
 
   const handleChange = (index: number, value: string) => {
     if (value && index < 5) {
@@ -91,39 +127,6 @@ export default function OTPPage() {
     } )
   };
 
-  const handleRequestOtp = async (email?: string) => {
-    try {
-      if(!email)
-        throw new Error("Unable to request OTP. Please register first");
-
-      setError(null);
-      setSuccess(null);
-      setIsLoading(true);
-      const res = await fetch(`${API_BASE_URL}/api/users/request-otp`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          email,
-          type : "REGISTRATION"
-        }),
-      });
-      
-      if (!res.ok) {
-        const data = await res.json();
-        throw new Error(data.error || "Resend request failed");
-      }
-      setSuccess("A new OTP has been sent to your email.");
-
-    } catch (err: any) {
-      if(success)
-        setSuccess(null)
-      setError(err.message || "An unexpected error occurred");
-    } finally {
-      setIsLoading(false);
-    }
-  };
   
   return (
     <div className="auth-wrapper">
