@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Home } from "lucide-react";
 import { ComponentType, useRef } from "react";
@@ -41,6 +41,14 @@ const EQUIPMENT_NAMES: Record<number, string> = {
 };
 
 export default function SelectVehiclesPage() {
+  return (
+    <Suspense fallback={<div>Loading vehicles...</div>}>
+      <SelectVehiclesContent />
+    </Suspense>
+  );
+}
+
+function SelectVehiclesContent() {
   const router       = useRouter();
   const searchParams = useSearchParams();
   const modalRef     = useRef<HTMLDialogElement>(null);

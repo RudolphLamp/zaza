@@ -1,0 +1,44 @@
+name: User Team Module Quality
+
+on:
+  push:
+    branches: [ Users/Fix-Lint-Build-Test-Pipe ]
+  pull_request:
+    paths:
+      - 'mpb_frontend/app/users/**'
+      - 'mpb_backend/src/user/**'
+      - 'mpb_backend/src/tests/user/**'
+
+jobs:
+  user-quality-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Frontend Dependencies
+        working-directory: ./mpb_frontend
+        run: yarn install
+
+      - name: User Portal Lint
+        working-directory: ./mpb_frontend
+        run: npx next lint --dir app/users/
+
+      - name: User Portal Tests
+        working-directory: ./mpb_frontend
+        run: yarn test app/users/
+
+      - name: Install Backend Dependencies
+        working-directory: ./mpb_backend
+        run: yarn install
+
+      - name: Backend User Module Tests
+        working-directory: ./mpb_backend
+        run: yarn test src/user/

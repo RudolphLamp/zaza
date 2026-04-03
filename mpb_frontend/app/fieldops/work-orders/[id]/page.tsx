@@ -3,6 +3,7 @@ import LeadView from "./_components/LeadView";
 import WorkerView from "./_components/WorkerView";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
+import { Suspense } from "react";
 
 export default async function WorkOrderDetailPage({
   params,
@@ -35,9 +36,13 @@ export default async function WorkOrderDetailPage({
   // TEMP until backend/auth role exists
   const role = resolvedSearchParams?.role === "worker" ? "worker" : "lead";
 
-  return role === "lead" ? (
-    <LeadView workOrder={workOrder} />
-  ) : (
-    <WorkerView workOrder={workOrder} />
+  return (
+    <Suspense fallback={<div>Loading work order...</div>}>
+      {role === "lead" ? (
+        <LeadView workOrder={workOrder} />
+      ) : (
+        <WorkerView workOrder={workOrder} />
+      )}
+    </Suspense>
   );
 }

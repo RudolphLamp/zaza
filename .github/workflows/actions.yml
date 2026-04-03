@@ -3,9 +3,10 @@ name: MISP C/I pipeline
 
 #No actions defined for user-dev & fieldOps-dev
 on:
-
+  push:
+    branches: [ main, master ]
   pull_request:
-    branches: [ none ]
+    branches: [ main, master ]
 
 # VC running ubuntu-latest
 jobs:

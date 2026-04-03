@@ -1,5 +1,5 @@
 "use client"
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Home } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -36,6 +36,14 @@ const EQUIPMENT_ITEMS: EquipmentItem[] = [
 ];
 
 export default function SelectEquipmentPage() {
+  return (
+    <Suspense fallback={<div>Loading equipment...</div>}>
+      <SelectEquipmentContent />
+    </Suspense>
+  );
+}
+
+function SelectEquipmentContent() {
   const router       = useRouter();
   const searchParams = useSearchParams();
   const modalRef     = useRef<HTMLDialogElement>(null);
