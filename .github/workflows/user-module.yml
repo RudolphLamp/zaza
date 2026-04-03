@@ -41,6 +41,9 @@ jobs:
         working-directory: ./mpb_backend
         run: yarn install
 
+      - name: Create Backend Mock Env
+        run: echo "DATABASE_URL=postgresql://mockuser:mockpass@localhost:5432/mockdb" > .env
+
       - name: Backend User Module Tests
         working-directory: ./mpb_backend
         run: yarn test tests/unit/user/ tests/integration/user/ --passWithNoTests
