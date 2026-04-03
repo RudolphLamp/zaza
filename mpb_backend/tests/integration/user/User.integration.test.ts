@@ -120,6 +120,7 @@ describe("User integration tests", () => {
   beforeEach(async () => {
     rateLimitStore.clear();
 
+    await prisma.auditLog.deleteMany();
     await prisma.accountLink.deleteMany();
     await prisma.authOtp.deleteMany();
     await prisma.userRole.deleteMany();

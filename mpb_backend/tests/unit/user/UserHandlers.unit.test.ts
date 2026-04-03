@@ -10,6 +10,9 @@ const mockPrisma = {
   userRole: {
     findMany: jest.fn() as any,
   },
+  auditLog: {
+    create: jest.fn() as any,
+  },
   $transaction: jest.fn() as any,
 };
 

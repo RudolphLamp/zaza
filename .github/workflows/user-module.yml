@@ -43,9 +43,12 @@ jobs:
 
       - name: Create Backend Mock Env
         run: |
-          echo "DATABASE_URL=postgresql://mockuser:mockpass@localhost:5432/mockdb" > .env
-          echo "POSTMARK_API_TOKEN=mock_token" >> .env
-          echo "JWT_SECRET=mock_secret" >> .env
+          echo "DATABASE_URL=postgresql://mockuser:mockpass@localhost:5432/mockdb" > mpb_backend/.env
+          echo "POSTMARK_API_TOKEN=mock_token_123" >> mpb_backend/.env
+          echo "JWT_SECRET=mock_jwt_secret_456" >> mpb_backend/.env
+          echo "ACCESS_TOKEN_SECRET=mock_access_token_secret_789" >> mpb_backend/.env
+          echo "REFRESH_TOKEN_SECRET=mock_refresh_token_secret_012" >> mpb_backend/.env
+          echo "POSTMARK_FROM_EMAIL=noreply@example.com" >> mpb_backend/.env
 
       - name: Generate Prisma Client
         working-directory: ./mpb_backend

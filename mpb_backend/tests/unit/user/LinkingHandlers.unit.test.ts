@@ -13,6 +13,9 @@ const mockPrisma: any = {
         findMany: jest.fn(),
         findUnique: jest.fn(),
     },
+    auditLog: {
+        create: jest.fn(),
+    },
 };
 
 jest.mock("../../../src/prisma", () => ({

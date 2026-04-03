@@ -3,6 +3,12 @@ import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 
 const mockPrisma = {
   $transaction: jest.fn() as any,
+  authOtp: {
+    create: jest.fn() as any,
+  },
+  auditLog: {
+    create: jest.fn() as any,
+  },
 };
 
 class MockPrismaClientKnownRequestError extends Error {
@@ -19,11 +25,12 @@ jest.mock("../../../src/prisma", () => ({
   prisma: mockPrisma,
 }));
 
+// Mock both the generated client and the Prisma namespace
 jest.mock("../../../src/generatedPrisma/client", () => ({
   Prisma: {
     PrismaClientKnownRequestError: MockPrismaClientKnownRequestError,
   },
-}));
+}), { virtual: true });
 
 jest.mock("bcrypt", () => ({
   __esModule: true,
@@ -37,6 +44,11 @@ const { register } = require("../../../src/user");
 const bcrypt = require("bcrypt").default as {
   hash: jest.Mock;
 };
+
+// Also mock sendEmail to avoid errors during registration tests
+jest.mock("../../../src/user/sendEmail", () => ({
+  sendEmail: jest.fn().mockResolvedValue({}),
+}));
 
 function createMockRes() {
   const res: any = {};
@@ -204,6 +216,8 @@ describe("Register handler unit tests", () => {
 
       return callback(tx);
     });
+
+    (mockPrisma.authOtp.create as any).mockResolvedValue({});
 
     const res = createMockRes();
 
