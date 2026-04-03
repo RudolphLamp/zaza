@@ -3,11 +3,8 @@ import { use } from "chai";
 describe('OTP Verification Flows', () => {
   const userEmail = 'u23677411@tuks.co.za';
   beforeEach(() => {
-    cy.window().then((wind) => {
-      wind.localStorage.setItem("userEmail", userEmail);
-    });
-
-    cy.intercept("POST",'**/api/users/verify-otp', {
+    window.localStorage.setItem("userEmail", userEmail);
+    cy.intercept("POST",'**/api/users/request-otp', {
       statusCode: 200,
       body: { 
         message: "OTP sent successfully",
@@ -15,7 +12,11 @@ describe('OTP Verification Flows', () => {
       }
     }).as("autoRequestOTP");
 
-    cy.visit("users/otp");
+    cy.visit("users/otp", {
+      onBeforeLoad(wind) {
+          wind.localStorage.setItem("userEmail", userEmail);
+      },
+    });
   });
 
   it('Auto Request OTP on page load and checks localStorage has been clear', () => {
@@ -106,7 +107,7 @@ describe('OTP Verification Flows', () => {
     cy.wait('@manualRequestOtp');
 
     // Verify success
-    cy.contains('OTP sent sucessfully').should('be.visible');
+    cy.contains('A new OTP has been sent to your email.').should('be.visible');
   });
 
   it("Displays error if localStorage did not contain email", () => {
