@@ -1,3 +1,7 @@
+/**
+ * Main entry point for the backend server.
+ * This file configures Express, CORS, and sets up routing for the application.
+ */
 import dotenv from "dotenv";
 import path from "node:path";
 
