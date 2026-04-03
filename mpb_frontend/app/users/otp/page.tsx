@@ -205,7 +205,7 @@ export default function OTPPage() {
             Check Your Email
           </h2>
           <p className="auth-subheading">
-            We've sent a 6-digit verification code to your 
+            We&apos;ve sent a 6-digit verification code to your 
             <br/>email address.
           </p>
 
@@ -249,7 +249,7 @@ export default function OTPPage() {
           </button>
 
           <div className="auth-footer mt-4">
-            Didn't receive the code?{" "}
+            Didn&apos;t receive the code?{" "}
             <button onClick={()=> handleRequestOtp(email)}
               disabled={isLoading}
              className="auth-link">
