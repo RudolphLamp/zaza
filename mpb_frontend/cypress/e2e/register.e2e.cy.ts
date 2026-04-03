@@ -51,7 +51,30 @@ describe('Register Flow Tests', () => {
   });
 
   it('Attempts to Sign up with a password criteria not met', () => {
+    // Complete Step 1
+    cy.get('input[placeholder="Alice"]').type(name);
+    cy.get('input[placeholder="Bob"]').type(surname);
+    cy.get('input[type="email"]').type(email);
+    cy.get('input[placeholder="123 Silver Lakes, Pretoria"]').type(address);
+    cy.get('input[type="tel"]').type(phoneNumber);
+    cy.contains('button', 'Continue').click();
+
+    cy.get('input[placeholder="ID Number"]').type(idNumber);
     
+    // Type a weak password (lowercase only, no symbols, no numbers)
+    cy.get('input[placeholder="Create a strong password"]').type('weakpass');
+
+    // Verify the UI indicators update correctly based on your hasMinLength/hasUppercase logic
+    cy.contains('8 to 72 characters').should('have.class', 'text-success'); // Passes
+    cy.contains('At least one lowercase letter').should('have.class', 'text-success'); // Passes
+    cy.contains('At least one uppercase letter').should('have.class', 'text-base-content/60'); // Fails
+    cy.contains('At least one number').should('have.class', 'text-base-content/60'); // Fails
+
+    cy.contains('button', 'Sign up').click();
+    
+    // Verify error is displayed on screen
+    cy.contains('Password must be 8-72 chars and include uppercase, lowercase, number and symbol')
+    .should('be.visible');
   });
 
   it('Attempts to Sign up with a blank ID field', () => {
