@@ -91,6 +91,9 @@ export default function OTPPage() {
 
   const handleRequestOtp = async () => {
     try {
+      if(!email)
+        throw new Error("Unable to request OTP. Please register first");
+
       setError(null);
       setSuccess(null);
       setIsLoading(true);
