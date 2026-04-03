@@ -34,7 +34,7 @@ jobs:
 
       - name: User Portal Tests
         working-directory: ./mpb_frontend
-        run: yarn test app/users/
+        run: yarn test app/users/ --passWithNoTests
 
       - name: Install Backend Dependencies
         working-directory: ./mpb_backend

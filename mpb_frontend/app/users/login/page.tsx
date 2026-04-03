@@ -6,16 +6,10 @@ import React, { useRef, useState } from "react";
 import ReCAPTCHA from "react-google-recaptcha";
 import Image from "next/image";
 
+import { getRouteByRoles } from "@/src/lib/utils/auth";
+
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
 const RECAPTCHA_SITE_KEY = (process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY || "").trim();
-
-function getRouteByRoles(roles: string[]): string {
-  if (roles.includes("Admin")) return "/dashboard";
-  if (roles.includes("Artisan")) return "/dispatch";
-  if (roles.includes("Worker")) return "/fieldops";
-  if (roles.includes("Resident")) return "/dashboard";
-  return "/dashboard";
-}
 
 export default function LoginPage() {
   const router = useRouter();
