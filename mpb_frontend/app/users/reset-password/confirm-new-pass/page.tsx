@@ -78,11 +78,11 @@ const isPasswordValid = useMemo(() => criteria.every(item => item.met), [criteri
         // Handle Backend Errors
         throw new Error(data.error || data.message || "Failed to reset password. Please try again.");
       }
-    } catch (err: any) {
-      setStatus("error");
-      setApiMessage(err.message);
-    }
-  };
+      } catch (err: unknown) {
+        setStatus("error");
+        setApiMessage(err instanceof Error ? err.message : "An unexpected error occurred");
+      }
+    };
 
         if (status === "success") {
             return(
