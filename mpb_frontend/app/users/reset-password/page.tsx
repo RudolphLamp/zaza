@@ -50,7 +50,7 @@ export default function ResetPasswordPage() {
       } else {
         setError("ID not found. Please check your ID number and try again.");
       }
-    } catch (err: unknown) {
+    } catch {
       setError("Something went wrong. Please try again.");
     } finally {
       setLoading(false);

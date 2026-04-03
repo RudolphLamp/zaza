@@ -205,16 +205,19 @@ export default function ProfilePage() {
       });
 
       if (!response.ok) {
-        let errorData: any = {};
+        let errorData: Record<string, unknown> = {};
         try {
-          errorData = await response.json();
+          const json = await response.json();
+          if (json && typeof json === "object") {
+            errorData = json as Record<string, unknown>;
+          }
         } catch (parseErr) {
           console.error("Failed to parse error response", parseErr);
         }
 
         // Map backend error messages to field-level errors
         const fieldErrors: ValidationErrors = {};
-        const errorMessage = errorData.error || errorData.message || "";
+        const errorMessage = (errorData.error as string) || (errorData.message as string) || "";
 
         // Parse field-specific errors from backend
         if (errorMessage.includes("first_name")) {

@@ -30,7 +30,7 @@ jobs:
 
       - name: User Portal Lint
         working-directory: ./mpb_frontend
-        run: npx next lint app/users/
+        run: npx eslint app/users/
 
       - name: User Portal Tests
         working-directory: ./mpb_frontend

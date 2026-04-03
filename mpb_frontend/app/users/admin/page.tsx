@@ -175,7 +175,7 @@ export default function AdminPortalPage() {
       });
 
       setUsers(mappedUsers);
-    } catch (_error) {
+    } catch {
       setLoadError("Unable to load admin users right now. Please try again.");
       setUsers([]);
     } finally {
@@ -269,7 +269,7 @@ export default function AdminPortalPage() {
 
       setConfirmAction(null);
       await loadUsers();
-    } catch (_error) {
+    } catch {
       setUiNotice({
         type: "error",
         message: "Unable to complete this action right now. Please try again.",
