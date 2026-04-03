@@ -49,10 +49,10 @@ export default function OTPPage() {
       }
       setSuccess("A new OTP has been sent to your email.");
 
-    } catch (err: any) {
+    } catch (err: unknown) {
       if (success)
         setSuccess(null)
-      setError(err.message || "An unexpected error occurred");
+      setError(err instanceof Error ? err.message : "An unexpected error occurred");
     } finally {
       setIsLoading(false);
     }
@@ -112,10 +112,10 @@ export default function OTPPage() {
         router.push("/users/login");
       }, 1200);
       
-    } catch (err: any) {
-      if(success)
+    } catch (err: unknown) {
+      if (success)
         setSuccess(null)
-      setError(err.message || "An unexpected error occurred");
+      setError(err instanceof Error ? err.message : "An unexpected error occurred");
     } finally {
       setIsLoading(false);
     }
