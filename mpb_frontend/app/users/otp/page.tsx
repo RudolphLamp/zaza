@@ -23,10 +23,14 @@ export default function OTPPage() {
   const [isLoading, setIsLoading] = useState(false);
 
   // on page load, retrieve email stored from register and clear localStorage
+  // automatically sends a request otp
   useEffect(() => {
     const userEmail = localStorage.getItem("userEmail");
-    if(userEmail)
+    if(userEmail){
       setEmail(userEmail);
+      handleRequestOtp();
+    }
+      
 
     localStorage.removeItem("userEmail");
   }, []);
