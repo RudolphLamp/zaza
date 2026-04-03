@@ -55,6 +55,26 @@ describe('Register Flow Tests', () => {
   });
 
   it('Attempts to Sign up with a blank ID field', () => {
-    
+    // Complete Step 1
+    cy.get('input[placeholder="Alice"]').type(name);
+    cy.get('input[placeholder="Bob"]').type(surname);
+    cy.get('input[type="email"]').type(email);
+    cy.get('input[placeholder="123 Silver Lakes, Pretoria"]').type(address);
+    cy.get('input[type="tel"]').type(phoneNumber);
+    cy.contains('button', 'Continue').click();
+
+    // Leave ID blank, only fill password
+    cy.get('input[placeholder="Create a strong password"]').type(password);
+
+    // Click Sign up
+    cy.contains('button', 'Sign up').click();
+
+    // Verify the browser's native HTML5 validation stops the submission
+    cy.get('input[placeholder="ID Number"]')
+      .invoke('prop', 'validationMessage')
+      .should('not.be.empty'); // Ensures the input is flagged as invalid by the browser
+      
+    // Ensure we did not redirect
+    cy.url().should('include', '/users/register');
   });
 })
