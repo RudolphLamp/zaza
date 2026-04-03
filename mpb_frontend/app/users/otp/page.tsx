@@ -23,10 +23,14 @@ export default function OTPPage() {
   const [isLoading, setIsLoading] = useState(false);
 
   // on page load, retrieve email stored from register and clear localStorage
+  // automatically sends a request otp
   useEffect(() => {
     const userEmail = localStorage.getItem("userEmail");
-    if(userEmail)
+    if(userEmail){
       setEmail(userEmail);
+      handleRequestOtp(userEmail);
+    }
+      
 
     localStorage.removeItem("userEmail");
   }, []);
@@ -73,6 +77,8 @@ export default function OTPPage() {
       }, 1200);
       
     } catch (err: any) {
+      if(success)
+        setSuccess(null)
       setError(err.message || "An unexpected error occurred");
     } finally {
       setIsLoading(false);
@@ -85,8 +91,11 @@ export default function OTPPage() {
     } )
   };
 
-  const handleRequestOtp = async () => {
+  const handleRequestOtp = async (email?: string) => {
     try {
+      if(!email)
+        throw new Error("Unable to request OTP. Please register first");
+
       setError(null);
       setSuccess(null);
       setIsLoading(true);
@@ -108,6 +117,8 @@ export default function OTPPage() {
       setSuccess("A new OTP has been sent to your email.");
 
     } catch (err: any) {
+      if(success)
+        setSuccess(null)
       setError(err.message || "An unexpected error occurred");
     } finally {
       setIsLoading(false);
@@ -239,7 +250,7 @@ export default function OTPPage() {
 
           <div className="auth-footer mt-4">
             Didn't receive the code?{" "}
-            <button onClick={handleRequestOtp}
+            <button onClick={()=> handleRequestOtp(email)}
               disabled={isLoading}
              className="auth-link">
               Resend Now

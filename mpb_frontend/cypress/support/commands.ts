@@ -35,3 +35,56 @@
 //     }
 //   }
 // }
+
+declare global {
+  namespace Cypress {
+    interface Chainable {
+      visitUserLoginWithRecaptchaStub(): Chainable<void>;
+    }
+  }
+}
+
+Cypress.Commands.add("visitUserLoginWithRecaptchaStub", () => {
+  cy.visit("/users/login", {
+    onBeforeLoad(win) {
+      const fakeToken = "cypress-recaptcha-token";
+      let renderCallback: ((token: string) => void) | undefined;
+      const emitToken = () => {
+        if (renderCallback) {
+          win.setTimeout(() => renderCallback?.(fakeToken), 0);
+        }
+      };
+
+      const grecaptchaStub = {
+        ready(callback: () => void) {
+          if (typeof callback === "function") callback();
+        },
+        render(_container: unknown, options?: { callback?: (token: string) => void }) {
+          renderCallback = options?.callback;
+          emitToken();
+          return 1;
+        },
+        reset() {
+          emitToken();
+          return true;
+        },
+        getResponse() {
+          return fakeToken;
+        },
+        execute() {
+          return Promise.resolve(fakeToken);
+        },
+      };
+
+      Object.defineProperty(win, "grecaptcha", {
+        configurable: true,
+        value: grecaptchaStub,
+      });
+
+      (win as Window & { ___grecaptcha_cfg?: Record<string, unknown> }).___grecaptcha_cfg =
+        (win as Window & { ___grecaptcha_cfg?: Record<string, unknown> }).___grecaptcha_cfg || {};
+    },
+  });
+});
+
+export {};

@@ -1,5 +1,5 @@
 import type { paths } from "../../../src/lib/api/schema.d.ts";
-import { ApiClient } from "../../../public/ApiClient/ApiClient.js"
+import { ApiClient } from "../../../public/ApiClient/ApiClient"
 
 type UsersGetResponse = paths["/api/users"]["get"]["responses"][200]["content"]["application/json"];
 
