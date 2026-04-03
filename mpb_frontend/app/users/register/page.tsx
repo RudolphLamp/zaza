@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import React, { useState } from "react";
+import Image from "next/image";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:3001";
 
@@ -102,27 +103,33 @@ export default function RegisterPage() {
           <div className="auth-avatar-group">
             <div className="auth-avatar-item">
               <div className="auth-avatar-img-wrap">
-                <img
+                <Image
                   src={`https://api.dicebear.com/9.x/notionists/svg?seed=Alice&backgroundColor=ffffff`}
                   alt="avatar"
+                  width={48}
+                  height={48}
                   className="rounded-full"
                 />
               </div>
             </div>
             <div className="auth-avatar-item">
               <div className="auth-avatar-img-wrap">
-                <img
+                <Image
                   src={`https://api.dicebear.com/9.x/notionists/svg?seed=Bob&backgroundColor=ffffff`}
                   alt="avatar"
+                  width={48}
+                  height={48}
                   className="rounded-full"
                 />
               </div>
             </div>
             <div className="auth-avatar-item">
               <div className="auth-avatar-img-wrap">
-                <img
+                <Image
                   src={`https://api.dicebear.com/9.x/notionists/svg?seed=Charlie&backgroundColor=ffffff`}
                   alt="avatar"
+                  width={48}
+                  height={48}
                   className="rounded-full"
                 />
               </div>

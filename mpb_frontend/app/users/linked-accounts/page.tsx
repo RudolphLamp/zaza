@@ -504,7 +504,7 @@ export default function LinkedAccountsPage() {
           What To Enter
         </p>
         <p className="text-sm font-medium leading-6 text-primary-content/90">
-          Use the municipal account number from the resident's bill or statement.
+          Use the municipal account number from the resident&apos;s bill or statement.
         </p>
       </div>
       <div className="mt-4 text-xs font-bold text-primary-content/70">

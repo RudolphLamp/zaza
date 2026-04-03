@@ -4,7 +4,7 @@ import { useState } from "react";
 import { getAllUsers } from "./api/api";
 
 export default function UsersPage() {
-  const [data, setData] = useState<any>(null);
+  const [data, setData] = useState<unknown>(null);
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState<string | null>(null);
 
@@ -14,8 +14,8 @@ export default function UsersPage() {
       setErr(null);
       const d = await getAllUsers();
       setData(d);
-    } catch (e: any) {
-      setErr(e.message || String(e));
+    } catch (e: unknown) {
+      setErr(e instanceof Error ? e.message : String(e));
       setData(null);
     } finally {
       setLoading(false);
