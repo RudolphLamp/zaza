@@ -64,8 +64,8 @@ export default function RegisterPage() {
       router.push("/users/otp");
 
       
-    } catch (err: any) {
-      setError(err.message || "An unexpected error occurred");
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "An unexpected error occurred");
     } finally {
       setIsLoading(false);
     }
@@ -139,7 +139,7 @@ export default function RegisterPage() {
         <div className="auth-form-card">
           <h2 className="auth-heading">{step === 1 ? "Personal Details" : "Secure Account"}</h2>
           <p className="auth-subheading">
-            {step === 1 ? "Let's get to know you first." : "Create a password and verify your ID."}
+            {step === 1 ? "Let&apos;s get to know you first." : "Create a password and verify your ID."}
           </p>
 
           <form className="space-y-6" onSubmit={step === 2 ? handleRegister : (e) => e.preventDefault()}>
